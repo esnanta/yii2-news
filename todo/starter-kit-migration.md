@@ -1,0 +1,36 @@
+# Starter Kit Migration
+
+**Role: WHAT TO IMPLEMENT.** Status: proposed; planning publication authorized, implementation approval is stage-specific.
+
+## Requirements and scope
+
+Rebuild Yii2 News on the starter-kit baseline in dev by selectively porting functionality from main. Follow [project instructions](../.agents/project.md) and [planning rules](README.md). Keep upstream AGENTS.md unchanged. All changes stay on dev; no commit or push by default unless expressly authorized. Do not merge main wholesale, reset production data, or weaken the generator persistence contract. Preserve Bootstrap4News and public behavior; remove Mootensai persistence code. Preserve the original News README with necessary updates. Keep docs/project concise: console commands, local/hosting installation, relevant upstream overrides and essential maintenance notes.
+
+## Stage checklist
+
+| Stage | Plan | Depends on | Status |
+| --- | --- | --- | --- |
+| 01 | [Project Foundation](01-project-foundation.md) | — | Pending |
+| 02 | [Database Migration](02-database-migration.md) | 01 | Pending |
+| 03 | [Console Integration](03-console-integration.md) | 02 | Pending |
+| 04 | [Model Generation](04-model-generation.md) | 02, 03 | Pending |
+| 05 | [Domain Integration](05-domain-integration.md) | 04 | Pending |
+| 06 | [Backend Integration](06-backend-integration.md) | 05 | Pending |
+| 07 | [Frontend Integration](07-frontend-integration.md) | 05, 06 | Pending |
+| 08 | [API Integration](08-api-integration.md) | 05 | Pending |
+| 09 | [Installation and Deployment](09-installation-deployment.md) | 03–08 | Pending |
+| 10 | [Release Verification](10-release-verification.md) | 01–09 | Pending |
+
+## Acceptance criteria
+
+- Original starter-kit migrations and AGENTS.md remain unchanged; necessary upstream overrides documented.
+- Fresh installation and legacy database upgrade succeed without data loss or duplicate migrations.
+- Generator-compatible schema, regenerated base models, preserved application-owned logic and no obsolete Mootensai persistence dependency.
+- Backend, RBAC, frontend, API and deployment verified; legacy behavior preserved unless approved otherwise.
+- Record actual verification and pending checks in stage plans. No release or merge to main without maintainer approval.
+
+## Progress and verification
+
+- Project instructions already exist on dev (observed at 2462bc7d5d2b94e951434de0e27315f73a71126d).
+- Planning only: implementation and runtime tests pending.
+- Verify exact upstream baseline SHA in stage 01.
