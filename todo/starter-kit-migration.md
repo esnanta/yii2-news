@@ -11,7 +11,7 @@ Rebuild Yii2 News on the starter-kit baseline in dev by selectively porting func
 | Stage | Plan | Depends on | Status |
 | --- | --- | --- | --- |
 | 01 | [Project Foundation](01-project-foundation.md) | — | Complete |
-| 02 | [Database Migration](02-database-migration.md) | 01 | Pending |
+| 02 | [Database Migration](02-database-migration.md) | 01 | Complete (maintainer verification deferred) |
 | 03 | [Console Integration](03-console-integration.md) | 02 | Pending |
 | 04 | [Model Generation](04-model-generation.md) | 02, 03 | Pending |
 | 05 | [Domain Integration](05-domain-integration.md) | 04 | Pending |
@@ -33,4 +33,5 @@ Rebuild Yii2 News on the starter-kit baseline in dev by selectively porting func
 
 - Project instructions already exist on dev (observed at 2462bc7d5d2b94e951434de0e27315f73a71126d).
 - Stage 01 recorded the imported starter-kit baseline and current overrides. See the [baseline record](../docs/project/starter-kit-baseline.md) and [Stage 01 verification](01-project-foundation.md#progress-and-verification-results).
-- Stage 02 and later implementation and runtime verification are pending.
+- Stage 02 implementation passed fresh, starter-kit and synthetic legacy migration checks on disposable MySQL. The maintainer approved closing Stage 02 and will run the remaining MySQL 8.4 verification on a disposable legacy copy. See [Stage 02 verification](02-database-migration.md#progress-and-verification-results).
+- Stage 03 and later remain pending.
