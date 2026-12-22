@@ -38,8 +38,11 @@ During the migration:
 - Use `dev` as the starter-kit integration and development branch.
 - Port functionality selectively from `main` to `dev`.
 - Do not blindly merge or copy legacy implementations.
-- Do not commit or push changes to `main`.
-- Verify the current branch before modifying files.
+- Preserve unrelated working-tree changes.
+- Do not commit or push changes.
+- Do not modify `main`.
+
+Verify the working branch when necessary. Avoid repetitive or unnecessary Git verification procedures.
 
 Integration into `main` requires explicit maintainer approval.
 
@@ -138,9 +141,73 @@ Prepare and approve implementation plans before non-trivial changes.
 
 Keep task scope, checklists, acceptance criteria, and progress in `/todo/`.
 
-Implement changes incrementally and record actual verification results.
+Implement changes incrementally.
 
-Do not report pending, blocked, or unexecuted tests as successful.
+Keep execution prompts concise and focused on the corresponding implementation plan. Do not repeat general project instructions in every prompt.
+
+Avoid unnecessary verification steps, redundant approval requests, and repetitive reports.
+
+Do not expand the approved implementation scope without maintainer approval.
+
+## 10. Execution and Verification Policy
+
+### Agent-Executed Operations
+
+The agent may use terminal commands and development tools for ordinary source-code development, including:
+
+- Reading and searching repository files.
+- Inspecting Git history and comparing branches.
+- Reviewing source-code differences.
+- Creating and editing implementation files.
+- Performing necessary read-only repository checks.
+
+Perform these operations directly when needed.
+
+Do not delegate routine source-code inspection or Git verification to the maintainer.
+
+Keep repository checks proportional to the task. Avoid redundant branch checks, excessive diff commands, and unnecessary verification scripts.
+
+### Maintainer-Executed Operations
+
+The maintainer is responsible for executing application commands and tests.
+
+The agent must not execute:
+
+- Yii console commands.
+- Database migrations and SQL operations.
+- Model and CRUD generator commands.
+- Application setup and maintenance commands.
+- PHP lint and testing commands.
+- Codeception and other automated tests.
+- Composer or npm installation and build commands.
+- Docker, Make, or taskctl commands that execute application operations.
+- Application servers, runtime services, or deployment commands.
+
+Instead, provide the exact commands or scripts required for the maintainer to execute manually.
+
+Use the actual commands available in the current implementation.
+
+Keep commands concise and relevant to the current task.
+
+Explain prerequisites, expected results, and important safety considerations only when necessary.
+
+For database operations, identify the intended database target and ensure that destructive operations are not included in routine verification.
+
+### Verification Results
+
+When manual verification is required:
+
+1. Complete the approved source-code implementation.
+2. Provide the relevant commands or scripts to the maintainer.
+3. Wait for the maintainer to report the execution results.
+4. Analyze the reported results and correct implementation issues where necessary.
+5. Update the implementation plan based on actual verification evidence.
+
+Do not repeatedly request unrelated checks.
+
+Do not mark unexecuted, pending, or blocked tests as successful.
+
+Distinguish implementation completion from runtime verification completion.
 
 ## Core Rule
 
