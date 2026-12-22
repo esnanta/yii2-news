@@ -2,70 +2,92 @@
 
 namespace common\models;
 
-use common\models\base\Article as BaseArticle;
 use common\models\query\ArticleQuery;
 use trntv\filekit\behaviors\UploadBehavior;
+use Yii;
 use yii\behaviors\BlameableBehavior;
 use yii\behaviors\SluggableBehavior;
 use yii\behaviors\TimestampBehavior;
-use yii\db\ActiveQuery;
+use yii\db\ActiveRecord;
 
 /**
- * @property string      $tagKeywordString
- * @property ActiveQuery $updater
+ * This is the model class for table "article".
+ *
+ * @property integer             $id
+ * @property string              $slug
+ * @property string              $title
+ * @property string              $body
+ * @property string              $view
+ * @property string              $thumbnail_base_url
+ * @property string              $thumbnail_path
+ * @property array               $attachments
+ * @property integer             $category_id
+ * @property integer             $status
+ * @property integer             $published_at
+ * @property integer             $created_by
+ * @property integer             $updated_by
+ * @property integer             $created_at
+ * @property integer             $updated_at
+ *
+ * @property User                $author
+ * @property User                $updater
+ * @property ArticleCategory     $category
+ * @property ArticleAttachment[] $articleAttachments
  */
-class Article extends BaseArticle
+class Article extends ActiveRecord
 {
-    public const FLAG_NO = 2;
-    public const FLAG_YES = 1;
-
-    public const STATUS_PUBLISHED = 1;
-    public const STATUS_DRAFT = 2;
-
-    public array $attachments = [];
-
-    public ?array $thumbnail = null;
+    const STATUS_PUBLISHED = 1;
+    const STATUS_DRAFT     = 0;
 
     /**
-     * Editable tag input from form. Pivot table remains the single source of truth.
-     *
-     * @var array<int, string>
+     * A view holds a bare file name. Empty means the default view.
      */
-    public array $tagTitles = [];
+    const VIEW_PATTERN = '/^[a-z0-9_-]+$/D';
+
+    /**
+     * @var array
+     */
+    public $attachments;
+
+    /**
+     * @var array
+     */
+    public $thumbnail;
+
+    /**
+     * @inheritdoc
+     */
+    public static function tableName()
+    {
+        return '{{%article}}';
+    }
+
+    /**
+     * @return ArticleQuery
+     */
+    public static function find()
+    {
+        return new ArticleQuery(get_called_class());
+    }
 
     /**
      * @return array statuses list
      */
-    public static function statuses(): array
+    public static function statuses()
     {
         return [
-            self::STATUS_DRAFT => \Yii::t('common', 'Draft'),
-            self::STATUS_PUBLISHED => \Yii::t('common', 'Published'),
+            self::STATUS_DRAFT => Yii::t('common', 'Draft'),
+            self::STATUS_PUBLISHED => Yii::t('common', 'Published'),
         ];
     }
 
     /**
-     * @return array pinning options
+     * @inheritdoc
      */
-    public static function pinnedOptions(): array
+    public function behaviors()
     {
         return [
-            self::FLAG_NO => \Yii::t('common', 'No'),
-            self::FLAG_YES => \Yii::t('common', 'Yes'),
-        ];
-    }
-
-    public function behaviors(): array
-    {
-        return [
-            'timestamp' => [
-                'class' => TimestampBehavior::class,
-                'createdAtAttribute' => 'created_at',
-                'updatedAtAttribute' => 'updated_at',
-                'value' => static function (): string {
-                    return date('Y-m-d H:i:s');
-                },
-            ],
+            TimestampBehavior::class,
             BlameableBehavior::class,
             [
                 'class' => SluggableBehavior::class,
@@ -93,210 +115,80 @@ class Article extends BaseArticle
         ];
     }
 
-    public function rules(): array
+    /**
+     * @inheritdoc
+     */
+    public function rules()
     {
         return [
-            [['attachments', 'thumbnail'], 'safe'],
-            [['tagTitles'], 'default', 'value' => []],
-            [['tagTitles'], 'each', 'rule' => ['string', 'max' => 150]],
-            [['author_id', 'category_id', 'status',
-                'created_by', 'updated_by', 'is_pinned', 'is_deleted',
-                'deleted_by', 'verlock'], 'integer'],
-            [['slug', 'title', 'body'], 'required'],
-            [['body'], 'string'],
-            [['created_at', 'updated_at', 'deleted_at'], 'safe'],
-            [['published_at'], 'filter', 'filter' => fn ($value) => $this->normalizeDateTimeInput($value)],
-            [['published_at'], 'date', 'format' => 'php:Y-m-d H:i:s'],
-            [['slug', 'view'], 'string', 'max' => 255],
-            [['title'], 'string', 'max' => 512],
-            [['thumbnail_base_url', 'thumbnail_path'], 'string', 'max' => 1024],
-            [['uuid'], 'string', 'max' => 36],
+            [['title', 'body', 'category_id'], 'required'],
             [['slug'], 'unique'],
-            [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator'],
+            [['body'], 'string'],
+            [['published_at'], 'default', 'value' => function () {
+                return date(DATE_ISO8601);
+            }],
+            [['published_at'], 'filter', 'filter' => 'strtotime', 'skipOnEmpty' => true],
+            [['category_id'], 'exist', 'targetClass' => ArticleCategory::class, 'targetAttribute' => 'id'],
+            [['status', 'created_by', 'updated_by'], 'integer'],
+            [['thumbnail_base_url', 'thumbnail_path'], 'string', 'max' => 1024],
+            [['title'], 'string', 'max' => 512],
+            [['view', 'slug'], 'string', 'max' => 255],
+            [['view'], 'match', 'pattern' => self::VIEW_PATTERN],
+            [['attachments', 'thumbnail'], 'safe'],
         ];
     }
 
-    public function attributeLabels(): array
+    /**
+     * @inheritdoc
+     */
+    public function attributeLabels()
     {
         return [
-            'id' => \Yii::t('common', 'ID'),
-            'author_id' => \Yii::t('common', 'Author'),
-            'slug' => \Yii::t('common', 'Slug'),
-            'title' => \Yii::t('common', 'Title'),
-            'tagTitles' => \Yii::t('common', 'Tags'),
-            'body' => \Yii::t('common', 'Body'),
-            'view' => \Yii::t('common', 'Article View'),
-            'category_id' => \Yii::t('common', 'Category'),
-            'thumbnail_base_url' => \Yii::t('common', 'Thumbnail'),
-            'thumbnail_path' => \Yii::t('common', 'Thumbnail Path'),
-            'status' => \Yii::t('common', 'Status'),
-            'published_at' => \Yii::t('common', 'Published At'),
-            'is_pinned' => \Yii::t('common', 'Pinned'),
-            'is_deleted' => \Yii::t('common', 'Is Deleted'),
-            'verlock' => \Yii::t('common', 'Verlock'),
-            'uuid' => \Yii::t('common', 'Uuid'),
+            'id' => Yii::t('common', 'ID'),
+            'slug' => Yii::t('common', 'Slug'),
+            'title' => Yii::t('common', 'Title'),
+            'body' => Yii::t('common', 'Body'),
+            'view' => Yii::t('common', 'Article View'),
+            'thumbnail' => Yii::t('common', 'Thumbnail'),
+            'category_id' => Yii::t('common', 'Category'),
+            'status' => Yii::t('common', 'Published'),
+            'published_at' => Yii::t('common', 'Published At'),
+            'created_by' => Yii::t('common', 'Author'),
+            'updated_by' => Yii::t('common', 'Updater'),
+            'created_at' => Yii::t('common', 'Created At'),
+            'updated_at' => Yii::t('common', 'Updated At'),
         ];
     }
 
-    public function setAttributes($values, $safeOnly = true): void
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getAuthor()
     {
-        if (is_array($values)) {
-            if (array_key_exists('thumbnail', $values)
-                && ('' === $values['thumbnail'] || null === $values['thumbnail'])) {
-                $values['thumbnail'] = null;
-            }
-
-            if (array_key_exists('attachments', $values)
-                && ('' === $values['attachments'] || null === $values['attachments'])) {
-                $values['attachments'] = [];
-            }
-
-            if (array_key_exists('published_at', $values)) {
-                $values['published_at'] = $this->normalizeDateTimeInput($values['published_at']);
-            }
-
-            if (array_key_exists('tagTitles', $values)) {
-                $values['tagTitles'] = $this->normalizeTagTitlesInput($values['tagTitles']);
-            }
-        }
-
-        parent::setAttributes($values, $safeOnly);
-    }
-
-    public function afterFind(): void
-    {
-        parent::afterFind();
-
-        $this->tagTitles = array_values(array_unique(array_filter(array_map(
-            static fn (Tag $tag): string => trim((string) $tag->title),
-            $this->tags
-        ))));
-    }
-
-    public function afterSave($insert, $changedAttributes): void
-    {
-        parent::afterSave($insert, $changedAttributes);
-
-        $this->syncTagRelations();
-    }
-
-    public function getUpdater(): ActiveQuery
-    {
-        return $this->getUpdatedBy();
+        return $this->hasOne(User::class, ['id' => 'created_by']);
     }
 
     /**
-     * @return ArticleQuery the active query used by this AR class
+     * @return \yii\db\ActiveQuery
      */
-    public static function find(): ArticleQuery
+    public function getUpdater()
     {
-        $query = new ArticleQuery(get_called_class());
-
-        return $query->where(['t_article.is_deleted' => 0]);
-    }
-
-    public function getTagKeywordString(): string
-    {
-        return implode(', ', $this->tagTitles);
+        return $this->hasOne(User::class, ['id' => 'updated_by']);
     }
 
     /**
-     * Normalizes datetime input coming from HTML datetime-local fields.
+     * @return \yii\db\ActiveQuery
      */
-    private function normalizeDateTimeInput(?string $value): ?string
+    public function getCategory()
     {
-        if (null === $value || '' === $value) {
-            return $value;
-        }
-
-        $normalized = str_replace('T', ' ', trim($value));
-        if (1 === preg_match('/^\d{4}-\d{2}-\d{2}\s\d{2}:\d{2}$/', $normalized)) {
-            $normalized .= ':00';
-        }
-
-        return $normalized;
+        return $this->hasOne(ArticleCategory::class, ['id' => 'category_id']);
     }
 
     /**
-     * @param mixed $value
-     *
-     * @return array<int, string>
+     * @return \yii\db\ActiveQuery
      */
-    private function normalizeTagTitlesInput($value): array
+    public function getArticleAttachments()
     {
-        if (is_array($value)) {
-            $items = $value;
-        } elseif (null === $value || '' === $value) {
-            return [];
-        } else {
-            $items = explode(',', (string) $value);
-        }
-
-        $titles = [];
-        foreach ($items as $item) {
-            $normalized = trim((string) $item);
-            if ('' !== $normalized) {
-                $titles[$normalized] = $normalized;
-            }
-        }
-
-        return array_values($titles);
-    }
-
-    private function syncTagRelations(): void
-    {
-        $titles = [];
-        foreach ($this->tagTitles as $tagTitle) {
-            $normalized = trim((string) $tagTitle);
-            if ('' !== $normalized) {
-                $titles[$normalized] = $normalized;
-            }
-        }
-
-        $titles = array_values($titles);
-        $db = static::getDb();
-
-        $db->createCommand()->delete('{{%article_tag}}', ['article_id' => $this->id])->execute();
-
-        if ([] === $titles) {
-            return;
-        }
-
-        $existingTags = Tag::find()->where(['title' => $titles])->indexBy('title')->all();
-        $tagIds = [];
-
-        foreach ($titles as $title) {
-            if (!isset($existingTags[$title])) {
-                $tag = new Tag(['title' => $title]);
-                if (!$tag->save()) {
-                    continue;
-                }
-
-                $existingTags[$title] = $tag;
-            }
-
-            $tagIds[] = (int) $existingTags[$title]->id;
-        }
-
-        $tagIds = array_values(array_unique($tagIds));
-        if ([] === $tagIds) {
-            return;
-        }
-
-        $rows = array_map(fn (int $tagId): array => [$this->id, $tagId], $tagIds);
-        $db->createCommand()
-            ->batchInsert('{{%article_tag}}', ['article_id', 'tag_id'], $rows)
-            ->execute()
-        ;
-
-        // Keep in-memory relation and helper output consistent after save.
-        $this->populateRelation('tags', array_values($existingTags));
-        $this->tagTitles = $titles;
-    }
-
-    public function getUrl(): string
-    {
-        return \Yii::$app->getUrlManager()->createUrl(['article/view', 'slug' => $this->slug]);
+        return $this->hasMany(ArticleAttachment::class, ['article_id' => 'id']);
     }
 }

@@ -1,11 +1,6 @@
-Options +FollowSymLinks
-RewriteEngine On
+RewriteEngine on
 
-RewriteRule "(^|/)\." - [F,L]
-
-RewriteCond %{REQUEST_FILENAME} -f [OR]
-RewriteCond %{REQUEST_FILENAME} -d [OR]
-RewriteCond %{REQUEST_FILENAME} -l
-RewriteRule ^ - [L]
-
-RewriteRule ^ index.php [L]
+RedirectMatch 403 /\..*$
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . index.php

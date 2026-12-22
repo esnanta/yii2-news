@@ -1,14 +1,4 @@
 <?php
-
-use common\behaviors\LoginTimestampBehavior;
-use common\components\maintenance\Maintenance;
-use yii\authclient\clients\Facebook;
-use yii\authclient\clients\GitHub;
-use yii\authclient\Collection;
-use yii\gii\generators\crud\Generator;
-use yii\gii\Module;
-use yii\web\User;
-
 $config = [
     'homeUrl' => Yii::getAlias('@frontendUrl'),
     'controllerNamespace' => 'frontend\controllers',
@@ -23,15 +13,15 @@ $config = [
     ],
     'components' => [
         'authClientCollection' => [
-            'class' => Collection::class,
+            'class' => yii\authclient\Collection::class,
             'clients' => [
                 'github' => [
-                    'class' => GitHub::class,
+                    'class' => yii\authclient\clients\GitHub::class,
                     'clientId' => env('GITHUB_CLIENT_ID'),
-                    'clientSecret' => env('GITHUB_CLIENT_SECRET'),
+                    'clientSecret' => env('GITHUB_CLIENT_SECRET')
                 ],
                 'facebook' => [
-                    'class' => Facebook::class,
+                    'class' => yii\authclient\clients\Facebook::class,
                     'clientId' => env('FACEBOOK_CLIENT_ID'),
                     'clientSecret' => env('FACEBOOK_CLIENT_SECRET'),
                     'scope' => 'email,public_profile',
@@ -40,55 +30,44 @@ $config = [
                         'email',
                         'first_name',
                         'last_name',
-                    ],
-                ],
-            ],
-        ],
-        'view' => [
-            'theme' => [
-                'pathMap' => [
-                    '@frontend/views' => '@frontend/web/themes/bootstrap4news/views',
-                ],
-                'basePath' => '@frontend/web/themes/bootstrap4news',
-                'baseUrl' => '@web/themes/bootstrap4news',
-            ],
+                    ]
+                ]
+            ]
         ],
         'errorHandler' => [
-            'errorAction' => 'site/error',
+            'errorAction' => 'site/error'
         ],
         'maintenance' => [
-            'class' => Maintenance::class,
+            'class' => common\components\maintenance\Maintenance::class,
             'enabled' => function ($app) {
-                if ('1' === env('APP_MAINTENANCE')) {
+                if (env('APP_MAINTENANCE') === '1') {
                     return true;
                 }
-
-                return 'enabled' === $app->keyStorage->get('frontend.maintenance');
-            },
+                return $app->keyStorage->get('frontend.maintenance') === 'enabled';
+            }
         ],
         'request' => [
-            'cookieValidationKey' => env('FRONTEND_COOKIE_VALIDATION_KEY'),
-            'baseUrl' => env('FRONTEND_BASE_URL'),
+            'cookieValidationKey' => env('FRONTEND_COOKIE_VALIDATION_KEY')
         ],
         'user' => [
-            'class' => User::class,
+            'class' => yii\web\User::class,
             'identityClass' => common\models\User::class,
             'loginUrl' => ['/user/sign-in/login'],
             'enableAutoLogin' => true,
-            'as afterLogin' => LoginTimestampBehavior::class,
-        ],
-    ],
+            'as afterLogin' => common\behaviors\LoginTimestampBehavior::class
+        ]
+    ]
 ];
 
 if (YII_ENV_DEV) {
     $config['modules']['gii'] = [
-        'class' => Module::class,
+        'class' => yii\gii\Module::class,
         'generators' => [
             'crud' => [
-                'class' => Generator::class,
-                'messageCategory' => 'frontend',
-            ],
-        ],
+                'class' => yii\gii\generators\crud\Generator::class,
+                'messageCategory' => 'frontend'
+            ]
+        ]
     ];
 }
 

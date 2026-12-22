@@ -3,16 +3,18 @@
 namespace backend\modules\content\controllers;
 
 use backend\modules\content\models\search\PageSearch;
-use common\base\BaseController;
 use common\models\Page;
 use common\traits\FormAjaxValidationTrait;
+use Yii;
 use yii\filters\VerbFilter;
+use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 
-class PageController extends BaseController
+class PageController extends Controller
 {
     use FormAjaxValidationTrait;
 
+    /** @inheritdoc */
     public function behaviors()
     {
         return [
@@ -34,11 +36,11 @@ class PageController extends BaseController
 
         $this->performAjaxValidation($page);
 
-        if ($page->load(\Yii::$app->request->post()) && $page->save()) {
+        if ($page->load(Yii::$app->request->post()) && $page->save()) {
             return $this->redirect(['index']);
         }
         $searchModel = new PageSearch();
-        $dataProvider = $searchModel->search(\Yii::$app->request->queryParams);
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -56,17 +58,16 @@ class PageController extends BaseController
 
         $this->performAjaxValidation($page);
 
-        if ($page->load(\Yii::$app->request->post()) && $page->save()) {
+        if ($page->load(Yii::$app->request->post()) && $page->save()) {
             return $this->redirect(['index']);
         }
-
         return $this->render('create', [
             'model' => $page,
         ]);
     }
 
     /**
-     * @param int $id
+     * @param integer $id
      *
      * @return mixed
      */
@@ -76,7 +77,7 @@ class PageController extends BaseController
 
         $this->performAjaxValidation($page);
 
-        if ($page->load(\Yii::$app->request->post()) && $page->save()) {
+        if ($page->load(Yii::$app->request->post()) && $page->save()) {
             return $this->redirect(['index']);
         }
 
@@ -86,7 +87,7 @@ class PageController extends BaseController
     }
 
     /**
-     * @param int $id
+     * @param integer $id
      *
      * @return mixed
      */
@@ -98,10 +99,9 @@ class PageController extends BaseController
     }
 
     /**
-     * @param int $id
+     * @param integer $id
      *
      * @return Page the loaded model
-     *
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)
@@ -109,7 +109,6 @@ class PageController extends BaseController
         if (($model = Page::findOne($id)) !== null) {
             return $model;
         }
-
         throw new NotFoundHttpException('The requested page does not exist.');
     }
 }

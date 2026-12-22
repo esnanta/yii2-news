@@ -1,177 +1,182 @@
+# Yii 2 Starter Kit
 
-# Yii2 News
+[![Packagist Version](https://img.shields.io/packagist/v/yii2-starter-kit/yii2-starter-kit.svg)](https://packagist.org/packages/yii2-starter-kit/yii2-starter-kit)
+[![Packagist Downloads](https://img.shields.io/packagist/dt/yii2-starter-kit/yii2-starter-kit.svg)](https://packagist.org/packages/yii2-starter-kit/yii2-starter-kit)
+[![Build](https://github.com/yii-starter-kit/yii2-starter-kit/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/yii-starter-kit/yii2-starter-kit/actions/workflows/main.yml)
 
-![Version](https://img.shields.io/github/v/tag/esnanta/yii2-news?label=version&color=blue)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
-![PHP](https://img.shields.io/badge/PHP-8.x-blue)
+An application template for building advanced websites on Yii 2. It ships the parts most projects
+rebuild from scratch: authentication with RBAC, a content-managed backend, a REST API,
+internationalisation, file storage and a Docker development stack.
 
-Yii2 News is an open-source Yii2 application for managing news content, authors, staff, and assets (images and documents).
-This project is based on Yii2 Starter Kit and adapted for a news portal workflow.
+It is aimed at developers. The result is a starting point for your own application, not a
+finished product.
 
-- Repository: https://github.com/esnanta/yii2-news
-- Issues: https://github.com/esnanta/yii2-news/issues
+## Requirements
 
-## Features
+| Requirement | Version | Needed for |
+| --- | --- | --- |
+| PHP | 8.4 or newer | The application. `ext-intl` and `ext-gd` are declared in `composer.json`; `pdo_mysql`, `fileinfo` and `zip` are required at runtime |
+| MySQL | 8.4 or newer | The application and the test suite |
+| Node.js | 24 or newer | Asset builds |
+| Composer | 2.x | Creating and updating the project |
+| Docker with Compose v2 | Current release | The recommended route: the containers provide PHP, Node and MySQL |
+| taskctl | Optional | An alternative to `make` |
 
-### Admin backend
-- Dashboard theme: [AdminLTE 3](https://adminlte.io/themes/v3/)
-- Content management: articles, categories, static pages, menus, carousels, and text blocks
-- Settings editor (KeyStorage based)
-- [File manager](https://github.com/MihailDev/yii2-elfinder)
-- Users and RBAC management
-- Events timeline, logs viewer, and system monitoring
+The Docker route needs only Docker and Composer on the host, because `make build` installs the PHP
+and Node dependencies inside the containers. The manual route in
+[docs/installation.md](docs/installation.md) needs everything in the table.
 
-## Screenshots
+## Quickstart
 
-See more at:
-https://github.com/esnanta/yii2-news/tree/main/screenshots
+1. Install [Docker](https://docs.docker.com/get-started/get-docker/) with Compose v2.
+2. Create the project:
 
-### Frontend - Home
-![Screenshot frontend - Home](https://github.com/esnanta/yii2-news/blob/main/screenshots/home-1.png)
+    ```bash
+    composer create-project yii2-starter-kit/yii2-starter-kit myproject.com
+    cd myproject.com
+    ```
 
-### Backend - Dashboard - article
-![Screenshot backend - Dashboard - article](https://github.com/esnanta/yii2-news/blob/main/screenshots/dashboard-2.png)
+3. Create the environment file and start the stack:
 
-## Application map
+    ```bash
+    make env     # write .env from .env.dist
+    make build   # start the containers, migrate, build assets
+    ```
 
-- `frontend/`: public web interface for readers
-- `backend/`: admin panel for content and user management
-- `console/`: setup, migration, and maintenance commands
-- `common/`: shared business logic, models, services, and config
-- `storage/`: uploaded files and cache serving
+4. Open [http://yii2-starter-kit.localhost](http://yii2-starter-kit.localhost). If your system
+   does not resolve `*.localhost`, add the four host names to `/etc/hosts` as described in
+   [the installation guide](docs/installation.md#hostnames).
 
-## Requirements (Manual Setup)
+The same stack answers on [http://backend.yii2-starter-kit.localhost](http://backend.yii2-starter-kit.localhost)
+for the backend, on [http://api.yii2-starter-kit.localhost](http://api.yii2-starter-kit.localhost)
+for the API and its Swagger UI, and on [http://localhost:8025](http://localhost:8025) for Mailpit.
 
-- PHP 8.x
-- Composer 2.x
-- Node.js + npm
-- MySQL/MariaDB
-- Web server (Nginx/Apache)
-- `taskctl` (recommended for shortcut commands)
-
-## Installation
-
-### Manual installation (non-Docker)
-
-1. Clone this repository and enter the project directory:
-
-```bash
-git clone https://github.com/esnanta/yii2-news.git
-cd yii2-news
-```
-
-2. Install dependencies:
-
-```bash
-taskctl install
-```
-
-3. Create `.env`:
-
-```bash
-cp .env.dist .env
-```
-
-4. Run application setup and build frontend/backend bundles:
-
-```bash
-taskctl local:build
-```
-
-
-If `taskctl` is not available, use this fallback for dependency installation:
-
-```bash
-composer install
-npm install
-```
-
-Then continue with environment setup and build:
-
-```bash
-cp .env.dist .env
-php console/yii app/setup --interactive=0
-npm run build
-```
-
-> Note: `taskctl install` only installs dependencies (`composer install` + `npm install`).
-> Then run `cp .env.dist .env` and `taskctl local:build`.
-
-## Default accounts
-
-Seed data from migrations includes:
-
-- `administrator`: `webmaster` / `webmaster`
-- `manager`: `manager` / `manager`
-- `user`: `user` / `user`
-
-## Shared Hosting Deployment
-
-This deployment path assumes you have terminal access on your hosting server.
-
-### Prerequisites
-
-Install these tools first:
-
-- Composer: [`docs/hosting/install_composer`](docs/hosting/install_composer)
-- Node.js: [`docs/hosting/install_nodejs`](docs/hosting/install_nodejs)
-- taskctl: [`docs/hosting/install_taskctl`](docs/hosting/install_taskctl)
-
-### Deploy steps
-
-1. Use your hosting Git menu/tooling to pull this repository:
-
-`https://github.com/esnanta/yii2-news`
-
-Most shared hosting setups place it under:
-
-`~/repositories/yii2-news`
-
-2. Use terminal and run deployment pipeline:
-
-```bash
-cd ~/repositories/yii2-news
-taskctl -c taskctl.hosting.yaml hosting:deploy
-```
-
-3. If deployment succeeds, your hosting directory structure should match:
-
-[`docs/hosting/directory-example`](docs/hosting/directory-example)
-
-4. Configure `.env` in `~/repositories/yii2-news/.env` (adjust values for your domain):
-
-```dotenv
-YII_DEBUG=0
-YII_ENV=prod
-APP_MAINTENANCE=0
-
-FRONTEND_HOST_INFO=https://example.com
-FRONTEND_BASE_URL=/news
-BACKEND_HOST_INFO=https://example.com
-BACKEND_BASE_URL=/news/backend
-STORAGE_HOST_INFO=https://example.com
-STORAGE_BASE_URL=/news/storage
-```
-
-You can use this file as a reference template:
-
-[`docs/hosting/directory-example/repositories/yii2-news/env-example`](docs/hosting/directory-example/repositories/yii2-news/env-example)
+`make` is the maintained entry point. Run `make help` to list every target, and `make install` to
+put the Composer and npm packages on the host as well, which you need for IDE autocompletion and
+for `make test-local`. If you use another runner, the `taskctl` pipelines (`taskctl install`,
+`taskctl start`) and the Composer scripts (`composer run-script docker:build`) do the same work.
 
 ## Documentation
 
-For more detailed guides, see:
+### Guides
 
-- Installation: [`docs/installation.md`](docs/installation.md)
-- Testing: [`docs/testing.md`](docs/testing.md)
-- Components and architecture: [`docs/components.md`](docs/components.md)
-- Console commands: [`docs/console.md`](docs/console.md)
-- FAQ: [`docs/faq.md`](docs/faq.md)
-- Hosting directory reference: [`docs/hosting/hosting-directory.md`](https://github.com/esnanta/yii2-news/blob/main/docs/hosting/hosting-directory.md?plain=1)
+- [Installation](docs/installation.md)
+- [Configuration](docs/configuration.md)
+- [Components](docs/components.md)
+- [Console commands](docs/console.md)
+- [Testing](docs/testing.md)
+- [FAQ](docs/faq.md)
 
-## Contribution
+### Project
 
-Pull requests, issues, and suggestions are welcome.
+- [Contributing](CONTRIBUTING.md)
+- [Development workflow](docs/development-workflow.md)
+- [Changelog](CHANGELOG.md)
+- [Upgrading from 4.x](docs/upgrade-5.0.md)
+- [Security policy](SECURITY.md)
 
-## License
+## Features
 
-This project is released under the MIT License. See [LICENSE](LICENSE.md).
+### Backend
+- [AdminLTE 3](https://adminlte.io/themes/v3/) dashboard theme
+- Content management: articles, categories, static pages, menus, carousels and text blocks
+- Settings editor backed by the key-value storage component
+- [File manager](https://github.com/MihailDev/yii2-elfinder) and file storage
+- Users and RBAC management
+- Events timeline
+- Log viewer and system information
+- Translation manager
+
+### Development
+- Docker stack with PHP, nginx, MySQL 8.4, Mailpit and Node
+- `.env` configuration
+- [Webpack](https://webpack.js.org/) asset build
+- REST API module with a [Swagger](https://swagger.io/) UI
+- Queue component ([yiisoft/yii2-queue](https://github.com/yiisoft/yii2-queue))
+- Command bus with queued and asynchronous tasks ([trntv/yii2-command-bus](https://github.com/trntv/yii2-command-bus))
+- Key-value storage, [file uploads](https://github.com/yii-starter-kit/yii2-file-kit) and on-demand
+  thumbnails ([yii-starter-kit/yii2-glide](https://github.com/yii-starter-kit/yii2-glide))
+- Sitemap generator
+- Extended IDE autocompletion
+- Codeception suites for the `api`, `backend`, `common`, `console` and `frontend` applications
+
+### Internationalisation
+- Shipped locales: `es`, `fr`, `hu`, `id`, `pl`, `pt-BR`, `ru`, `uk`, `vi` and `zh`, plus English
+- Language switcher and locale detection from the browser
+- Backend translation manager
+
+### Users
+- Sign in, sign up, and profile editing with avatar, locale and personal data
+- Optional activation by email
+- OAuth sign in
+- RBAC with the predefined `guest`, `user`, `manager` and `administrator` roles
+- RBAC migrations
+
+### Widgets and behaviours
+- [WYSIWYG Redactor widget](https://github.com/asofter/yii2-imperavi-redactor),
+  [date and time picker](https://github.com/trntv/yii2-bootstrap-datetimepicker),
+  [Ace editor](https://github.com/trntv/yii2-aceeditor) and
+  [Xhprof debug panel](https://github.com/trntv/yii2-debug-xhprof)
+- `GlobalAccessBehavior` and `CacheInvalidateBehavior`
+- Maintenance mode support ([details](docs/components.md#maintenance-mode))
+
+## Default accounts
+
+The seed migration creates three accounts, one per role. The credentials and the role each one
+holds are listed in [docs/installation.md](docs/installation.md#default-accounts). Change them
+before deploying.
+
+## Contributing
+
+Contributions of every kind are welcome, documentation included. [CONTRIBUTING.md](CONTRIBUTING.md)
+covers local setup and the checks a pull request has to pass.
+[docs/development-workflow.md](docs/development-workflow.md) explains branches,
+[Conventional Commits](https://www.conventionalcommits.org) and the release flow.
+
+```bash
+make hooks      # enable the commit-msg hook, once per clone
+make up         # start the Docker stack
+make verify     # everything a pull request has to pass
+```
+
+## Questions
+
+Open an [issue](https://github.com/yii-starter-kit/yii2-starter-kit/issues) or write to
+[victor@vgr.cl](mailto:victor@vgr.cl), the current maintainer.
+
+## Licence
+
+Released under the BSD-3-Clause licence. See [LICENSE.md](LICENSE.md).
+
+## See also
+
+- [Yii 2 guide](https://github.com/yiisoft/yii2/blob/master/docs/guide/README.md)
+- [Docker documentation](https://docs.docker.com/get-started/)
+
+## Stand with Ukraine 🇺🇦
+
+This starter kit began as the work of [Yevhen Terentiev](https://github.com/trntv), who is
+Ukrainian. In March 2022, days after Russia launched its full-scale invasion, he added the note
+quoted below. The project keeps that position: the war is a crime, and staying silent about it is
+not neutrality. Companies, organisations and individuals who profit from the war, or who look
+away while it happens, are not welcome to use this package.
+
+Everyone else is welcome here, and there are concrete ways to help:
+
+- [UNITED24](https://u24.gov.ua/donate): the official Ukrainian platform for defence, medical,
+  humanitarian and rebuilding projects.
+- [Ukrainian Red Cross](https://redcross.org.ua/en/donate/): humanitarian aid for civilians
+  inside Ukraine.
+- [Razom for Ukraine](https://www.razomforukraine.org/): a US non-profit funding medical and
+  civil defence supplies, with tax-deductible donations.
+
+Sharing verified reporting about war crimes, and asking your representatives to support Ukraine,
+costs nothing and matters just as much. Thank you for taking the time.
+
+> While Russia is destroying my home and my country, killing my friends and neighbors - any
+> russian company, organization, or citizen, who do nothing about it, is prohibited from using
+> this package.
+> For others - please, pray for us, share information about war crimes Russia is conducting in
+> Ukraine, do everything you can to urge your governments to be on the right side of history.
+> Ukraine will prevail! Good triumph over evil! Русский военный корабль, иди нах#й!
+

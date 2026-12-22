@@ -1,12 +1,5 @@
 <?php
 
-/**
- * Created by PhpStorm.
- * User: zein
- * Date: 7/3/14
- * Time: 3:14 PM.
- */
-
 namespace backend\assets;
 
 use common\assets\AdminLte;
@@ -19,29 +12,28 @@ class BackendAsset extends AssetBundle
     /**
      * @var string
      */
-    public $sourcePath = '@backend/web';
+    public $sourcePath = '@backend/web/bundle';
 
     /**
      * @var array
      */
     public $css = [
-        'css/style.css',
+        'style.css'
     ];
-
     /**
      * @var array
      */
     public $js = [
-        'js/app.js',
+        'app.js'
     ];
 
     public $publishOptions = [
         'only' => [
             '*.css',
             '*.js',
-            '../img/*',
+            '../img/*'
         ],
-        'forceCopy' => YII_ENV_DEV,
+        "forceCopy" => YII_ENV_DEV,
     ];
 
     /**

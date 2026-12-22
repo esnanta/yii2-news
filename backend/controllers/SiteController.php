@@ -2,13 +2,16 @@
 
 namespace backend\controllers;
 
-use yii\web\Controller;
+use Yii;
 
 /**
- * Site controller.
+ * Site controller
  */
-class SiteController extends Controller
+class SiteController extends \yii\web\Controller
 {
+    /**
+     * @inheritdoc
+     */
     public function actions()
     {
         return [
@@ -20,7 +23,7 @@ class SiteController extends Controller
 
     public function beforeAction($action)
     {
-        $this->layout = \Yii::$app->user->isGuest || !\Yii::$app->user->can('loginToBackend') ? 'base' : 'common';
+        $this->layout = Yii::$app->user->isGuest || !Yii::$app->user->can('loginToBackend') ? 'base' : 'common';
 
         return parent::beforeAction($action);
     }

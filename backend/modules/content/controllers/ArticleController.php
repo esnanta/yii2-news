@@ -2,21 +2,20 @@
 
 namespace backend\modules\content\controllers;
 
-use common\base\BaseController;
 use backend\modules\content\models\search\ArticleSearch;
 use common\models\Article;
-use common\service\DataListService;
+use common\models\ArticleCategory;
 use common\traits\FormAjaxValidationTrait;
-use yii\base\ExitException;
-use yii\db\Exception;
+use Yii;
 use yii\filters\VerbFilter;
+use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\web\Response;
 
-class ArticleController extends BaseController
+class ArticleController extends Controller
 {
     use FormAjaxValidationTrait;
 
+    /** @inheritdoc */
     public function behaviors()
     {
         return [
@@ -35,15 +34,14 @@ class ArticleController extends BaseController
     public function actionIndex()
     {
         $searchModel = new ArticleSearch();
-        $dataProvider = $searchModel->search(\Yii::$app->request->queryParams);
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
         $dataProvider->sort = [
-            'defaultOrder' => ['is_pinned' => SORT_DESC, 'published_at' => SORT_DESC],
+            'defaultOrder' => ['published_at' => SORT_DESC],
         ];
 
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
-            'authorOptions' => DataListService::getAuthor(),
         ]);
     }
 
@@ -56,53 +54,43 @@ class ArticleController extends BaseController
 
         $this->performAjaxValidation($article);
 
-        if ($article->load(\Yii::$app->request->post()) && $article->save()) {
+        if ($article->load(Yii::$app->request->post()) && $article->save()) {
             return $this->redirect(['index']);
         }
 
         return $this->render('create', [
             'model' => $article,
-            'authorOptions' => DataListService::getAuthor(),
-            'categoryOptions' => DataListService::getArticleCategory(),
-            'tagOptions' => DataListService::getTag(),
-            'statusOptions' => Article::statuses(),
-            'pinnedOptions' => Article::pinnedOptions(),
+            'categories' => ArticleCategory::find()->active()->all(),
         ]);
     }
 
     /**
-     * @return mixed
+     * @param integer $id
      *
-     * @throws ExitException
-     * @throws NotFoundHttpException
-     * @throws Exception
+     * @return mixed
      */
-    public function actionUpdate(int $id)
+    public function actionUpdate($id)
     {
         $article = $this->findModel($id);
 
         $this->performAjaxValidation($article);
 
-        if ($article->load(\Yii::$app->request->post()) && $article->save()) {
+        if ($article->load(Yii::$app->request->post()) && $article->save()) {
             return $this->redirect(['index']);
         }
 
+        $article->published_at = date('Y-m-d H:i:s', $article->published_at);
+
         return $this->render('update', [
             'model' => $article,
-            'authorOptions' => DataListService::getAuthor(),
-            'categoryOptions' => DataListService::getArticleCategory(),
-            'tagOptions' => DataListService::getTag(),
-            'statusOptions' => Article::statuses(),
-            'pinnedOptions' => Article::pinnedOptions(),
+            'categories' => ArticleCategory::find()->active()->all(),
         ]);
     }
 
     /**
-     * @param int $id
+     * @param integer $id
      *
-     * @return Response
-     *
-     * @throws NotFoundHttpException
+     * @return mixed
      */
     public function actionDelete($id)
     {
@@ -112,16 +100,18 @@ class ArticleController extends BaseController
     }
 
     /**
-     * @return Article the loaded model
+     * @param integer $id
      *
+     * @return Article the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel(int $id): Article
+    protected function findModel($id)
     {
         if (($model = Article::findOne($id)) !== null) {
             return $model;
         }
-
         throw new NotFoundHttpException('The requested page does not exist.');
+
     }
+
 }

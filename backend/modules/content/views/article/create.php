@@ -1,17 +1,11 @@
 <?php
 
-use common\models\Article;
-use yii\web\View;
-
 /**
- * @var View    $this
- * @var Article $model
- * @var array   $authorOptions
- * @var array   $categoryOptions
- * @var array   $tagOptions
- * @var array   $statusOptions
- * @var array   $pinnedOptions
+ * @var $this       yii\web\View
+ * @var $model      common\models\Article
+ * @var $categories common\models\ArticleCategory[]
  */
+
 $this->title = Yii::t('backend', 'Create {modelClass}', [
     'modelClass' => 'Article',
 ]);
@@ -23,9 +17,5 @@ $this->params['breadcrumbs'][] = $this->title;
 
 <?php echo $this->render('_form', [
     'model' => $model,
-    'authorOptions' => $authorOptions,
-    'categoryOptions' => $categoryOptions,
-    'tagOptions' => $tagOptions,
-    'statusOptions' => $statusOptions,
-    'pinnedOptions' => $pinnedOptions,
-]);
+    'categories' => $categories,
+]) ?>

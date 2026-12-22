@@ -29,23 +29,13 @@ $this->params['breadcrumbs'][] = $this->title;
                 'class' => ['gridview', 'table-responsive'],
             ],
             'tableOptions' => [
-                'class' => ['table', 'table-striped', 'table-bordered', 'mb-0'],
+                'class' => ['table', 'text-nowrap', 'table-striped', 'table-bordered', 'mb-0'],
             ],
             'columns' => [
                 ['class' => 'yii\grid\SerialColumn'],
 
-                [
-                    'attribute' => 'key',
-                    'contentOptions' => [
-                        'style' => 'white-space: normal; word-break: break-word;',
-                    ],
-                ],
-                [
-                    'attribute' => 'value',
-                    'contentOptions' => [
-                        'style' => 'white-space: normal; word-break: break-word;',
-                    ],
-                ],
+                'key',
+                'value',
 
                 [
                     'class' => \common\widgets\ActionColumn::class,
@@ -58,3 +48,5 @@ $this->params['breadcrumbs'][] = $this->title;
         <?php echo getDataProviderSummary($dataProvider) ?>
     </div>
 </div>
+
+
