@@ -2,7 +2,7 @@
 
 The original starter-kit migrations live in `common/migrations/db/` and `common/migrations/rbac/`. Project schema and data transformations live in `project/db/`, required data and settings in `project/seed/`, and project permissions in `project/rbac/`. Optional demo data belongs in `project/dummy/`, which currently contains no migrations.
 
-Use the configured database prefix and existing `system_db_migration` and `system_rbac_migration` histories. Run the starter-kit DB migrations, then consider the project DB and seed directories together in migration timestamp order. Run starter-kit RBAC before project RBAC. The console currently discovers only the original directories. The [Stage 02 plan](../../todo/02-database-migration.md) records the ordering requirements for console integration.
+Use the configured database prefix and existing `system_db_migration` and `system_rbac_migration` histories. The project console commands discover starter-kit DB, project DB, and project seed migrations together in timestamp order. They run starter-kit RBAC followed by project RBAC, using the same history for both passes. See [project console commands](console.md) for setup and upgrade routes.
 
 Versioned News content and domain tables use an auto-incrementing `id`, audit columns, a 36-character UUID, and zero-default `verlock` and `is_deleted`. The article-tag pivot retains its composite key. Widget images retain their existing integer timestamps and ordinary persistence.
 
