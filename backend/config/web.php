@@ -1,33 +1,4 @@
 <?php
-$contentRedirects = [];
-$newsRoutes = [
-    'article' => 'article',
-    'category' => 'article-category',
-    'author' => 'author',
-    'author-social-account' => 'author-social-account',
-    'document' => 'document',
-    'document-category' => 'document-category',
-    'job-title' => 'job-title',
-    'office' => 'office',
-    'office-social-account' => 'office-social-account',
-    'social-platform' => 'social-platform',
-    'staff' => 'staff',
-    'staff-social-account' => 'staff-social-account',
-];
-foreach ($newsRoutes as $legacy => $target) {
-    $readActions = in_array($legacy, ['article', 'category'], true)
-        ? ['index', 'create', 'update']
-        : ['index', 'view', 'create', 'update'];
-    if ($legacy === 'document') {
-        $readActions[] = 'download';
-    }
-    $contentRedirects[$legacy] = [
-        'class' => backend\controllers\LegacyContentController::class,
-        'target' => $target,
-        'readActions' => $readActions,
-    ];
-}
-
 $config = [
     'homeUrl' => Yii::getAlias('@backendUrl'),
     'controllerNamespace' => 'backend\controllers',
@@ -51,17 +22,9 @@ $config = [
     'modules' => [
         'content' => [
             'class' => backend\modules\content\Module::class,
-            'controllerMap' => $contentRedirects,
         ],
         'widget' => [
             'class' => backend\modules\widget\Module::class,
-            'controllerMap' => [
-                'image' => [
-                    'class' => backend\controllers\LegacyContentController::class,
-                    'target' => 'widget-image',
-                    'readActions' => ['index', 'create', 'update'],
-                ],
-            ],
         ],
         'file' => [
             'class' => backend\modules\file\Module::class,
@@ -114,6 +77,10 @@ $config = [
             ],
             [
                 'controllers' => ['rbac/*'],
+                'allow' => false,
+            ],
+            [
+                'controllers' => ['content/article', 'content/category'],
                 'allow' => false,
             ],
             [
