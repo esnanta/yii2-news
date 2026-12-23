@@ -1,6 +1,6 @@
 # Domain Integration
 
-**Role: WHAT TO IMPLEMENT.** Status: proposed / pending implementation.
+**Role: WHAT TO IMPLEMENT.** Status: implementation prepared / maintainer verification pending.
 
 Master plan: [Starter Kit Migration](starter-kit-migration.md). Dependencies: 04.
 
@@ -86,18 +86,19 @@ Do not switch existing backend/frontend/API workflows to incomplete project mode
 
 ## 3. Implementation checklist
 
-- [ ] Inspect current dev, pinned main and Stage 04 handover; record exact refs and model-by-model inventory.
-- [ ] Identify existing callers and compatibility conflicts; obtain approval only for necessary scope changes.
-- [ ] Port reference/configuration models and custom query scopes, then dependent content and association models as appropriate.
-- [ ] Integrate native audit, UUID, locking and soft-delete behavior without changing generated base files.
-- [ ] Preserve Article publication, tags, attachments, document/staff/office/social and WidgetImage behavior.
-- [ ] Review related-record atomicity, validation and file/cache side effects.
-- [ ] Audit remaining Mootensai consumers and preserve package manifests.
-- [ ] Add focused domain tests under the existing test structure where justified.
-- [ ] Provide relevant manual verification commands and record actual maintainer results.
-- [ ] Verify protected starter-kit, generator-owned, migration and console files remain unchanged through direct source inspection.
-- [ ] Document only necessary implemented project behavior and actual overrides.
-- [ ] Record actionable Stage 06–08 handover and update master status.
+- [x] Inspect current dev, pinned main and Stage 04 handover; record exact refs and model-by-model inventory.
+- [x] Identify existing callers and compatibility conflicts; obtain approval only for necessary scope changes.
+- [x] Port reference/configuration models and custom query scopes, then dependent content and association models as appropriate.
+- [x] Integrate native audit, UUID, locking and soft-delete behavior without changing generated base files.
+- [x] Port Article publication, tags, attachments, document/staff/office/social and WidgetImage behavior.
+- [x] Review related-record atomicity, validation and file/cache side effects.
+- [x] Audit remaining Mootensai consumers and preserve package manifests.
+- [x] Add focused domain tests under the existing test structure.
+- [x] Provide relevant manual verification commands.
+- [ ] Record actual maintainer results.
+- [x] Verify protected starter-kit, generator-owned, migration and console files remain unchanged through direct source inspection.
+- [x] Document implemented domain behavior and compatibility decisions.
+- [x] Record actionable Stage 06–08 handover and update master status.
 
 ## 4. Acceptance criteria
 
@@ -133,11 +134,49 @@ Out of scope: database changes, migration changes, generated base edits, generic
 
 Record for each affected consumer: legacy path and method, canonical project model, required adaptation, responsible next stage and any unresolved risk. Stage 06 covers backend controller/search/form/permission wiring, Stage 07 frontend behavior and public URLs, Stage 08 API behavior.
 
-- Reviewed dev snapshot: cec80320be5f48a9158f1b5b95efb13fbdf81c79.
-- Stage 04 complete; 48 generated PHP files for 16 tables are present. Its verification and handover are recorded in the Stage 04 plan.
-- Stage 05 implementation: none.
-- Stage 05 verification: not run.
-- Representative legacy upgrade verification: deferred by maintainer.
-- Pending: implementation and verification checklist; blockers to be assessed during domain inspection.
+- Reviewed and implemented on dev `8799b862645154f3fd669127ced4a773c8b02fde` against legacy main `a9991eeda3293b55581df55dffc6d3af2a22d127`. Starter-kit baseline is `51008f1cd926b17740f36a46744fab06bbc50a58`.
+- Stage 04 is complete. Representative legacy upgrade verification remains deferred by maintainer direction.
 
-Update this plan and master status using actual evidence. Do not commit or push implementation changes. Stop after Stage 05; do not begin Stage 06 without authorization.
+### Model responsibilities
+
+| Project model | Source behavior carried forward |
+| --- | --- |
+| Article | Published 1, draft 2, pin flags, stable slug, HTML datetime-local normalization, public URL, author/category, user uploader/updater aliases, thumbnail and attachments, tag titles and keywords. ArticleQuery supports published and archive reads with alias-aware filtering. Status 0 remains an existing schema value and is excluded from publication. |
+| ArticleCategory | Active/draft options, immutable title slug, parent and child relations, root and active scopes, usage counts and title ordering. Usage excludes soft-deleted articles. |
+| ArticleAttachment | Reuses schema validation and Article relation. Preserves storage URL and labels and uses shared audit. |
+| ArticleTag | Uses the generated composite key rules and native Article/Tag foreign-key validation. Membership changes use that same pivot table. |
+| Tag | Immutable unique slug, existing Article relation, active tag and published article scopes, and pivot-weight aggregation. Slug checks include soft-deleted rows to match database uniqueness. |
+| Author | Reuses schema rules and office/social relationships. Preserves the image field, upload metadata, URL and title/email public identity. |
+| AuthorSocialAccount | Preserves numeric visibility and primary flags, required platform, labels and distinct author/platform validation message. |
+| Document | Preserves visibility and type options, type-specific filename validation, upload metadata, URL and local file lookup. File lookup checks the legacy candidate roots and stays inside the resolved root. |
+| DocumentCategory | Generated schema rules and office/document relations cover the legacy model. The legacy recursive rules-array replacement is replaced by the generated rules. |
+| JobTitle | Uses schema rules and office/staff relations, with legacy field labels. |
+| Office | Uses generated rules and reverse relations. The legacy `employments` accessor delegates to the existing JobTitle relation. |
+| OfficeSocialAccount | Preserves primary and visible flags, required platform, labels and distinct office/platform validation message. |
+| SocialPlatform | Retains the migrated code/title/url fields, uniqueness and reverse relations through generated rules. |
+| Staff | Preserves status/gender constants and labels, required initial through schema rules, image metadata, and public URLs. |
+| StaffSocialAccount | Preserves flag values, required platform, labels and distinct staff/platform validation message. |
+| WidgetImage | Preserves ordinary persistence, integer timestamps, unique key and image-required-on-create rule. Invalidates project and legacy cache keys through the existing cache behavior. |
+
+### Persistence and files
+
+- Versioned models use the existing UUID, audit, optimistic lock and soft deletion foundation. New audit timestamps use UTC. Existing values and datetime-local publication inputs retain their wall-clock meaning. Article publication and archive compare against MySQL `NOW()`. Category usage and tag weights use the PHP application's local date boundary as in main. Deployments with different PHP and MySQL timezones must reconcile those existing conventions before changing them.
+- Article insertion and updates use Yii transactions. Tags and attachments are reconciled only when supplied or changed. Empty lists clear membership while omitted fields preserve it. A related-only edit still advances the locked parent version before dependent writes. Attachment failures roll back the article and pivot changes. Existing attachment records are matched by path and keep their IDs when retained. Removed attachments are soft-deleted and keep their files for restore.
+- Filekit keeps the legacy model input and metadata keys. Single-file cleanup waits for transaction commit and checks for remaining references in the owning table. Soft-deleting a versioned model retains its file. Physical widget removal still cleans up its file. Actual upload endpoint checks and cleanup of newly uploaded files never accepted by a record belong to the application-layer handover.
+- No Mootensai persistence dependency was found in the dev project domain source or package manifests. The remaining tracked dev references are IDE exclusions. Legacy main still has Mootensai model behaviors and Gii registration. No package or IDE file was changed.
+
+### Stage 06–08 handover
+
+| Stage | Legacy callers | Required adaptation |
+| --- | --- | --- |
+| 06 | `backend/modules/content/controllers/ArticleController.php`, its article form and searches, and the author, staff, document and office CRUD controllers using DataListService | Import the project models and retarget lookup data. Submit the lock value separately from model attributes. Article updates can use `saveWithExpectedVersion()`. Other versioned writes must compare the submitted version with `matchesLockVersion()` before native updates, deletes and restores. Preserve omitted versus explicit empty upload/tag fields, retain access checks, and keep upload validation at the endpoint. |
+| 06 | `backend/modules/content/controllers/DocumentController.php` and `backend/modules/widget/controllers/ImageController.php` | Retain the existing authorized download and counter behavior, use the project Document file lookup, and switch widget uploads/cache consumers together. |
+| 07 | `frontend/controllers/ArticleController.php`, `common/service/ArticleService.php`, Bootstrap4News article/category and tag consumers | Retarget publication, archive, category usage, tag weights and storage URLs to project models. Carry forward one counter increment per view. Review explicit table aliases and filter soft-deleted related rows in manual joins. |
+| 07 | `frontend/controllers/DocumentController.php`, author/staff views, `common/service/LayoutService.php` | Use the project download path and public URL methods, preserve existing download/view counters and social visibility filtering, and retain layout cache keys. |
+| 08 | `api/modules/v1/controllers/ArticleController.php` and `api/modules/v1/resources/Article.php` | Retarget the query and resource without changing published-only visibility or category, attachment and tag serialization. |
+
+### Verification
+
+- Direct source checks found no changes to generator-owned base models, starter-kit models/foundation, migrations, generator configuration, package manifests, or Stage 03 console code. `git diff --check` passed.
+- Added `tests/common/unit/ProjectDomainTest.php` for publication and aggregate queries, UUID and protected fields, stale edits and soft-delete/restore, explicit empty lists, rollback after attachment failure, document validation and widget cache invalidation.
+- Maintainer PHP lint and the focused Codeception unit file are pending. The agent ran no application commands, tests or lint. Domain integration has not been activated in backend, frontend or API workflows.

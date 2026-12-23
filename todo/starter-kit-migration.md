@@ -14,7 +14,7 @@ Rebuild Yii2 News on the starter-kit baseline in dev by selectively porting func
 | 02 | [Database Migration](02-database-migration.md) | 01 | Complete (maintainer verification deferred) |
 | 03 | [Console Integration](03-console-integration.md) | 02 | Complete (legacy verification deferred) |
 | 04 | [Model Generation](04-model-generation.md) | 02, 03 | Complete |
-| 05 | [Domain Integration](05-domain-integration.md) | 04 | Pending |
+| 05 | [Domain Integration](05-domain-integration.md) | 04 | Implementation prepared, verification pending |
 | 06 | [Backend Integration](06-backend-integration.md) | 05 | Pending |
 | 07 | [Frontend Integration](07-frontend-integration.md) | 05, 06 | Pending |
 | 08 | [API Integration](08-api-integration.md) | 05 | Pending |
