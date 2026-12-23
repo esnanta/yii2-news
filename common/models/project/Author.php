@@ -2,8 +2,8 @@
 
 namespace common\models\project;
 
+use common\behaviors\UploadBehavior;
 use common\models\project\base\Author as BaseAuthor;
-use common\models\project\behaviors\UploadBehavior;
 
 class Author extends BaseAuthor
 {

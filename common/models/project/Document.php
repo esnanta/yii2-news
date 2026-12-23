@@ -2,8 +2,8 @@
 
 namespace common\models\project;
 
+use common\behaviors\UploadBehavior;
 use common\models\project\base\Document as BaseDocument;
-use common\models\project\behaviors\UploadBehavior;
 
 class Document extends BaseDocument
 {

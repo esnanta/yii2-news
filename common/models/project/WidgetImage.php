@@ -2,9 +2,9 @@
 
 namespace common\models\project;
 
-use common\models\project\base\WidgetImage as BaseWidgetImage;
 use common\behaviors\CacheInvalidateBehavior;
-use common\models\project\behaviors\UploadBehavior;
+use common\behaviors\UploadBehavior;
+use common\models\project\base\WidgetImage as BaseWidgetImage;
 use Yii;
 
 class WidgetImage extends BaseWidgetImage

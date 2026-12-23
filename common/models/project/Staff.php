@@ -2,8 +2,8 @@
 
 namespace common\models\project;
 
+use common\behaviors\UploadBehavior;
 use common\models\project\base\Staff as BaseStaff;
-use common\models\project\behaviors\UploadBehavior;
 use yii\helpers\Url;
 
 class Staff extends BaseStaff
