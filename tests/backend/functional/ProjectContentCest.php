@@ -5,6 +5,7 @@ namespace tests\backend\functional;
 use common\models\project\Article;
 use common\models\project\ArticleTag;
 use common\models\project\Document;
+use PHPUnit\Framework\Assert;
 use tests\backend\FunctionalTester;
 use Yii;
 
@@ -43,7 +44,7 @@ class ProjectContentCest
     {
         $I->amLoggedInAs(self::MANAGER);
         $article = new Article(['title' => uniqid('Stage 06 article '), 'body' => 'Initial body']);
-        $I->assertTrue($article->save(), json_encode($article->getErrors()));
+        Assert::assertTrue($article->save(), json_encode($article->getErrors()));
         $version = (int) $article->verlock;
 
         $I->amOnRoute('/article/update', ['id' => $article->id]);
@@ -54,18 +55,18 @@ class ProjectContentCest
             'verlock' => $version,
         ]);
         $I->seeResponseCodeIs(403);
-        $I->assertNotNull(Article::findOne($article->id));
+        Assert::assertNotNull(Article::findOne($article->id));
 
         $article->body = 'A newer edit';
-        $I->assertTrue($article->saveWithExpectedVersion($version));
+        Assert::assertTrue($article->saveWithExpectedVersion($version));
         $I->sendAjaxPostRequest('/article/update?id=' . $article->id, [
             Yii::$app->request->csrfParam => Yii::$app->request->csrfToken,
             'verlock' => $version,
             'Article' => ['tagTitles' => ['Stale tag']],
         ]);
         $I->seeResponseCodeIs(409);
-        $I->assertSame('A newer edit', Article::findOne($article->id)->body);
-        $I->assertFalse(ArticleTag::find()->where(['article_id' => $article->id])->exists());
+        Assert::assertSame('A newer edit', Article::findOne($article->id)->body);
+        Assert::assertFalse(ArticleTag::find()->where(['article_id' => $article->id])->exists());
     }
 
     public function existingPageAndImageWidgetRemainAccessible(FunctionalTester $I): void
@@ -99,7 +100,7 @@ class ProjectContentCest
             ],
         ]);
         $I->seeResponseCodeIs(400);
-        $I->assertFalse(Article::find()->where(['title' => $title])->exists());
+        Assert::assertFalse(Article::find()->where(['title' => $title])->exists());
 
         $document = new Document([
             'title' => 'Missing download fixture',
@@ -107,9 +108,9 @@ class ProjectContentCest
             'path' => uniqid('stage06-missing-') . '.pdf',
             'download_count' => 0,
         ]);
-        $I->assertTrue($document->save(), json_encode($document->getErrors()));
+        Assert::assertTrue($document->save(), json_encode($document->getErrors()));
         $I->amOnRoute('/document/download', ['id' => $document->id]);
         $I->seeResponseCodeIs(404);
-        $I->assertSame(0, (int) Document::findOne($document->id)->download_count);
+        Assert::assertSame(0, (int) Document::findOne($document->id)->download_count);
     }
 }
