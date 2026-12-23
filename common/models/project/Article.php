@@ -2,8 +2,8 @@
 
 namespace common\models\project;
 
+use common\behaviors\UploadBehavior;
 use common\models\project\base\Article as BaseArticle;
-use common\models\project\behaviors\UploadBehavior;
 use Throwable;
 use yii\behaviors\SluggableBehavior;
 use yii\db\ActiveQuery;
