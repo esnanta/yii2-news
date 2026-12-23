@@ -8,6 +8,7 @@ use common\models\project\Document;
 use PHPUnit\Framework\Assert;
 use tests\backend\FunctionalTester;
 use Yii;
+use yii\helpers\Url;
 
 class ProjectContentCest
 {
@@ -50,7 +51,7 @@ class ProjectContentCest
         $I->amOnRoute('/article/update', ['id' => $article->id]);
         $I->seeResponseCodeIs(200);
         $I->seeElement('input[name="verlock"][value="' . $version . '"]');
-        $I->sendAjaxPostRequest('/content/article/delete?id=' . $article->id, [
+        $I->sendAjaxPostRequest(Url::to(['/content/article/delete', 'id' => $article->id]), [
             Yii::$app->request->csrfParam => Yii::$app->request->csrfToken,
             'verlock' => $version,
         ]);
@@ -59,7 +60,7 @@ class ProjectContentCest
 
         $article->body = 'A newer edit';
         Assert::assertTrue($article->saveWithExpectedVersion($version));
-        $I->sendAjaxPostRequest('/article/update?id=' . $article->id, [
+        $I->sendAjaxPostRequest(Url::to(['/article/update', 'id' => $article->id]), [
             Yii::$app->request->csrfParam => Yii::$app->request->csrfToken,
             'verlock' => $version,
             'Article' => ['tagTitles' => ['Stale tag']],
@@ -91,7 +92,7 @@ class ProjectContentCest
         $I->amOnRoute('/article/create');
         $I->seeResponseCodeIs(200);
         $title = uniqid('Stage 06 upload ');
-        $I->sendAjaxPostRequest('/article/create', [
+        $I->sendAjaxPostRequest(Url::to(['/article/create']), [
             Yii::$app->request->csrfParam => Yii::$app->request->csrfToken,
             'Article' => [
                 'title' => $title,
