@@ -6,7 +6,7 @@ use common\models\project\base\ArticleAttachment as BaseArticleAttachment;
 
 class ArticleAttachment extends BaseArticleAttachment
 {
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return array_replace(parent::attributeLabels(), [
             'id' => \Yii::t('common', 'ID'),

@@ -7,10 +7,10 @@ use common\models\project\Author;
 use common\models\project\DocumentCategory;
 use common\models\project\JobTitle;
 use common\models\project\Office;
-use common\models\Page;
 use common\models\project\SocialPlatform;
 use common\models\project\Staff;
-use common\models\Tag;
+use common\models\project\Tag;
+use common\models\Page;
 use yii\helpers\ArrayHelper;
 
 class DataListService
