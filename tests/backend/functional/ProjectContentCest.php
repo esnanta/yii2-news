@@ -21,10 +21,22 @@ class ProjectContentCest
         $I->seeResponseCodeIs(403);
 
         $I->amLoggedInAs(self::MANAGER);
-        $I->amOnRoute('/content/article/index');
+        $I->amOnRoute('/article/index');
         $I->seeResponseCodeIs(200);
         $I->seeElement('a[href*="/article/index"]');
         $I->dontSeeElement('a[href*="/content/article/index"]');
+        $I->dontSeeElement('a[href*="/content/category/index"]');
+    }
+
+    public function starterKitArticleAndCategoryRoutesAreDenied(FunctionalTester $I): void
+    {
+        foreach ([self::MANAGER, self::ADMINISTRATOR] as $user) {
+            $I->amLoggedInAs($user);
+            foreach (['/content/article/index', '/content/category/index'] as $route) {
+                $I->amOnRoute($route);
+                $I->seeResponseCodeIs(403);
+            }
+        }
     }
 
     public function legacyMutationIsBlockedAndStaleArticleCannotWriteTags(FunctionalTester $I): void
@@ -41,7 +53,7 @@ class ProjectContentCest
             Yii::$app->request->csrfParam => Yii::$app->request->csrfToken,
             'verlock' => $version,
         ]);
-        $I->seeResponseCodeIs(405);
+        $I->seeResponseCodeIs(403);
         $I->assertNotNull(Article::findOne($article->id));
 
         $article->body = 'A newer edit';
@@ -64,6 +76,9 @@ class ProjectContentCest
         $I->seeElement('input[name="Page[title]"]');
 
         $I->amOnRoute('/widget/image/index');
+        $I->seeResponseCodeIs(404);
+
+        $I->amOnRoute('/widget-image/index');
         $I->seeResponseCodeIs(200);
         $I->seeElement('input[name="WidgetImage[key]"]');
         $I->dontSeeElement('input[name="verlock"]');
