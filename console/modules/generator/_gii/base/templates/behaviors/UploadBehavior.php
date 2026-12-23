@@ -2,6 +2,7 @@
 
 namespace common\behaviors;
 
+use common\base\BaseActiveRecord;
 use Throwable;
 use Yii;
 use yii\db\ActiveRecord;
@@ -56,7 +57,7 @@ class UploadBehavior extends \trntv\filekit\behaviors\UploadBehavior
     public function afterDelete()
     {
         // Versioned records retain their files so a soft-deleted record can be restored.
-        if (!($this->owner instanceof \common\base\BaseActiveRecord)) {
+        if (!($this->owner instanceof BaseActiveRecord)) {
             parent::afterDelete();
         }
     }
