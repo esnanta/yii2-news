@@ -1,6 +1,6 @@
 # Backend Integration
 
-**Role: WHAT TO IMPLEMENT.** Status: proposed / pending implementation.
+**Role: WHAT TO IMPLEMENT.** Status: implementation prepared / maintainer verification pending.
 
 Master plan: [Starter Kit Migration](starter-kit-migration.md). Dependencies: 05.
 
@@ -112,19 +112,20 @@ Review legacy file/system/widget/RBAC changes and keep existing upstream securit
 
 ## 3. Implementation checklist
 
-- [ ] Confirm Stage 05 runtime verification or explicit maintainer deferral.
-- [ ] Inspect pinned main, current dev and starter-kit baseline; record exact refs and actual MVC/resource inventory.
-- [ ] Record route, model, permission and form/search mapping, including Page and WidgetImage decisions.
-- [ ] Port necessary project controllers, backend searches, views and shared helpers.
-- [ ] Integrate native version handling, validation, soft delete and related-record workflows.
-- [ ] Preserve upload, authorized download, counter and widget cache behavior.
-- [ ] Integrate navigation, links and permission visibility.
-- [ ] Disable or safely forward incompatible upstream Article/Category routes; verify direct access.
-- [ ] Preserve existing RBAC identities, effective access policy and upstream modules.
-- [ ] Add focused backend functional tests under the existing test structure where justified.
-- [ ] Provide relevant manual lint/test commands and record actual maintainer results.
-- [ ] Inspect protected files and document actual upstream overrides.
-- [ ] Record frontend/API handover and update master status.
+- [x] Record explicit maintainer deferral of Stage 05 runtime verification.
+- [x] Inspect pinned main, current dev and starter-kit baseline; record exact refs and actual MVC/resource inventory.
+- [x] Record route, model, permission and form/search mapping, including Page and WidgetImage decisions.
+- [x] Port necessary project controllers, backend searches, views and shared helpers.
+- [x] Integrate native version handling, validation, soft delete and related-record workflows.
+- [x] Implement upload, authorized download, counter and widget cache integration.
+- [x] Integrate navigation, links and permission visibility.
+- [x] Disable or safely forward incompatible upstream Article/Category routes in configuration.
+- [x] Preserve existing RBAC identities, effective access policy and upstream modules.
+- [x] Add focused backend functional tests under the existing test structure.
+- [x] Provide relevant manual lint/test commands.
+- [ ] Record actual maintainer results, including direct route, permission, write and upload checks.
+- [x] Inspect protected files and document actual upstream overrides.
+- [x] Record frontend/API handover and update master status.
 
 ## 4. Acceptance criteria
 
@@ -162,9 +163,47 @@ Out of scope: database restructuring, package removal, full frontend or API inte
 
 ## 7. Progress and handover
 
-- Reviewed dev snapshot: fe5393d20cc6c1b4da6545a0e62d991cbd89a8c4; main: a9991eeda3293b55581df55dffc6d3af2a22d127; starter-kit baseline: 51008f1cd926b17740f36a46744fab06bbc50a58.
-- Stage 04 complete. Stage 05 source prepared, runtime verification pending in the repository.
-- UploadBehavior now exists in common/behaviors and generator foundation templates, registered in foundationFiles; five project models import the shared class. Old project behavior path is absent. Runtime and template differ only in BaseActiveRecord import style; no functional difference identified by source inspection. Foundation/Stage 05 runtime verification and updating stale foundation documentation remain pending unless maintainer reports completion.
-- Stage 06 implementation: none. Verification: not run. Blocker before activation: confirm Stage 05 verification or explicit deferral.
+- Stage 04 is complete. The maintainer deferred Stage 05 PHP lint and `ProjectDomainTest` and authorized Stage 06 activation. Neither deferred check is recorded as passed.
+- Stage 06 source changes are prepared. Runtime verification awaits the maintainer.
+
+### Initial source inspection
+
+- Inspected a clean dev checkout at `cb0b6b9c631468caf5a55fa93bd78fd2d26db52d`. News main remains `a9991eeda3293b55581df55dffc6d3af2a22d127`. The backend configuration, content module and shared layout match the pinned starter-kit baseline in the inspected paths.
+- Main has 12 News-specific controllers in the content module. Article and ArticleCategory searches live in that module. The ten other News resource searches live under `common/models/search`. The legacy WidgetImage controller and its ImageSearch live separately in the widget module.
+- Legacy `content/category/index` and `widget/image/index` combine listing and creation. Document has a separate download action. ArticleAttachment and ArticleTag have no standalone legacy content controller. The project RBAC migration provides camelCase resource prefixes and no dedicated widget-image grant.
+- Both legacy and current backend global access admit manager and administrator roles for general backend routes. The project migration assigns read grants to the regular user role, whose backend admission remains restricted independently. Existing effective access and role assignments are the starting policy.
+- Page remains in the content module. Main differences are controller formatting, a grid layout, and an editor upload route. The current starter-kit Page retains its existing create/index/update/delete workflow, upstream editor upload and CSRF handling.
+
+### Route and permission map
+
+The port uses the controllers, searches, editors, grids and forms from main. Each versioned form uses the original model form name and sends `verlock` separately. Searches use the same class and form names, including `ImageSearch` for widget filters. Paths in the table identify controller prefixes.
+
+| Main route | Dev route | Model / permission prefix | Legacy behavior preserved |
+| --- | --- | --- | --- |
+| `content/article` | `article` | Article / `article` | Editor, publication and pin flags, date and author/category filters, thumbnail, attachments and tags |
+| `content/category` | `article-category` | ArticleCategory / `articleCategory` | Combined list/create, hierarchy, status and parent filter |
+| `content/author` | `author` | Author / `author` | Office filter, profile, image and social tab |
+| `content/author-social-account` | `author-social-account` | AuthorSocialAccount / `authorSocialAccount` | Related owner context, platform and flags |
+| `content/document` | `document` | Document / `document` | Category/office/type filters, files and authorized download |
+| `content/document-category` | `document-category` | DocumentCategory / `documentCategory` | Category and office management |
+| `content/job-title` | `job-title` | JobTitle / `jobTitle` | Office selections, list and detail |
+| `content/office` | `office` | Office / `office` | Details and social tab |
+| `content/office-social-account` | `office-social-account` | OfficeSocialAccount / `officeSocialAccount` | Related owner context, platform and flags |
+| `content/social-platform` | `social-platform` | SocialPlatform / `socialPlatform` | Code, title, URL and sequence |
+| `content/staff` | `staff` | Staff / `staff` | Personnel filters, photo, office/job-title options and social tab |
+| `content/staff-social-account` | `staff-social-account` | StaffSocialAccount / `staffSocialAccount` | Related owner context, platform and flags |
+| `widget/image` | `widget-image` | WidgetImage / existing backend admission | Combined list/create, image upload, normal delete and cache behavior |
+| `content/page` | `content/page` | Starter-kit Page / existing backend admission | Existing Page controller, editor and CRUD |
+
+- General backend admission is unchanged. Guests are directed to sign-in and regular users are denied the News backend even when they hold read grants. Managers and administrators still require the assigned per-action News permission. Download uses `document.view`. WidgetImage and Page continue to use existing manager/administrator admission. No role or permission data changed.
+- The content and widget module maps redirect legacy GET and HEAD requests for supported actions. Old writes are rejected and any usable form must be reopened on its canonical route. The canonical category and widget-image index POST actions use create permission and the existing layout. Article attachments and tags remain owned by the Article workflow.
+- The shared backend controller validates expected versions before mass assignment or AJAX validation. Stale writes produce a conflict. Project grid and detail deletes submit the displayed version. WidgetImage has no synthetic version field. Model transactions still own tag and attachment writes.
+- Project upload actions reuse Filekit and existing validation, use the current account's per-resource session list and storage-record metadata, and check the resource action permission and CSRF. The editor uses a separate upload session list. Existing file metadata is retained only for the edited model's current files. After accepting an upload, the model form removes it from the temporary-delete list. Browser verification should check selection, removal, rejected replacement, and failed save. Unaccepted uploads abandoned without using the widget remove action still depend on existing storage maintenance.
+
+### Verification and next-stage handover
+
+- Direct source comparison found no diffs to the starter-kit modules, Stage 05 models, generated bases, foundation, migrations, generator, Stage 03 console, dependency manifests, frontend or API. `git diff --check` passed.
+- Added `tests/backend/functional/ProjectContentCest.php` for role admission, navigation, direct legacy-write rejection, stale article tags, Page, WidgetImage, untracked upload references and missing-download counter behavior. No PHP lint, application command or automated test was executed by the agent. Full browser coverage of forms, scoped upload, download and counter behavior remains pending.
+- Stage 07 should retarget only public workflows, preserve slug URLs and layout cache compatibility, and verify documents and counters independently. Stage 08 should retarget published article API queries/serialization and confirm category, attachment and tag output. Existing frontend and API consumers still reference their original models.
 
 Record final route/permission map, actual changes and verification, remaining frontend/API callers, required import and URL adaptations, cache and download compatibility risks. Update master status based on evidence. Do not commit or push implementation changes. Stop after Stage 06; do not start Stage 07 without authorization.

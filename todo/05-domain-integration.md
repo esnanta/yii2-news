@@ -1,6 +1,6 @@
 # Domain Integration
 
-**Role: WHAT TO IMPLEMENT.** Status: implementation prepared / maintainer verification pending.
+**Role: WHAT TO IMPLEMENT.** Status: implementation complete by maintainer direction / verification deferred.
 
 Master plan: [Starter Kit Migration](starter-kit-migration.md). Dependencies: 04.
 
@@ -95,7 +95,7 @@ Do not switch existing backend/frontend/API workflows to incomplete project mode
 - [x] Audit remaining Mootensai consumers and preserve package manifests.
 - [x] Add focused domain tests under the existing test structure.
 - [x] Provide relevant manual verification commands.
-- [ ] Record actual maintainer results.
+- [ ] Record maintainer lint and ProjectDomainTest results (deferred by maintainer direction).
 - [x] Verify protected starter-kit, generator-owned, migration and console files remain unchanged through direct source inspection.
 - [x] Document implemented domain behavior and compatibility decisions.
 - [x] Record actionable Stage 06–08 handover and update master status.
@@ -179,4 +179,4 @@ Record for each affected consumer: legacy path and method, canonical project mod
 
 - Direct source checks found no changes to generator-owned base models, starter-kit models/foundation, migrations, generator configuration, package manifests, or Stage 03 console code. `git diff --check` passed.
 - Added `tests/common/unit/ProjectDomainTest.php` for publication and aggregate queries, UUID and protected fields, stale edits and soft-delete/restore, explicit empty lists, rollback after attachment failure, document validation and widget cache invalidation.
-- Maintainer PHP lint and the focused Codeception unit file are pending. The agent ran no application commands, tests or lint. Domain integration has not been activated in backend, frontend or API workflows.
+- The maintainer explicitly deferred PHP lint and the focused Codeception `ProjectDomainTest` verification and authorized Stage 06 to proceed. These checks were not executed or recorded as passed.
