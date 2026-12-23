@@ -21,6 +21,7 @@ final class Generator extends NativeGenerator
     public string $searchNamespace = 'backend\\models\\search';
 
     private ?array $discoveredSchemas = null;
+    private ?array $relationModelMap = null;
 
     public function dateRangeSupport(): array
     {
@@ -108,7 +109,9 @@ final class Generator extends NativeGenerator
             throw new RuntimeException('Unsupported table prefix for Gii.');
         }
 
-        $excluded = Module::projectConfig()['excludedTables'];
+        $config = Module::projectConfig();
+        $excluded = $config['excludedTables'];
+        $included = $config['includedTables'] ?? null;
         $schemas = [];
         $classes = [];
         $dbSchema = $db->getSchema();
@@ -117,7 +120,8 @@ final class Generator extends NativeGenerator
                 continue;
             }
             $name = substr($schema->name, strlen($prefix));
-            if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/D', $name) || in_array($name, $excluded, true)) {
+            if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/D', $name) || in_array($name, $excluded, true)
+                || ($included !== null && !in_array($name, $included, true))) {
                 continue;
             }
             if (preg_grep('/^[a-zA-Z_][a-zA-Z0-9_]*$/D', array_keys($schema->columns), PREG_GREP_INVERT)) {
@@ -189,7 +193,13 @@ final class Generator extends NativeGenerator
 
     protected function generateClassNameResolution($class): string
     {
-        return '\\' . $this->modelNamespace . '\\' . $class . '::class';
+        return '\\' . $this->relationModelClass($class) . '::class';
+    }
+
+    public function relationModelClass(string $class): string
+    {
+        $this->relationModelMap ??= Module::projectConfig()['relationModelMap'] ?? [];
+        return ltrim($this->relationModelMap[$class] ?? $this->modelNamespace . '\\' . $class, '\\');
     }
 
     public function generateRules($table): array
@@ -253,7 +263,7 @@ final class Generator extends NativeGenerator
         $db = $this->getDbConnection();
         foreach ($schema->foreignKeys as $foreignKey) {
             $target = $db->getTableSchema($foreignKey[0]);
-            $class = $this->modelNamespace . '\\' . $this->generateClassName($foreignKey[0]);
+            $class = $this->relationModelClass($this->generateClassName($foreignKey[0]));
             if ($target !== null && (($selected[$class] ?? null) === $target->fullName
                 || (is_subclass_of($class, ActiveRecord::class) && $class::getDb() === $db
                     && $class::getTableSchema()?->fullName === $target->fullName))) {
@@ -280,7 +290,8 @@ final class Generator extends NativeGenerator
             fn (string $table): string => $this->generateClassName($this->schemaForTable($table)->fullName),
             $this->listTables()
         );
-        $canonical = [...$canonical, ...($config['additionalRelationModels'] ?? [])];
+        $canonical = [...$canonical, ...($config['additionalRelationModels'] ?? []),
+            ...array_keys($config['relationModelMap'] ?? [])];
         $selected = [];
         if (!$searchOnly) {
             foreach ($tables as $table) {
@@ -339,7 +350,7 @@ final class Generator extends NativeGenerator
                 'relations' => array_filter(
                     $relations[$schema->fullName] ?? [],
                     function (array $relation) use ($canonical, $selected, $usesContract): bool {
-                        $target = $this->modelNamespace . '\\' . $relation[1];
+                        $target = $this->relationModelClass($relation[1]);
                         return in_array($relation[1], $canonical, true) && ($usesContract
                             || isset($selected[$target]) || is_subclass_of($target, ActiveRecord::class));
                     }

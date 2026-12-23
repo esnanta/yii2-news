@@ -31,7 +31,7 @@ use yii\db\ActiveQuery;
  * @property <?= $property['type'] ?> $<?= $name . "\n" ?>
 <?php endforeach; ?>
 <?php foreach ($relations as $name => $relation): ?>
- * @property \<?= $modelNamespace ?>\<?= $relation[1] . ($relation[2] ? '[]' : '|null') ?> $<?= lcfirst($name) . "\n" ?>
+ * @property \<?= $generator->relationModelClass($relation[1]) . ($relation[2] ? '[]' : '|null') ?> $<?= lcfirst($name) . "\n" ?>
 <?php endforeach; ?>
  */
 class <?= $className ?> extends <?= StringHelper::basename($baseClass) . "\n" ?>
