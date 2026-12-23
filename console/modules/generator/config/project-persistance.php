@@ -16,6 +16,7 @@ return [
     'foundationFiles' => [
         '@common/behaviors/AuditBehavior.php',
         '@common/behaviors/UuidBehavior.php',
+        '@common/behaviors/UploadBehavior.php',
         '@common/base/BaseQuery.php',
         '@common/base/BaseActiveRecord.php',
         '@common/base/BaseController.php',
