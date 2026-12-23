@@ -9,5 +9,5 @@ When updating the starter kit, check whether the upstream generator provides equ
 
 ## Backend routing and navigation
 
-- `backend/config/web.php` maps legacy News content and image-widget routes to a compatibility controller. Read requests redirect to the project controllers. Legacy writes are rejected so starter-kit Article and Category controllers cannot write to normalized News tables. The Page and other widget routes retain their original module controllers.
+- `backend/config/web.php` denies direct access to `content/article` and `content/category` through the existing global access rules. News uses the top-level backend controllers. Page remains at `content/page`, and the starter-kit module sources stay in place.
 - `backend/views/layouts/common.php` adds permission-aware News menu entries into the existing AdminLTE sidebar. Backend admission, RBAC administration, and the original module source remain unchanged.

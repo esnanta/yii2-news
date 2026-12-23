@@ -52,7 +52,7 @@ The following controller IDs are proposed standard Yii MVC routes. Confirm actua
 
 ArticleAttachment and ArticleTag are managed through Article where that matches main. Do not expose independent CRUD simply because a table or permission exists. Inspect actual consumers first. Tag management remains part of Article unless an independent legacy workflow is found.
 
-Evaluate WidgetImage separately: main uses widget/image with a combined index/create action. Preserve that workflow and route compatibility, adapting the HTTP method contract deliberately rather than blindly inheriting an incompatible index-only-GET restriction. Prefer standard MVC placement for the News-specific feature, retaining a safe compatibility route only where needed. Do not modify unrelated widget modules.
+Main uses widget/image with a combined index/create action. Preserve that workflow at the canonical widget-image route, with POST using create access. Other widget modules retain their existing routes.
 
 Page is an existing starter-kit resource; compare legacy custom behavior and preserve any required News differences without duplicating its model or unnecessarily relocating the upstream implementation.
 
@@ -60,7 +60,7 @@ Page is an existing starter-kit resource; compare legacy custom behavior and pre
 
 The original content Article and Category controllers use starter-kit models that are incompatible with the normalized News schema. Preserving their source does not mean leaving them executable.
 
-Use a minimal application configuration or access/routing mechanism to disable or safely forward incompatible legacy routes to the canonical News controllers. Preserve legitimate old bookmarks and form/link behavior where feasible; never redirect a write in a way that drops the method, payload, CSRF protection or expected version. Block unsupported legacy writes explicitly. Test direct route access, not just menu visibility. Keep compatible content/page routes working.
+The maintainer confirmed that legacy backend URLs require no compatibility routes. Use the existing GlobalAccessBehavior rules to deny direct access to content/article and content/category. Use canonical routes for News menus, forms, breadcrumbs, grid actions, links and uploads. Test direct access for reads and writes, and keep content/page working.
 
 Review backend/config/web.php, backend/config/_urlManager.php and existing global access behavior. Avoid unnecessary module forks or changes to upstream controller files. If a source change is unavoidable, document the reason and impact on upstream updates.
 
@@ -119,7 +119,7 @@ Review legacy file/system/widget/RBAC changes and keep existing upstream securit
 - [x] Integrate native version handling, validation, soft delete and related-record workflows.
 - [x] Implement upload, authorized download, counter and widget cache integration.
 - [x] Integrate navigation, links and permission visibility.
-- [x] Disable or safely forward incompatible upstream Article/Category routes in configuration.
+- [x] Deny direct access to the incompatible starter-kit Article and Category routes in the existing global access rules.
 - [x] Preserve existing RBAC identities, effective access policy and upstream modules.
 - [x] Add focused backend functional tests under the existing test structure.
 - [x] Provide relevant manual lint/test commands.
@@ -196,14 +196,14 @@ The port uses the controllers, searches, editors, grids and forms from main. Eac
 | `content/page` | `content/page` | Starter-kit Page / existing backend admission | Existing Page controller, editor and CRUD |
 
 - General backend admission is unchanged. Guests are directed to sign-in and regular users are denied the News backend even when they hold read grants. Managers and administrators still require the assigned per-action News permission. Download uses `document.view`. WidgetImage and Page continue to use existing manager/administrator admission. No role or permission data changed.
-- The content and widget module maps redirect legacy GET and HEAD requests for supported actions. Old writes are rejected and any usable form must be reopened on its canonical route. The canonical category and widget-image index POST actions use create permission and the existing layout. Article attachments and tags remain owned by the Article workflow.
+- Removed the legacy module controller maps and redirect controller by maintainer direction. The existing global access rules deny all actions on `content/article` and `content/category` before the manager and administrator allow rule. The old `widget/image` route is absent. News links and submissions use canonical routes, while `content/page` continues to use its starter-kit module. Canonical category and widget-image index POST actions use create permission. Article attachments and tags remain owned by the Article workflow.
 - The shared backend controller validates expected versions before mass assignment or AJAX validation. Stale writes produce a conflict. Project grid and detail deletes submit the displayed version. WidgetImage has no synthetic version field. Model transactions still own tag and attachment writes.
 - Project upload actions reuse Filekit and existing validation, use the current account's per-resource session list and storage-record metadata, and check the resource action permission and CSRF. The editor uses a separate upload session list. Existing file metadata is retained only for the edited model's current files. After accepting an upload, the model form removes it from the temporary-delete list. Browser verification should check selection, removal, rejected replacement, and failed save. Unaccepted uploads abandoned without using the widget remove action still depend on existing storage maintenance.
 
 ### Verification and next-stage handover
 
 - Direct source comparison found no diffs to the starter-kit modules, Stage 05 models, generated bases, foundation, migrations, generator, Stage 03 console, dependency manifests, frontend or API. `git diff --check` passed.
-- Added `tests/backend/functional/ProjectContentCest.php` for role admission, navigation, direct legacy-write rejection, stale article tags, Page, WidgetImage, untracked upload references and missing-download counter behavior. No PHP lint, application command or automated test was executed by the agent. Full browser coverage of forms, scoped upload, download and counter behavior remains pending.
+- Updated `tests/backend/functional/ProjectContentCest.php` to expect authenticated HTTP 403 for direct starter-kit article/category access and legacy article writes, and HTTP 404 for the removed widget-image alias. It checks the canonical article and widget-image routes and the existing Page workflow. Stale article tags, untracked upload references and missing-download counter checks remain in the suite. No PHP lint, application commands, or automated tests were executed by the agent. Runtime and browser verification remain pending.
 - Stage 07 should retarget only public workflows, preserve slug URLs and layout cache compatibility, and verify documents and counters independently. Stage 08 should retarget published article API queries/serialization and confirm category, attachment and tag output. Existing frontend and API consumers still reference their original models.
 
 Record final route/permission map, actual changes and verification, remaining frontend/API callers, required import and URL adaptations, cache and download compatibility risks. Update master status based on evidence. Do not commit or push implementation changes. Stop after Stage 06; do not start Stage 07 without authorization.
