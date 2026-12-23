@@ -410,3 +410,32 @@ Verification must prioritize:
 ## Core Rule
 
 Preserve the database, preserve the business logic, preserve the application workflow, reorganize the source code, and minimize modifications to the upstream starter kit.
+
+
+
+### Approved Database Compatibility Migrations
+
+The existing Yii2 News database remains the authoritative domain schema.
+
+Technical database adjustments required for compatibility with the starter-kit persistence foundation and generator are permitted when explicitly approved by the maintainer.
+
+Such adjustments must:
+
+- Be implemented through new forward migrations.
+- Preserve existing tables, domain attributes, relationships, and business semantics.
+- Preserve existing records and valid historical values.
+- Preserve migration identities and history.
+- Support both fresh installations and upgrades of existing Yii2 News databases.
+- Avoid unnecessary database restructuring.
+
+The following migration is an approved compatibility migration:
+
+`common/migrations/project/db/m261222_120000_normalize_news_persistence.php`
+
+Retain this migration as part of the project migration sequence.
+
+Database schema equivalence must be evaluated after applying all approved compatibility migrations.
+
+A fresh installation and an upgraded legacy installation must converge to an equivalent target database schema.
+
+Do not introduce additional database changes without maintainer approval.
