@@ -27,6 +27,28 @@ Yii::info(Yii::$app->components["i18n"]["translations"]['*']['class'], 'test');
 
 $keyStorage = Yii::$app->keyStorage;
 
+$newsItem = static function (string $label, string $controller, string $permission): array {
+    return [
+        'label' => Yii::t('backend', $label),
+        'url' => ["/$controller/index"],
+        'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
+        'active' => Yii::$app->controller->id === $controller && Yii::$app->controller->module === Yii::$app,
+        'visible' => Yii::$app->user->can($permission . '.index'),
+    ];
+};
+$newsGroup = static function (string $label, string $icon, array $items): array {
+    $visible = array_column(array_filter($items, static fn (array $item): bool => $item['visible']), 'active');
+    return [
+        'label' => Yii::t('backend', $label),
+        'url' => '#',
+        'icon' => FAS::icon($icon, ['class' => ['nav-icon']]),
+        'options' => ['class' => 'nav-item has-treeview'],
+        'active' => in_array(true, $visible, true),
+        'visible' => $visible !== [],
+        'items' => $items,
+    ];
+};
+
 $logEntries = [
     [
         'label' => Yii::t('backend', 'You have {num} log items', ['num' => SystemLog::find()->count()]),
@@ -226,34 +248,31 @@ $logEntries[] = [
                             'icon' => FAS::icon('thumbtack', ['class' => ['nav-icon']]),
                             'active' => Yii::$app->controller->id === 'page',
                         ],
-                        [
-                            'label' => Yii::t('backend', 'Articles'),
-                            'url' => '#',
-                            'icon' => FAS::icon('newspaper', ['class' => ['nav-icon']]),
-                            'options' => ['class' => 'nav-item has-treeview'],
-                            'active' => 'content' === Yii::$app->controller->module->id &&
-                                ('article' === Yii::$app->controller->id || 'category' === Yii::$app->controller->id),
-                            'items' => [
-                                [
-                                    'label' => Yii::t('backend', 'Articles'),
-                                    'url' => ['/content/article/index'],
-                                    'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
-                                    'active' => Yii::$app->controller->id === 'article',
-                                ],
-                                [
-                                    'label' => Yii::t('backend', 'Categories'),
-                                    'url' => ['/content/category/index'],
-                                    'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
-                                    'active' => Yii::$app->controller->id === 'category',
-                                ],
-                            ],
-                        ],
+                        $newsGroup('Articles', 'newspaper', [
+                            $newsItem('Articles', 'article', 'article'),
+                            $newsItem('Categories', 'article-category', 'articleCategory'),
+                            $newsItem('Authors', 'author', 'author'),
+                            $newsItem('Author Social Accounts', 'author-social-account', 'authorSocialAccount'),
+                        ]),
+                        $newsGroup('Organization', 'building', [
+                            $newsItem('Offices', 'office', 'office'),
+                            $newsItem('Office Social Accounts', 'office-social-account', 'officeSocialAccount'),
+                            $newsItem('Staff', 'staff', 'staff'),
+                            $newsItem('Staff Social Accounts', 'staff-social-account', 'staffSocialAccount'),
+                            $newsItem('Job Titles', 'job-title', 'jobTitle'),
+                            $newsItem('Social Platforms', 'social-platform', 'socialPlatform'),
+                        ]),
+                        $newsGroup('Documents', 'file-alt', [
+                            $newsItem('Documents', 'document', 'document'),
+                            $newsItem('Document Categories', 'document-category', 'documentCategory'),
+                        ]),
                         [
                             'label' => Yii::t('backend', 'Widgets'),
                             'url' => '#',
                             'icon' => FAS::icon('puzzle-piece', ['class' => ['nav-icon']]),
                             'options' => ['class' => 'nav-item has-treeview'],
-                            'active' => Yii::$app->controller->module->id === 'widget',
+                            'active' => Yii::$app->controller->module->id === 'widget'
+                                || Yii::$app->controller->id === 'widget-image',
                             'items' => [
                                 [
                                     'label' => Yii::t('backend', 'Text Blocks'),
@@ -272,6 +291,13 @@ $logEntries[] = [
                                     'url' => ['/widget/carousel/index'],
                                     'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
                                     'active' => in_array(Yii::$app->controller->id, ['carousel', 'carousel-item']),
+                                ],
+                                [
+                                    'label' => Yii::t('backend', 'Image Widgets'),
+                                    'url' => ['/widget-image/index'],
+                                    'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
+                                    'active' => Yii::$app->controller->id === 'widget-image',
+                                    'visible' => Yii::$app->user->can('manager') || Yii::$app->user->can('administrator'),
                                 ],
                             ],
                         ],
