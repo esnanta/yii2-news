@@ -2,7 +2,7 @@
 
 **Role: WHAT TO IMPLEMENT.**
 
-Status: generator prepared / maintainer preview pending.
+Status: complete.
 
 Master plan: [Starter Kit Migration](starter-kit-migration.md).
 
@@ -522,10 +522,10 @@ Do not report unexecuted checks as successful.
 
 ### 4.2. Model inventory
 
-- [ ] Confirm project table inventory.
-- [ ] Confirm persistence classification for each project table.
-- [ ] Confirm primary keys and foreign keys.
-- [ ] Confirm model generation dependencies.
+- [x] Confirm project table inventory.
+- [x] Confirm persistence classification for each project table.
+- [x] Confirm primary keys and foreign keys.
+- [x] Confirm model generation dependencies.
 - [x] Identify original starter-kit models to be reused.
 - [x] Inspect existing Yii2 News models in main.
 - [x] Classify legacy model responsibilities.
@@ -541,27 +541,27 @@ Do not report unexecuted checks as successful.
 - [x] Review previews for the revised master and transaction groups.
 - [x] Resolve relevant generator configuration issues.
 - [x] Provide interactive generation commands for the revised groups.
-- [ ] Review generated base models.
-- [ ] Review generated extended models.
-- [ ] Review generated query classes.
-- [ ] Verify model namespaces and file paths.
-- [ ] Verify project model relations.
-- [ ] Verify relations to original starter-kit models.
-- [ ] Verify composite primary-key handling.
-- [ ] Verify original starter-kit models remain preserved.
+- [x] Review generated base models.
+- [x] Review generated extended models.
+- [x] Review generated query classes.
+- [x] Verify model namespaces and file paths.
+- [x] Verify project model relations.
+- [x] Verify relations to original starter-kit models.
+- [x] Verify composite primary-key handling.
+- [x] Verify original starter-kit models remain preserved.
 
 ### 4.4. Documentation and verification
 
-- [ ] Provide focused PHP lint commands.
-- [ ] Provide focused model and relation verification commands.
-- [ ] Verify configurable namespace behavior.
-- [ ] Verify application-owned file protection.
-- [ ] Verify repeated dry-run behavior.
-- [ ] Record actual maintainer-reported verification results.
-- [ ] Document actual generator configuration and usage.
-- [ ] Document unavoidable upstream modifications.
-- [ ] Record remaining Stage 05 responsibilities.
-- [ ] Update the master plan status.
+- [x] Provide focused PHP lint commands.
+- [x] Provide focused model and relation verification commands.
+- [x] Verify configurable namespace behavior.
+- [x] Verify application-owned file protection.
+- [x] Verify repeated dry-run behavior.
+- [x] Record actual maintainer-reported verification results.
+- [x] Document actual generator configuration and usage.
+- [x] Document unavoidable upstream modifications.
+- [x] Record remaining Stage 05 responsibilities.
+- [x] Update the master plan status.
 
 ## 5. Acceptance criteria
 
@@ -854,6 +854,11 @@ Do not implement Stage 05 as part of this handover.
 - Reviewed the maintainer's `master` preview. The five foundation files were skipped and all 36 CREATE entries target the approved project namespace. The preview shows versioned Tag and ordinary WidgetImage with their corresponding query inheritance. Interactive master generation was provided. The transaction preview follows inspection of the generated master models, including Tag.
 - The maintainer completed interactive `master` generation. Source inspection confirmed 12 base models, 12 extended models and 12 queries at their project paths. In particular, Tag uses the versioned foundation and `{{%tag}}`, with the expected project reverse relations, and WidgetImage retains ordinary ActiveRecord and ActiveQuery. The original starter-kit model paths show no diff. The `transaction` preview is next.
 - Reviewed the successful maintainer `transaction` preview. Five foundation files were skipped and 12 CREATE entries targeted the project namespace. Article maps audit relations to the original User and joins Tag via `{{%article_tag}}`. ArticleTag previews as ordinary persistence with composite uniqueness and the correct Article and Tag targets. ArticleAttachment and Document resolve the expected project foreign-key targets. Interactive transaction generation was provided.
+- The maintainer completed interactive `transaction` generation. Source inspection found 16 files in each of the project base, extended and query locations, with matching model names and namespaces. The four transaction base models retain the reviewed inheritance, prefixed table names, composite pivot validation and FK relations. No original starter-kit model changes were found.
+
+- The maintainer reported passing PHP lint for the generated models and the changed generator and foundation files. The maintainer also reported five passing runtime checks for Article audit relations, the Article-to-Tag relation, ArticleTag composite primary key, the configured table prefix, and class resolution under the original model namespace. The attached excerpt shows lint successes and SKIP entries. The five runtime results came from the maintainer's summary.
+- The maintainer reported that the repeated dry-runs for `master` and `transaction` showed only SKIP. The attached excerpt shows SKIP entries and no CREATE, UPDATE, or OVERWRITE entries. The generator's existing default preservation rules remain in place.
+- Stage 04 produced 48 PHP files for 16 tables. The Stage 05 handover below records deferred domain behavior. Stage 05 was not started.
 
 ### Stage 05 handover inventory
 
