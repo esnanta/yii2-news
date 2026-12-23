@@ -2,7 +2,7 @@
 
 **Role: WHAT TO IMPLEMENT.**
 
-Status: approved / pending implementation.
+Status: generator prepared / maintainer preview pending.
 
 Master plan: [Starter Kit Migration](starter-kit-migration.md).
 
@@ -508,17 +508,17 @@ Do not report unexecuted checks as successful.
 
 - [x] Approve `common\models\project` as the project model namespace.
 - [x] Approve configurable model namespaces through the generator configuration.
-- [ ] Inspect current generator registration.
-- [ ] Inspect existing generator configuration and templates.
-- [ ] Inspect relevant model and persistence foundation files.
-- [ ] Record relevant source references and findings.
-- [ ] Register the generator with minimal changes.
-- [ ] Configure the project model namespace.
-- [ ] Configure the project table selection and exclusions.
-- [ ] Configure model groups if useful.
-- [ ] Implement generic namespace support corrections if necessary.
-- [ ] Configure cross-namespace relation resolution if necessary.
-- [ ] Preserve original generator behavior and file protection.
+- [x] Inspect current generator registration.
+- [x] Inspect existing generator configuration and templates.
+- [x] Inspect relevant model and persistence foundation files.
+- [x] Record relevant source references and findings.
+- [x] Register the generator with minimal changes.
+- [x] Configure the project model namespace.
+- [x] Configure the project table selection and exclusions.
+- [x] Configure model groups if useful.
+- [x] Implement generic namespace support corrections if necessary.
+- [x] Configure cross-namespace relation resolution if necessary.
+- [x] Preserve original generator file protection in source.
 
 ### 4.2. Model inventory
 
@@ -526,21 +526,21 @@ Do not report unexecuted checks as successful.
 - [ ] Confirm persistence classification for each project table.
 - [ ] Confirm primary keys and foreign keys.
 - [ ] Confirm model generation dependencies.
-- [ ] Identify original starter-kit models to be reused.
-- [ ] Inspect existing Yii2 News models in main.
-- [ ] Classify legacy model responsibilities.
-- [ ] Record custom behavior and its intended application-owned destination.
-- [ ] Identify domain integration responsibilities for Stage 05.
+- [x] Identify original starter-kit models to be reused.
+- [x] Inspect existing Yii2 News models in main.
+- [x] Classify legacy model responsibilities.
+- [x] Record custom behavior and its intended application-owned destination.
+- [x] Identify domain integration responsibilities for Stage 05.
 
 ### 4.3. Model generation
 
-- [ ] Provide generator foundation validation commands to the maintainer.
-- [ ] Provide eligible table discovery commands.
-- [ ] Review reported eligible table results.
-- [ ] Provide targeted dry-run commands.
-- [ ] Review generation previews.
-- [ ] Resolve relevant generator configuration issues.
-- [ ] Provide interactive generation commands.
+- [x] Provide generator foundation validation commands to the maintainer.
+- [x] Provide eligible table discovery commands.
+- [x] Review reported eligible table results.
+- [x] Provide targeted dry-run commands.
+- [x] Review previews for the revised master and transaction groups.
+- [x] Resolve relevant generator configuration issues.
+- [x] Provide interactive generation commands for the revised groups.
 - [ ] Review generated base models.
 - [ ] Review generated extended models.
 - [ ] Review generated query classes.
@@ -840,17 +840,45 @@ Do not implement Stage 05 as part of this handover.
 - Stage 03: complete by maintainer direction.
 - Representative legacy database upgrade verification: deferred.
 - Stage 04 namespace decision: approved.
-- Stage 04 implementation: pending.
-- Actual Stage 04 verification: not run.
-- Blockers: to be assessed during generator inspection.
+- Stage 04 generator preparation is implemented on dev at `fbb5d00bd26cd89584721343aa7dc754a446d64b`. Legacy source is main `a9991eeda3293b55581df55dffc6d3af2a22d127`. The starter-kit baseline is `51008f1cd926b17740f36a46744fab06bbc50a58`.
+- The console controller is mapped directly as `generator`. The generator already resolved output paths and the search and CRUD model references from namespace configuration. The project now uses `common\models\project` and selects 16 tables in the configurable `master` and `transaction` groups. Optional `includedTables` limits discovery. The reusable relation resolver defaults to the selected model namespace and uses `relationModelMap` for explicit cross-namespace targets. News maps `User` to the original `common\models\User`.
+- The approved persistence foundation was present only as generator templates. The five classes now exist at their configured runtime paths with the original template bytes. The persistence validator and generated-file ownership logic remain untouched.
+- Source review confirms the 14 versioned tables use an `id` primary key after the Stage 02 compatibility migration. `article_tag` retains the composite `article_id, tag_id` key and `widget_image` retains its ordinary ID and integer timestamps. Generate the 12 reference and configuration tables in `master` before the four content and association tables in `transaction`. The second group selects Article and ArticleTag together and depends on the Tag model from the first group.
 
 ### Verification results
 
-Record actual verification commands, maintainer-reported outputs, and relevant findings here during implementation.
+- Source review verified that the starter-kit models and persistence contract are unchanged and the five installed foundation files match the upstream templates. No application command was run by the agent.
+- The maintainer's first preview transcript reported `Unknown command` for all three routes. Yii treated the first path component after a module ID as a controller ID. The direct controller map entry corrected the short routes.
+- Reviewed the successful maintainer preview. Five foundation entries were skipped, 16 project tables were eligible, and all 48 CREATE entries targeted `common/models/project/`. Article uses BaseActiveRecord and BaseQuery, maps its audit relations to the original User model, and joins Tag through the prefixed article-tag table. ArticleTag uses native ActiveRecord and ActiveQuery, with required and unique rules for the composite pair and foreign-key validators targeting project Article and Tag.
+- The maintainer requested only `master` and `transaction` groups. The grouping changed in configuration. The successful earlier preview covers the same tables, but each revised group still needs a targeted preview before interactive generation. Generated file inspection, lint, and repeated preview remain pending.
+- Reviewed the maintainer's `master` preview. The five foundation files were skipped and all 36 CREATE entries target the approved project namespace. The preview shows versioned Tag and ordinary WidgetImage with their corresponding query inheritance. Interactive master generation was provided. The transaction preview follows inspection of the generated master models, including Tag.
+- The maintainer completed interactive `master` generation. Source inspection confirmed 12 base models, 12 extended models and 12 queries at their project paths. In particular, Tag uses the versioned foundation and `{{%tag}}`, with the expected project reverse relations, and WidgetImage retains ordinary ActiveRecord and ActiveQuery. The original starter-kit model paths show no diff. The `transaction` preview is next.
+- Reviewed the successful maintainer `transaction` preview. Five foundation files were skipped and 12 CREATE entries targeted the project namespace. Article maps audit relations to the original User and joins Tag via `{{%article_tag}}`. ArticleTag previews as ordinary persistence with composite uniqueness and the correct Article and Tag targets. ArticleAttachment and Document resolve the expected project foreign-key targets. Interactive transaction generation was provided.
 
-Keep completed checks separate from pending or blocked checks.
+### Stage 05 handover inventory
 
-Do not mark Stage 04 as complete without supporting verification evidence or explicit maintainer direction.
+Schema attributes, database-derived rules, and foreign-key relations are generated. The responsibilities below are deferred. Extended models and query classes refer to the corresponding files under `common/models/project/`.
+
+| Model | Legacy behavior | Intended destination | Required adaptation | Status |
+| --- | --- | --- | --- | --- |
+| Article | Published and draft constants, pin flags, slug, date input, thumbnail and attachment uploads, archive and published scopes, public URL, tag synchronization | Extended model and ArticleQuery | Preserve stored statuses and date meanings. Port uploader/updater aliases and custom lifecycle behavior. Replace Mootensai lock and related-record persistence with native contract mechanisms | PORT, ADAPT |
+| ArticleCategory | Active/draft flags, slugging, parent hierarchy, category usage and active/root scopes | Extended model and ArticleCategoryQuery | Reuse schema relations and preserve legacy ordering and filtering | PORT, ADAPT |
+| ArticleAttachment | Article link, storage URL, timestamp behavior, labels and file validation | Extended model | Reuse schema relation and reconcile legacy timestamps with shared audit lifecycle | PORT, ADAPT |
+| ArticleTag | Composite link validation and membership in tag synchronization | Extended pivot model and Article | Preserve composite identity and native link operations | PRESERVE, ADAPT |
+| Author | Image upload, public identity, URL, labels and social accounts | Extended model | Preserve public behavior and review office-related rules under the shared soft-delete scope | PORT, ADAPT |
+| AuthorSocialAccount | Primary and visible flags, title and profile rules | Extended model | Preserve flag values and class references for author, office and platform | PORT |
+| Document | Upload rules and type-specific extensions, visibility and type flags, file URL and storage path | Extended model | Preserve document-type validation, metadata and storage behavior | PORT, ADAPT |
+| DocumentCategory | Custom category rules and office/document relationships | Extended model | Retain domain-only validation and review any relation aliases used by callers | PORT |
+| JobTitle | Custom rules, labels and office/staff associations | Extended model | Keep business validation outside the generated base | PORT |
+| Office | Custom rules and reverse domain relations | Extended model | Keep caller-used aliases and verify any legacy relations without a current schema target before porting | PORT, ADAPT |
+| OfficeSocialAccount | Primary and visible flags, validation and labels | Extended model | Preserve flag values and the office/platform relationship semantics | PORT |
+| SocialPlatform | Custom code and title/URL validation and reverse relations | Extended model | Use final migrated `title` and `url` columns and preserve caller-used relation names | PORT, ADAPT |
+| Staff | Status and gender constants, upload, public URL/view URL and staff search behavior | Extended model, with feature search behavior retained for later integration | Preserve legacy flags, personnel and image rules, and public routes | PORT, ADAPT |
+| StaffSocialAccount | Primary and visible flags, validation and labels | Extended model | Preserve flag values and staff/office/platform relationships | PORT |
+| Tag | Slugging, article relation and tag weights, not-deleted and published-article scopes | Extended model and TagQuery | Use shared audit and soft-delete behavior while preserving aggregation and public filtering | PORT, ADAPT |
+| WidgetImage | Image upload, validation, integer timestamps and cache invalidation | Extended model | Keep ordinary Yii persistence and preserve cache behavior | PORT, PRESERVE |
+
+For versioned models, replace legacy UUID, audit, locking and soft-delete implementations with the shared foundation where equivalent. Preserve application behavior formerly embedded in legacy base classes, including custom relation names and query semantics needed by callers. Keep the starter-kit User, Page and other unaffected models in place.
 
 ## 12. Completion
 
