@@ -1,6 +1,6 @@
 # Console Integration
 
-**Role: WHAT TO IMPLEMENT.** Status: implementation prepared / manual verification pending.
+**Role: WHAT TO IMPLEMENT.** Status: complete by maintainer direction. Legacy upgrade verification is deferred to the maintainer.
 
 Master plan: [Starter Kit Migration](starter-kit-migration.md). Dependencies: 02.
 
@@ -14,7 +14,8 @@ Inspect existing dev AppController, migration controller maps, project migration
 - [x] Confirm prerequisites and obtain approval for this stage and any necessary scope changes.
 - [x] Implement only the approved scope on dev.
 - [x] Update relevant concise project documentation and override records where applicable.
-- [ ] Perform verification and record evidence; update master status.
+- [x] Record the maintainer-reported console help, syntax check, fresh setup, and no-op rerun. Update master status.
+- [ ] Verify a representative legacy database upgrade (deferred to the maintainer).
 
 ## Acceptance criteria
 
@@ -33,7 +34,9 @@ Run console help, fresh setup, repeated upgrade, failure propagation and relevan
 - The maintainer restricted console code changes to `console/controllers/ProjectController.php`. The starter-kit controller map, AppController and RbacMigrateController remain as pinned. See the [console commands](../docs/project/console.md).
 - Actual verification: branch and clean tree reported by maintainer before edits. The maintainer ran `php console/yii help project/setup` and `php console/yii help project/migrate`. Yii displayed both route descriptions, usage and options. `php -l console/controllers/ProjectController.php` reported no syntax errors. Post-edit Git verification was skipped at the maintainer's direction. Migration runs and console tests await maintainer results.
 - The first fresh-installation attempt stopped during target selection with MySQL error 1049 because `yii2-starter-kit-test` did not exist. The maintainer reported exit code 1. No setup file changes or migrations ran. Fresh verification remains pending until an empty test database is available.
-- Fresh setup retry succeeded. The maintainer confirmed the disposable `yii2-starter-test` target and reported `Migrated up successfully.` from `php tests/bin/yii project/setup --interactive=1`. Repeated migration and detailed history checks remain pending.
+- Fresh setup retry succeeded. The maintainer confirmed the disposable `yii2-starter-test` target and reported `Migrated up successfully.` from `php tests/bin/yii project/setup --interactive=1`.
+- The maintainer reran `php tests/bin/yii project/migrate --interactive=1` on the same `yii2-starter-test` database. All three passes reported `No new migrations found`, confirming that the DB/seed, starter-kit RBAC and project RBAC passes found no work to replay.
+- The maintainer directed closure of Stage 03 with the legacy upgrade verification deferred. No representative legacy run, injected migration failure check, focused console suite, or direct inspection of migration history and dummy rows was reported. The missing-database attempt verified a failure during target selection only.
 
 ## Console inventory
 

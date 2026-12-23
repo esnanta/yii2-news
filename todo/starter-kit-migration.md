@@ -12,7 +12,7 @@ Rebuild Yii2 News on the starter-kit baseline in dev by selectively porting func
 | --- | --- | --- | --- |
 | 01 | [Project Foundation](01-project-foundation.md) | — | Complete |
 | 02 | [Database Migration](02-database-migration.md) | 01 | Complete (maintainer verification deferred) |
-| 03 | [Console Integration](03-console-integration.md) | 02 | Manual verification pending |
+| 03 | [Console Integration](03-console-integration.md) | 02 | Complete (legacy verification deferred) |
 | 04 | [Model Generation](04-model-generation.md) | 02, 03 | Pending |
 | 05 | [Domain Integration](05-domain-integration.md) | 04 | Pending |
 | 06 | [Backend Integration](06-backend-integration.md) | 05 | Pending |
@@ -34,4 +34,4 @@ Rebuild Yii2 News on the starter-kit baseline in dev by selectively porting func
 - Project instructions already exist on dev (observed at 2462bc7d5d2b94e951434de0e27315f73a71126d).
 - Stage 01 recorded the imported starter-kit baseline and current overrides. See the [baseline record](../docs/project/starter-kit-baseline.md) and [Stage 01 verification](01-project-foundation.md#progress-and-verification-results).
 - Stage 02 implementation passed fresh, starter-kit and synthetic legacy migration checks on disposable MySQL. The maintainer approved closing Stage 02 and will run the remaining MySQL 8.4 verification on a disposable legacy copy. See [Stage 02 verification](02-database-migration.md#progress-and-verification-results).
-- Stage 03 console integration is prepared and awaits maintainer verification. Stages 04 and later remain pending.
+- Stage 03 console integration is complete by maintainer direction. Console help, PHP syntax, fresh setup, and a no-op rerun passed. The maintainer will verify the legacy upgrade separately. Stages 04 and later remain pending.
