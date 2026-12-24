@@ -110,6 +110,8 @@ Expected scope: frontend controllers/searches/views/theme/assets/config, necessa
 | --- | ---: | ---: |
 | ProjectPortalCest | 3 | 69 |
 | ContentViewFallbackCest | 4 | 24 |
-| AvatarUploadCest | 4 | 36 | `ProjectPortalCest` uses scenario-owned project records and checks the public layout, article visibility, attachment guards, sitemap, author/staff routes, and Document list, visibility and counters. `ContentViewFallbackCest` now creates project Article rows with normalized timestamps. The legacy shared fixture loader still assumes the old schema and unprefixed tables, so the focused command disables it. The existing avatar security cases can run without that fixture loader using seeded users.
+| AvatarUploadCest | 4 | 36 |
+
+- Latest maintainer run with Codeception 5.3.7 and the shared fixture loader enabled. `vendor/bin/codecept run -c tests/frontend functional ProjectPortalCest` passed 4 tests and 78 assertions after the fixture prefix and timestamp fixes. The run covered navigation as pages move between draft and published status, article and attachment visibility, document visibility and downloads, and canonical homepage and public profile routes.
 - Desktop/mobile comparison, external search and sharing, preview of real PDFs/images/public HTTPS Office documents, avatar/profile workflows, and cross-app metadata and logo refresh await maintainer browser verification. Stage 06 retains its separate pending browser checks.
 - Stage 08 should use the same project visibility rules when adapting API resources. Stage 09 should verify the web server's direct storage URLs for nonpublic attachments and documents. Frontend controllers enforce access for the application endpoints. A publicly exposed storage path can bypass them, and web-server policy was outside Stage 07.
