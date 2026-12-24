@@ -9,3 +9,5 @@ tasks:
     command: bash scripts/local/install-apache.sh
   apache:check:
     command: sudo apache2ctl configtest
+  apache:debug-runtime:
+    command: mkdir -p frontend/runtime/debug backend/runtime/debug && setfacl -m u:www-data:rwx frontend/runtime/debug backend/runtime/debug

@@ -289,7 +289,11 @@ taskctl -c scripts/taskctl.local.yaml run tools:check
 taskctl -c scripts/taskctl.local.yaml run apache:render
 taskctl -c scripts/taskctl.local.yaml run apache:install
 taskctl -c scripts/taskctl.local.yaml run apache:check
+taskctl -c scripts/taskctl.local.yaml run apache:debug-runtime
 ```
+
+Run `apache:debug-runtime` after local setup when PHP-FPM runs as `www-data`. It uses
+`setfacl` to grant access to the frontend and backend debug runtime directories.
 
 ### 7.3 Shared Hosting
 
