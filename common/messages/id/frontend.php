@@ -27,6 +27,7 @@ return [
     'Check your email for further instructions.' => 'Cek surel untuk instruksi berikutnya.',
     'Confirm Password' => 'Konfirmasi Password',
     'Contact' => 'Kontak',
+    'Downloads' => 'Unduhan',
     'E-mail' => 'Surel',
     'Email' => 'Surel',
     'Error while oauth process.' => 'Rusak ketika proses oauth.',

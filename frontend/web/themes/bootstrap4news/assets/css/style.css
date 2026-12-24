@@ -121,6 +121,18 @@ button.btn:hover,
     border-color: #FF6F61;
 }
 
+.document-download-button {
+    color: #FF6F61;
+    border-color: #FF6F61;
+}
+
+.document-download-button:hover,
+.document-download-button:focus {
+    color: #242424;
+    background: #FF6F61;
+    border-color: #FF6F61;
+}
+
 /**********************************/
 /*********** Top Bar CSS **********/
 /**********************************/

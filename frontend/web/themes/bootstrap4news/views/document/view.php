@@ -1,6 +1,7 @@
 <?php
 
 use common\models\project\Document;
+use common\service\FileDisplayService;
 use rmrevin\yii\fontawesome\FAS;
 use yii\helpers\Html;
 use yii\helpers\Url;
@@ -34,7 +35,7 @@ $canUseOfficeViewer = (int) $model->is_visible === Document::FLAG_YES
                 </div>
                 <div class="mr-4 mb-2">
                     <dt class="d-inline mr-1"><?= Yii::t('frontend', 'File size') ?></dt>
-                    <dd class="d-inline"><?= Yii::$app->formatter->asShortSize($model->size) ?></dd>
+                    <dd class="d-inline"><?= Html::encode(FileDisplayService::formatSizeInKbOrMb($model->size) ?? '—') ?></dd>
                 </div>
                 <div class="mb-2">
                     <dt class="d-inline mr-1"><?= Yii::t('frontend', 'Downloads') ?></dt>

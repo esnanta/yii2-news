@@ -1,6 +1,7 @@
 <?php
 
 use common\models\project\Document;
+use common\service\FileDisplayService;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
 use yii\grid\SerialColumn;
@@ -35,8 +36,11 @@ $this->params['removeContentTopPadding'] = true;
                 'filter' => $categoryOptions,
                 'value' => static fn (Document $model) => $model->category?->title,
             ],
-            ['attribute' => 'size', 'format' => 'shortSize'],
-            ['attribute' => 'download_count', 'format' => 'integer'],
+            [
+                'attribute' => 'size',
+                'value' => static fn (Document $model) => FileDisplayService::formatSizeInKbOrMb($model->size),
+            ],
+            ['attribute' => 'download_count', 'label' => Yii::t('frontend', 'Downloads'), 'format' => 'integer'],
             [
                 'class' => ActionColumn::class,
                 'header' => Yii::t('frontend', 'Actions'),
@@ -54,7 +58,7 @@ $this->params['removeContentTopPadding'] = true;
                     'download' => static fn ($url) => Html::a(
                         '<i class="fas fa-download" aria-hidden="true"></i>',
                         $url,
-                        ['class' => 'btn btn-outline-primary', 'aria-label' => Yii::t('frontend', 'Download document')]
+                        ['class' => 'btn document-download-button', 'aria-label' => Yii::t('frontend', 'Download document')]
                     ),
                 ],
             ],
