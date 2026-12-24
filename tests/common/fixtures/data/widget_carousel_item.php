@@ -11,7 +11,7 @@ return [
         "caption" => "",
         "status" => "1",
         "order" => "0",
-        "created_at" => "",
-        "updated_at" => ""
+        "created_at" => null,
+        "updated_at" => null
     ]
 ];

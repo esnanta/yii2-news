@@ -2,6 +2,7 @@
 
 namespace tests\frontend;
 
+use common\models\Page;
 use common\models\project\Article;
 use common\models\project\ArticleAttachment;
 use common\models\project\ArticleCategory;
@@ -22,6 +23,35 @@ class ProjectPortalCest
             unlink($this->file);
         }
         $this->file = null;
+    }
+
+    public function navigationFollowsPagePublicationStatus(FunctionalTester $I): void
+    {
+        $page = new Page([
+            'title' => 'Portal navigation example',
+            'slug' => uniqid('Portal-menu-'),
+            'body' => 'Sample page content',
+            'status' => Page::STATUS_DRAFT,
+        ]);
+        Assert::assertTrue($page->save(), json_encode($page->getErrors()));
+
+        $I->amOnPage('/');
+        $I->dontSee($page->title, '.navbar-nav');
+
+        $page->status = Page::STATUS_PUBLISHED;
+        Assert::assertTrue($page->save(), json_encode($page->getErrors()));
+        $I->amOnPage('/');
+        $I->seeLink($page->title, '/page/' . $page->slug);
+        $I->amOnPage('/page/' . $page->slug);
+        $I->seeResponseCodeIs(200);
+        $I->see($page->title, '.navbar-nav .active');
+
+        $page->status = Page::STATUS_DRAFT;
+        Assert::assertTrue($page->save(), json_encode($page->getErrors()));
+        $I->amOnPage('/');
+        $I->dontSee($page->title, '.navbar-nav');
+        $I->amOnPage('/page/' . $page->slug);
+        $I->seeResponseCodeIs(404);
     }
 
     public function publishedArticlesUseTheThemeAndGuardAttachments(FunctionalTester $I): void
