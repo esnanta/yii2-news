@@ -3,6 +3,7 @@
 namespace tests\common\unit;
 
 use Codeception\Test\Unit;
+use common\components\filesystem\LocalFlysystemBuilder;
 use common\models\project\Article;
 use common\models\project\ArticleAttachment;
 use common\models\project\ArticleCategory;
@@ -10,14 +11,26 @@ use common\models\project\ArticleTag;
 use common\models\project\Document;
 use common\models\project\Tag;
 use common\models\project\WidgetImage;
+use common\models\User;
+use trntv\filekit\Storage;
 use Yii;
 use yii\caching\ArrayCache;
 use yii\db\StaleObjectException;
 use yii\db\Transaction;
+use yii\helpers\FileHelper;
 
 class ProjectDomainTest extends Unit
 {
     private ?Transaction $transaction = null;
+
+    protected function _before()
+    {
+        Yii::$app->set('user', [
+            'class' => \yii\web\User::class,
+            'identityClass' => User::class,
+            'enableSession' => false,
+        ]);
+    }
 
     protected function _after()
     {
@@ -34,6 +47,7 @@ class ProjectDomainTest extends Unit
         $article = $this->createArticle();
         $this->assertMatchesRegularExpression('/^[a-f0-9-]{36}$/D', $article->uuid);
         $this->assertNotEmpty($article->created_at);
+        $this->assertNull($article->created_by);
         $this->assertArrayNotHasKey('verlock', array_flip($article->safeAttributes()));
         $this->assertArrayNotHasKey('uuid', array_flip($article->safeAttributes()));
         $this->assertArrayNotHasKey('created_at', array_flip($article->safeAttributes()));
@@ -125,6 +139,46 @@ class ProjectDomainTest extends Unit
             $this->assertFalse($cache->get($key));
         } finally {
             Yii::$app->set('frontendCache', $original);
+        }
+    }
+
+    public function testReplacingThumbnailKeepsPreviousFileWhenTransactionRollsBack(): void
+    {
+        $directory = sys_get_temp_dir() . '/yii2-news-upload-' . bin2hex(random_bytes(8));
+        $originalStorage = Yii::$app->getComponents()['fileStorage'];
+        try {
+            Yii::$app->set('fileStorage', [
+                'class' => Storage::class,
+                'baseUrl' => 'https://example.test/storage',
+                'filesystem' => ['class' => LocalFlysystemBuilder::class, 'path' => $directory],
+            ]);
+            $files = Yii::$app->fileStorage->getFilesystem();
+            $files->write('original.png', 'original fixture');
+            $files->write('replacement.png', 'replacement fixture');
+
+            $this->transaction = Article::getDb()->beginTransaction();
+            $article = $this->createArticle();
+            $article->thumbnail = ['path' => 'original.png', 'base_url' => 'https://example.test/storage'];
+            $this->assertTrue($article->saveWithExpectedVersion(0));
+            $article = Article::findOne($article->id);
+            $this->assertNotNull($article);
+            $this->assertSame('original.png', $article->thumbnail['path']);
+
+            $article->thumbnail = ['path' => 'replacement.png', 'base_url' => 'https://example.test/storage'];
+            $this->assertTrue($article->saveWithExpectedVersion($article->verlock));
+            $this->assertSame('replacement.png', $article->thumbnail_path);
+            $this->assertTrue($files->fileExists('original.png'));
+            $this->transaction->rollBack();
+
+            $this->assertTrue($files->fileExists('original.png'));
+            $this->assertTrue($files->fileExists('replacement.png'));
+            $this->assertFalse(Article::find()->withDeleted()->byId($article->id)->exists());
+        } finally {
+            if ($this->transaction?->getIsActive()) {
+                $this->transaction->rollBack();
+            }
+            Yii::$app->set('fileStorage', $originalStorage);
+            FileHelper::removeDirectory($directory);
         }
     }
 
