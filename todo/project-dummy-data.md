@@ -1,6 +1,6 @@
 # Project Dummy Data
 
-**Role: WHAT TO IMPLEMENT.** Status: approved / implementation pending.
+**Role: WHAT TO IMPLEMENT.** Status: implemented / maintainer verification pending.
 
 Follow [planning rules](README.md) and [project instructions](../.agents/project.md). This is an independent optional development task; it does not gate installation, deployment or release. Dependencies: project console, domain models and frontend integration (Stages 03, 05 and 07).
 
@@ -37,7 +37,7 @@ Run from the repository root. Run the first command for all data **or** an indiv
 | `php console/yii project-dummy/office-social-account` | Seed institutional social accounts. |
 | `php console/yii project-dummy/article` | Seed articles. |
 | `php console/yii project-dummy/document` | Seed documents and usable files. |
-| `php console/yii project-dummy/about` | Seed one About page. |
+| `php console/yii project-dummy/about` | Seed the sample About and Contact pages. |
 
 The default action runs dependencies in order, with one target confirmation. Individual actions resolve their prerequisites without silently seeding unrelated datasets; report missing prerequisites and the command needed. Follow existing `ProjectController` target confirmation and exit-code conventions. Dummy data is for a disposable development/test database, not production.
 
@@ -54,8 +54,8 @@ Target counts on a prepared database without conflicting records:
 | Office Social Account | 5 | Institutional accounts for the existing target office. |
 | Article | 40 | Indonesian titles and bodies, author/category relations, tags, thumbnails, varied publication dates and some pinned articles. |
 | Document | 15 | Indonesian reports, announcements, guidelines, schedules and publications; valid files and metadata. |
-| Page (About) | 1 | Published institutional profile with slug `about`. |
-| **Total** | **121** | Excludes existing master data, tag/pivot records and files. |
+| Page | 3 | Published pages with slugs `about`, `Kami` and `kontak`. |
+| **Total** | **123** | Excludes existing master data, tag/pivot records and files. |
 
 Reuse existing Office, JobTitle, ArticleCategory, DocumentCategory and SocialPlatform records; resolve by stable keys or deterministic selection, never hardcode database IDs. Use existing categories across articles and documents. Inspect required seed data, actual model rules, audit behavior and query scopes before implementation. Report missing prerequisites rather than changing master data or schema without approval. Link articles to dummy authors; ensure article dates use the canonical datetime format and publication boundaries. Use fictional personal information and reserved example-domain URLs; do not link to real people's social accounts.
 
@@ -71,9 +71,11 @@ Documents must have real readable files, not fictitious paths. Include simple va
 
 ### 2.3. Page About
 
-Insert exactly one sample record into `page` via `common/models/Page`: slug `about`, title `Tentang Kami`, status `Page::STATUS_PUBLISHED`, default view, timestamps from model behavior. Skip an existing `about` slug regardless of status; never replace its content.
+Insert the original About record into `page` via `common/models/Page`: slug `about`, title `Tentang Kami`, status `Page::STATUS_PUBLISHED`, default view, timestamps from model behavior. Skip an existing `about` slug regardless of status; never replace its content.
 
-Use one HTML body with the following Indonesian content:
+Also insert the published institutional profile `Tentang Kami` with slug `Kami` and two theme images, and the published `Kontak Kami` page with slug `kontak`. Check each slug independently and preserve any existing record, including drafts.
+
+Use one HTML body for the original `about` page with the following Indonesian content:
 
 - Profil Institusi: an illustrative institutional profile and one main image.
 - Sejarah Singkat: a fictional institutional history without claims about a real institution.
@@ -95,14 +97,14 @@ Use 2–3 existing theme images in total, with meaningful alt text and Bootstrap
 
 ## 4. Implementation checklist
 
-- [ ] Inspect current dev, project instructions, console configuration, seed/master data, model rules, aliases, theme images, storage and Page rendering.
-- [ ] Add `ProjectDummyController` and eight data files; implement default and individual routes.
-- [ ] Implement deterministic relation resolution, validation, confirmation, transaction handling, idempotency and summaries.
-- [ ] Seed authors, staff, social accounts, articles, documents and the single illustrated About page.
+- [x] Inspect current dev, project instructions, console configuration, seed/master data, model rules, aliases, theme images, storage and Page rendering.
+- [x] Add `ProjectDummyController` and eight data files, with default and individual routes.
+- [x] Implement deterministic relation resolution, validation, confirmation, transaction handling, idempotency and summaries.
+- [x] Implement dummy authors, staff, social accounts, articles, documents and the published sample pages.
 - [ ] Verify real document files, storage compatibility and cleanup on failure.
-- [ ] Add focused tests for persistence, repeated execution, existing-record preservation, dependency failures and rollback.
-- [ ] Update `docs/project/console.md` and correct relevant dummy-data notes in `docs/project/migrations.md` after implementation; keep usage instructions concise.
-- [ ] Provide maintainer verification commands and record actual results and pending browser checks.
+- [x] Add focused tests for persistence, repeated execution, existing-record preservation, dependency failures and rollback.
+- [x] Update `docs/project/console.md` and the relevant dummy-data notes in `docs/project/migrations.md`.
+- [x] Provide maintainer verification commands and record pending checks separately.
 
 ## 5. Acceptance criteria and verification
 
@@ -112,7 +114,29 @@ Follow the maintainer execution policy in `/.agents/project.md` and test instruc
 
 ## 6. Progress and verification
 
-- Planning: approved by maintainer. Implementation not started.
-- Source review: dev project console, canonical Author, Staff, Article, Document and social-account models, and starter-kit Page inspected during planning.
-- Pending: exact asset inventory, master data and storage compatibility, implementation, lint, runtime tests and browser verification.
+- Implementation completed on `dev`. The controller resolves the seeded office by `moi`, platforms by code, and available job titles and categories by stable ordering. Reserved fixture UUIDs identify dummy people for dependent rows, and conflicting emails are skipped. Yii's MySQL mutex serializes dummy invocations for a database and prefix.
+- Source review confirmed the eight data files, matching Bootstrap4News JPEG assets, validated ActiveRecord paths, and document metadata compatible with the existing download and preview actions. The starter-kit seed already creates `about`, so a fresh standard setup normally inserts 122 rows and skips that page. The About template stores Bootstrap layout classes, but the current Page sanitizer strips classes from wrapper `div` elements, so the activity images stack. The image classes are allowed.
+- Static verification: `git diff --check` passed. PHP lint, Yii help, database and filesystem behavior, and browser verification are pending maintainer execution.
 - No changes to Stage 06/07 verification status, API, deployment or release plans. Do not commit or push.
+
+### Maintainer verification
+
+Use an empty disposable database configured in `TEST_DB_DSN` and an isolated checkout or disposable storage source. Run the focused test before smoke seeding so it starts with the required master data and no dummy records.
+
+```bash
+(
+    set -e
+    for file in console/controllers/ProjectDummyController.php common/migrations/project/dummy/*.php tests/common/unit/ProjectDummyTest.php; do
+        php -l "$file"
+    done
+)
+php tests/bin/yii project/setup
+php tests/bin/yii help project-dummy
+vendor/bin/codecept run -c tests/common unit ProjectDummyTest
+php tests/bin/yii project-dummy
+php tests/bin/yii project-dummy
+```
+
+On an unmodified fresh setup, the first seed should report 8 authors, 16 author accounts, 12 staff, 24 staff accounts, 5 office accounts, 40 articles, 15 documents, 2 new pages, and 1 skipped About page. The second run should insert zero rows. The focused test checks persisted counts and relations, creates About when the slug is free inside a rolled-back test transaction, and checks file cleanup and preservation after a forced collision.
+
+Browser checks are pending. Point the local web application at the disposable seed target and verify homepage and pinned news, article and author detail, staff detail and account visibility, and the document grid. Preview and download a public PDF and JPEG, and confirm a guest cannot open a private example through the document controller. Verify `page/Kami` and `page/kontak`, then review the original About example on a disposable database where the slug was available before seeding, including image scaling at narrow widths.
