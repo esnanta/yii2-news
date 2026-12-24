@@ -2,6 +2,7 @@
 
 namespace common\service;
 
+use common\models\Page;
 use common\models\project\ArticleCategory;
 use common\models\project\Office;
 use common\models\project\OfficeSocialAccount;
@@ -22,6 +23,8 @@ class LayoutService
         return [
             'office' => $office,
             'categories' => self::getCategories($officeId),
+            'publishedPages' => Page::find()->published()->select(['slug', 'title'])
+                ->orderBy(['id' => SORT_ASC])->asArray()->all(),
             'officeSocialAccount' => self::getSocialLinks($officeId),
             'logo1Image' => self::getLogo1($logo1Width, $logo1Height),
             'logo2Image' => self::getLogo2($logo2Width, $logo2Height),
