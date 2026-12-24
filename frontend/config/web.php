@@ -12,6 +12,13 @@ $config = [
         ],
     ],
     'components' => [
+        'view' => [
+            'theme' => [
+                'basePath' => '@frontend/web/themes/bootstrap4news',
+                'baseUrl' => '@web/themes/bootstrap4news',
+                'pathMap' => ['@frontend/views' => '@frontend/web/themes/bootstrap4news/views'],
+            ],
+        ],
         'authClientCollection' => [
             'class' => yii\authclient\Collection::class,
             'clients' => [
