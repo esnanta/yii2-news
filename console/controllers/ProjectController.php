@@ -4,13 +4,20 @@ namespace console\controllers;
 
 use common\models\User;
 use Yii;
+use yii\base\Exception;
+use yii\base\InvalidConfigException;
+use yii\base\InvalidRouteException;
 use yii\console\Controller;
 use yii\console\ExitCode;
 use yii\helpers\FileHelper;
 
 class ProjectController extends Controller
 {
-    /** Prepare the application and apply required migrations on a fresh database. */
+    /** Prepare the application and apply required migrations on a fresh database.
+     * @throws InvalidConfigException
+     * @throws InvalidRouteException
+     * @throws Exception
+     */
     public function actionSetup(): int
     {
         $result = $this->confirmTarget('Prepare application files and apply News migrations');
@@ -88,6 +95,11 @@ class ProjectController extends Controller
         return $this->confirm("$operation on [$database]?") ? ExitCode::OK : ExitCode::UNSPECIFIED_ERROR;
     }
 
+    /**
+     * @throws InvalidRouteException
+     * @throws InvalidConfigException
+     * @throws \yii\console\Exception
+     */
     private function applyMigrations(): int
     {
         [$migrate] = Yii::$app->createController('migrate');
