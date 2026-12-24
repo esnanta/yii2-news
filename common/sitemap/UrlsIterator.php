@@ -2,7 +2,7 @@
 
 namespace common\sitemap;
 
-use common\models\Article;
+use common\models\project\Article;
 use common\models\Page;
 use Sitemaped\Element\Urlset\Url;
 
@@ -45,7 +45,7 @@ class UrlsIterator extends \AppendIterator
             /** @var Article $model */
             $url = new Url(
                 \yii\helpers\Url::to(['/article/view', 'slug' => $model->slug], true),
-                (new \DateTime())->setTimestamp($model->updated_at),
+                new \DateTime($model->updated_at ?? $model->created_at),
                 Url::CHANGEFREQ_WEEKLY
             );
             yield $url;

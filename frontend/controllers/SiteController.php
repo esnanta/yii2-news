@@ -94,8 +94,14 @@ class SiteController extends Controller
      */
     public function actionSitemap($format = Sitemap::FORMAT_XML, $gzip = false)
     {
-        $links = new UrlsIterator();
-        $sitemap = new Sitemap(new Urlset($links));
+        $linksCount = 0;
+        $links = static function () use (&$linksCount): \Generator {
+            foreach (new UrlsIterator() as $link) {
+                ++$linksCount;
+                yield $link;
+            }
+        };
+        $sitemap = new Sitemap(new Urlset($links()));
 
         Yii::$app->response->format = Response::FORMAT_RAW;
 
@@ -113,7 +119,6 @@ class SiteController extends Controller
             throw new BadRequestHttpException('Unknown format');
         }
 
-        $linksCount = $sitemap->getCount();
         if ($linksCount > 50000) {
             Yii::warning(\sprintf('Sitemap links count is %d', $linksCount));
         }
