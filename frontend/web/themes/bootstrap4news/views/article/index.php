@@ -2,6 +2,7 @@
 
 /**
  * @var ActiveDataProvider $dataProvider
+ * @var frontend\models\search\ArticleSearch $searchModel
  */
 
 use yii\data\ActiveDataProvider;

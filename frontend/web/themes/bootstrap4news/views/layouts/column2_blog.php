@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * @var string $content
+ */
+
 $this->beginContent('@app/views/layouts/main.php');
 
 use yii\helpers\Html;
