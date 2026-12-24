@@ -3,6 +3,7 @@
 namespace frontend\controllers;
 
 use common\models\project\Document;
+use common\models\project\DocumentCategory;
 use frontend\models\search\DocumentSearch;
 use Yii;
 use yii\filters\VerbFilter;
@@ -92,6 +93,9 @@ class DocumentController extends Controller
         return $this->render('index', [
             'dataProvider' => $dataProvider,
             'searchModel' => $searchModel,
+            'categoryOptions' => DocumentCategory::find()->select(['title', 'id'])
+                ->where(['id' => Document::find()->select('category_id')->where(['is_visible' => Document::FLAG_YES])])
+                ->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
         ]);
     }
 

@@ -106,6 +106,10 @@ class ProjectPortalCest
         $I->amOnRoute('/document/index', ['DocumentSearch' => ['title' => $public->title], 'sort' => 'title']);
         $I->seeResponseCodeIs(200);
         $I->seeLink($public->title);
+        $I->seeElement('tr.filters input[name="DocumentSearch[title]"]');
+        $I->seeElement('tr.filters select[name="DocumentSearch[category_id]"]');
+        $I->seeElement('.document-index tbody .btn-group a[aria-label="View document"]');
+        $I->seeElement('.document-index tbody .btn-group a[aria-label="Download document"]');
         $I->dontSee($private->title);
         $I->dontSee($missing->title);
         $I->amOnRoute('/document/index');
