@@ -55,6 +55,7 @@ $this->registerJsFile('https://cse.google.com/cse.js?cx=40a3035444fb94798', ['as
     'logo1Image' => $logo1Image,
     'logo2Image' => $logo2Image,
     'categories' => $categories,
+    'publishedPages' => $layoutData['publishedPages'],
     'officeSocialAccount' => $officeSocialAccount,
 ]); ?>
 

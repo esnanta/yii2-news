@@ -4,6 +4,7 @@
  * @var OfficeSocialAccount $officeSocialAccount
  * @var string              $logo1Image
  * @var string              $logo2Image
+ * @var array               $publishedPages
  */
 
 use common\models\project\Office;
@@ -40,12 +41,15 @@ $menuItems = [
         'url' => ['/staff/index'],
         'active' => '/staff/index' === $currentRoute,
     ],
-    [
-        'label' => Yii::t('app', 'About'),
-        'url' => ['/page/view', 'slug' => 'about'],
-        'active' => '/page/view' === $currentRoute && 'about' === $currentSlug,
-    ],
 ];
+
+foreach ($publishedPages as $page) {
+    $menuItems[] = [
+        'label' => $page['title'],
+        'url' => ['/page/view', 'slug' => $page['slug']],
+        'active' => '/page/view' === $currentRoute && $page['slug'] === $currentSlug,
+    ];
+}
 
 if (!empty($categories)) {
     $categoryItems = array_map(static function ($categoryModel) use ($currentRoute, $currentCategoryId) {
