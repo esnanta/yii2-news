@@ -9,13 +9,16 @@ $config = [
         ],
         'request' => [
             'cookieValidationKey' => env('BACKEND_COOKIE_VALIDATION_KEY'),
+            'csrfParam' => '_csrf-backend',
             'baseUrl' => env('BACKEND_BASE_URL'),
         ],
+        'session' => ['name' => 'backend-session'],
         'user' => [
             'class' => yii\web\User::class,
             'identityClass' => common\models\User::class,
             'loginUrl' => ['sign-in/login'],
             'enableAutoLogin' => true,
+            'identityCookie' => ['name' => '_identity-backend', 'httpOnly' => true],
             'as afterLogin' => common\behaviors\LoginTimestampBehavior::class,
         ],
     ],

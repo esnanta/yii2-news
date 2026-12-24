@@ -1,65 +1,215 @@
-# Hosting Deployment
+# Installation and Deployment
 
-## Requirements
+## 1. Overview
 
-- Linux hosting account with PHP CLI and web 8.4+ and required PHP extensions (including intl, gd, pdo_mysql, fileinfo and zip).
-- MySQL or MariaDB; MySQL 8.4+ is recommended, not mandatory.
-- Apache 2.4 with rewrite, .htaccess and symlink support.
-- Bash, make, curl, tar and standard Linux utilities.
-- Taskctl, Composer 2 and Node.js 24+ with npm are installed or verified in the steps below.
+### 1.1 Purpose
+Prepare, install and publish compatible Yii2 Starter Kit applications.
 
-See [shared hosting details](../docs/installation_project.md#shared-hosting).
+### 1.2 Directory Structure
 
-## First hosting installation
+```text
+scripts/
+├── README.md
+├── check-tools.php
+├── taskctl.local.yaml
+├── taskctl.hosting.yaml
+├── taskctl.project.yaml
+├── local/
+└── hosting/
+```
 
-**1. Checkout the repository (hosting panel)**
+### 1.3 Script Conventions
 
-Checkout branch `dev` to `$HOME/repositories/yii2-demographic`.
-Select PHP 8.4+ for CLI and web, MySQL or MariaDB, and Apache with rewrite support. MySQL 8.4+ is recommended; other server versions receive compatibility warnings, not automatic rejection.
-Restrict public access until setup is complete.
+1. Run from the repository root as a normal user.
+2. Choose **one** execution alternative (Taskctl or Bash or direct commands).
+3. Stop on failure. Never overwrite an existing .env.
+4. Keep local Apache and hosting publication separate.
+5. Keep project-specific commands in the project guide; the optional project Taskctl adapter is not reusable unchanged.
 
-**2. Bootstrap Taskctl (terminal)**
+## 2. Requirements
 
-From the home directory:
+### 2.1 Local Development
+
+PHP 8.4+, Composer 2, Node.js 24+, npm, Make, MySQL 8.4, Debian/Ubuntu Apache 2.4 with PHP-FPM, sudo, Bash. Taskctl is optional. Enable intl, gd, pdo_mysql, fileinfo and zip in CLI and FPM.
+
+### 2.2 Shared Hosting
+
+PHP 8.4+, Composer 2, Node.js 24+, npm, Make, Bash, MySQL 8.4 (reference), Apache with rewrite and symlink support, HTTPS, dedicated private database and DocumentRoot. No sudo or VirtualHost installation.
+
+## 3. Application Installation
+
+### 3.1 Install Taskctl
+
+Optional; use the official release or the account-local installer in section 5.1.
+
+### 3.2 Check Tools
 
 ```bash
-cd "$HOME/repositories/yii2-demographic" &&
+php scripts/check-tools.php &&
+composer --version &&
+node --version &&
+npm --version &&
+make --version
+```
+
+Verify Composer 2 and Node 24+. Verify web PHP separately.
+
+### 3.3 Create Environment File
+
+```bash
+make env
+```
+
+Or, if Make is unavailable, copy .env.dist to .env only if .env does not exist.
+
+### 3.4 Configure Environment
+
+Create an empty database and dedicated user. Edit .env with actual credentials and URLs; see the project guide. Never commit .env.
+
+### 3.5 Install Dependencies
+
+Using Taskctl:
+
+```bash
+taskctl install
+```
+
+Or, using direct commands:
+
+```bash
+composer install &&
+npm ci
+```
+
+### 3.6 Setup Application
+
+Fresh database only. Follow the project-specific setup route if provided; otherwise:
+
+```bash
+php console/yii app/setup
+```
+
+### 3.7 Build Assets
+
+```bash
+npm run build
+```
+
+## 4. Local Development
+
+### 4.1 Check Local Requirements
+
+```bash
+taskctl -c scripts/taskctl.local.yaml run tools:check
+```
+
+Or:
+
+```bash
+bash scripts/local/check-tools.sh
+```
+
+### 4.2 Configure Apache VirtualHost
+
+Complete sections 3.3–3.7 first. Use one local origin, an empty frontend base URL and /backend and /storage prefixes. Preview:
+
+```bash
+php scripts/local/render-apache.php
+```
+
+The default FPM socket follows the CLI PHP minor version. Pass an explicit /run/php/*.sock path if needed; verify its PHP version and extensions.
+
+### 4.3 Install Apache VirtualHost
+
+```bash
+taskctl -c scripts/taskctl.local.yaml run apache:install
+```
+
+Or:
+
+```bash
+bash scripts/local/install-apache.sh
+```
+
+Or manually on Debian/Ubuntu: render the configuration, inspect it and the FPM socket, back up any existing site, then install it using the actual hostname as the site filename.
+
+```bash
+php scripts/local/render-apache.php > /tmp/local-site.conf
+```
+
+```bash
+sudo a2enmod rewrite alias proxy_fcgi &&
+sudo install -m 0644 /tmp/local-site.conf /etc/apache2/sites-available/local-site.conf &&
+sudo a2ensite local-site.conf &&
+sudo apache2ctl configtest &&
+sudo systemctl reload apache2
+```
+
+Use the same filename on subsequent runs; do not enable a second site for the same hostname. Restore the previous configuration if validation fails.
+
+### 4.4 Verify Apache Configuration
+
+```bash
+sudo apache2ctl configtest &&
+sudo apache2ctl -S
+```
+
+Ensure the FPM worker can traverse the checkout path, read configuration and write runtime, assets, cache and upload directories. Use group permissions or ACLs rather than recursively granting public access.
+
+### 4.5 Verify Application
+
+Check frontend, backend, assets, login/logout, storage, Glide and upload/download. Confirm hidden files, test entry points and executable uploads are denied.
+
+## 5. Shared Hosting
+
+### 5.1 Install Taskctl
+
+Optional:
+
+```bash
 bash scripts/hosting/install-taskctl.sh &&
-export PATH="$HOME/.local/bin:$PATH" &&
-hash -r &&
-taskctl --version
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Taskctl is installed independently of PHP, Composer and Node.js.
+Or install Taskctl manually from its official release. Skip if using direct commands.
 
-**3. Install hosting tools**
+### 5.2 Install Hosting Tools
 
 ```bash
-taskctl -c taskctl.hosting.yaml install:tools
+taskctl -c scripts/taskctl.hosting.yaml run tools:install
 ```
 
-Verify PHP 8.4+, Composer 2.x, Node.js 24+ and npm:
+Or:
 
 ```bash
-php -v
-composer --version
-node --version
-npm --version
+bash scripts/hosting/install-tools.sh
 ```
 
-Stay in the repository directory. See [hosting tools](../docs/installation_project.md#installing-hosting-tools).
-
-**4. Create the database (hosting panel)**
-
-Manually create an empty database and user through the hosting panel, grant access, and record the credentials. The installation tasks do not create the database or its user.
-
-**5. Configure production .env**
+Or provision PHP, Composer, Node and npm through the hosting panel. The installer does not change system PHP.
 
 ```bash
-taskctl -c taskctl.hosting.yaml build:env
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Edit `.env`:
+### 5.3 Check Hosting Tools
+
+```bash
+taskctl -c scripts/taskctl.hosting.yaml run tools:check
+```
+
+Or:
+
+```bash
+bash scripts/hosting/check-tools.sh
+```
+
+Or follow section 3.2.
+
+### 5.4 Configure Environment
+
+1. Keep the checkout at $HOME/repositories/<repository-name>.
+2. Create a database and user in the hosting panel.
+3. Run section 3.3 and configure production settings and actual HTTPS URLs.
 
 ```dotenv
 YII_ENV=prod
@@ -67,57 +217,125 @@ YII_DEBUG=0
 LINK_ASSETS=0
 ```
 
-- `DB_DSN`, `DB_USERNAME`, `DB_PASSWORD`, `DB_TABLE_PREFIX`: actual database settings.
-- `FRONTEND_HOST_INFO`, `BACKEND_HOST_INFO`, `STORAGE_HOST_INFO`: actual HTTPS origin.
-- Subdomain root: `FRONTEND_BASE_URL=` (empty), `BACKEND_BASE_URL=/backend`, `STORAGE_BASE_URL=/storage`.
-- Subdirectory: `/demographic`, `/demographic/backend`, `/demographic/storage` respectively.
-- Disable `API_HOST_INFO` and configure email settings.
+4. Install dependencies using section 3.5 (Composer --no-dev for production, keep npm build dependencies).
 
-Keep one active assignment per variable and preserve existing keys.
+### 5.5 Check Application Configuration
 
-**6. Install application dependencies**
+Before fresh setup:
 
 ```bash
-export PATH="$HOME/.local/bin:$PATH"
-hash -r
-
-node --version
-npm --version
-taskctl -c taskctl.hosting.yaml install
+taskctl -c scripts/taskctl.hosting.yaml run env:check-install
 ```
 
-Use Node.js 24+. Keep npm build dependencies for Webpack.
-
-**7. Initialize the application (first installation only)**
+Or:
 
 ```bash
-taskctl -c taskctl.hosting.yaml setup
+php scripts/hosting/check-env.php install
 ```
 
-This validates the database connection, runs starter-kit setup, checks both base migration
-streams, applies project database and RBAC migrations, and builds assets.
-Confirm all migrations succeeded before deployment. Do not rerun initial setup for updates.
-
-**8. Deploy the application**
+Complete sections 3.6–3.7 for a fresh installation only. Before publication:
 
 ```bash
-taskctl -c taskctl.hosting.yaml deploy
+php scripts/hosting/check-env.php
 ```
 
-Enter the target relative to HOME (e.g. `/demographic.example.com` or `/public_html/demographic`) and confirm.
-Publishes web files only; preserves uploads, logs and hosting configuration.
-Without Taskctl, run `bash scripts/hosting/deploy.sh`.
+### 5.6 Deploy Application
 
-**9. Verify the application**
+```bash
+taskctl -c scripts/taskctl.hosting.yaml run hosting:deploy
+```
 
-| Application | URL |
+Or:
+
+```bash
+bash scripts/hosting/deploy.sh
+```
+
+Select a dedicated directory relative to HOME and confirm. Publication does not install dependencies, initialize or migrate the database, or configure system Apache. Bash is required for the automated publisher; without it, use the hosting panel to publish only the three web roots, configure routing from hosting/root.htaccess, render hosting/index-template.php for each application and link protected storage/source. Do not expose the private checkout.
+
+### 5.7 Verify Application
+
+Follow section 4.5 using HTTPS. Verify hosting PHP, private file protection and change default account passwords.
+
+## 6. Existing Installation
+
+### 6.1 Update Dependencies
+
+Back up database and files, restrict access and verify target. Follow section 3.5.
+
+### 6.2 Build Assets
+
+Follow section 3.7.
+
+### 6.3 Update Database
+
+Use the project-specific upgrade command; for unmodified Starter Kit:
+
+```bash
+php console/yii migrate/up &&
+php console/yii rbac-migrate/up
+```
+
+Do not run fresh setup.
+
+### 6.4 Redeploy Application
+
+For hosting follow sections 5.5–5.7. For local verify section 4.5; reinstall Apache only if its configuration changes.
+
+## 7. Taskctl Command Reference
+
+### 7.1 Starter Kit
+
+| Task | Purpose |
 | --- | --- |
-| Frontend | https://example.com/ |
-| Backend | https://example.com/backend/ |
-| Storage | https://example.com/storage/ |
+| install | Dependencies |
+| run local:build | Starter Kit setup and assets (fresh only) |
 
-Use the actual domain. Verify routes, login, assets, storage and upload restrictions.
-Change [default passwords](../docs/installation.md#default-accounts) before opening access.
+Use make env, not build:env, which overwrites .env.
 
-For repeat publication, use the same deploy command after preparing the application.
-Back up data and restrict access before updates. See [hosting details](../docs/installation_project.md#shared-hosting).
+### 7.2 Local Development
+
+```bash
+taskctl -c scripts/taskctl.local.yaml run tools:check
+taskctl -c scripts/taskctl.local.yaml run apache:render
+taskctl -c scripts/taskctl.local.yaml run apache:install
+taskctl -c scripts/taskctl.local.yaml run apache:check
+```
+
+### 7.3 Shared Hosting
+
+```bash
+taskctl -c scripts/taskctl.hosting.yaml run tools:install
+taskctl -c scripts/taskctl.hosting.yaml run tools:check
+taskctl -c scripts/taskctl.hosting.yaml run env:check-install
+taskctl -c scripts/taskctl.hosting.yaml run env:check
+taskctl -c scripts/taskctl.hosting.yaml run hosting:deploy
+```
+
+These are references, not a single pipeline.
+
+## 8. Reuse in Other Projects
+
+### 8.1 Compatibility Requirements
+
+Compatible Starter Kit layout, bootstrap, runtime versions, web assets and single-origin URL layout.
+
+### 8.2 Copy Scripts
+
+Copy scripts as a unit. Adapt or remove taskctl.project.yaml. Ensure storage/web/source/.htaccess contains the upload protection in hosting/source.htaccess.
+
+### 8.3 Configure Project
+
+Set .env, database, PHP-FPM and dedicated public target for the destination. Keep project instructions in docs/project.
+
+### 8.4 Verify Installation
+
+Review the rendered configuration and publisher assumptions. Test fresh installation, update and repeat publication on disposable targets.
+
+## 9. Troubleshooting
+
+1. Missing intl: enable it for CLI and FPM.
+2. Apache 403: check directory traversal, FPM permissions and local access.
+3. Apache 503: check the FPM socket and service.
+4. Incorrect URLs: align the three host/base URL pairs with routing.
+5. Hosting refuses existing files: review the target; never delete unrelated files to bypass validation.

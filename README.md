@@ -26,6 +26,11 @@ The Docker route needs only Docker and Composer on the host, because `make build
 and Node dependencies inside the containers. The manual route in
 [docs/installation.md](docs/installation.md) needs everything in the table.
 
+## Yii2 News development
+
+- [Project installation](docs/project/installation-project.md): local Apache at news.localhost and shared hosting.
+- [Installation and deployment](scripts/README.md): reusable scripts and command alternatives.
+
 ## Quickstart
 
 1. Install [Docker](https://docs.docker.com/get-started/get-docker/) with Compose v2.

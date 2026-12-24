@@ -12,3 +12,7 @@ When updating the starter kit, check whether the upstream generator provides equ
 
 - `backend/config/web.php` denies direct access to `content/article` and `content/category` through the existing global access rules. News uses the top-level backend controllers. Page remains at `content/page`, and the starter-kit module sources stay in place.
 - `backend/views/layouts/common.php` adds permission-aware News menu entries into the existing AdminLTE sidebar. Backend admission, RBAC administration, and the original module source remain unchanged.
+
+## Single-origin installation
+
+- Backend request, identity cookie and session names are distinct from frontend to prevent collisions on a shared hostname.

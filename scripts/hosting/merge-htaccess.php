@@ -10,8 +10,8 @@ if ($source === false || $existing === false) {
 }
 $source = rtrim($source);
 $existing = str_replace("\r\n", "\n", $existing);
-$begin = '# BEGIN Yii2 Demographic managed routing';
-$end = '# END Yii2 Demographic managed routing';
+$begin = '# BEGIN Yii2 application managed routing';
+$end = '# END Yii2 application managed routing';
 $legacyGuard = '<FilesMatch "(?i)^error_log$">' . "\n    Require all denied\n</FilesMatch>";
 $guard = '<FilesMatch "(?i)^(?:error_log|php\.ini|\.user\.ini)$">' . "\n    Require all denied\n</FilesMatch>";
 

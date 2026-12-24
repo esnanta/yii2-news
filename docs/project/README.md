@@ -1,5 +1,7 @@
 # Yii2 News project documentation
 
+- [Project installation](installation-project.md) covers local Apache and shared hosting configuration.
+
 - [Starter-kit baseline and overrides](starter-kit-baseline.md) records the import evidence and existing differences from upstream.
 - [Project migrations](migrations.md) records directory responsibilities, migration ordering, and upgrade precautions.
 - [Project console commands](console.md) covers setup, upgrades, and migration inspection.

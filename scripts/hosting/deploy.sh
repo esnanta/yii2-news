@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 022
+[[ $(id -u) != 0 ]] || { echo "Run as the hosting account, not root" >&2; exit 1; }
 
 fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 
@@ -103,15 +104,21 @@ check_public_target() {
 
 shopt -s nullglob dotglob
 home=$(cd "${HOME:?HOME must be set}" && pwd -P)
-repo="$home/repositories/yii2-demographic"
+repo=$(cd "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
+repository=${repo##*/}
+[[ "$repository" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || fail 'Invalid repository directory name'
+hosting_root="$home"
+[[ "$repo" == "$hosting_root/repositories/$repository" ]] ||
+    fail 'Keep the private checkout under $HOME/repositories/<repository-name>'
 source="$repo/storage/web/source"
-guard="$repo/scripts/hosting/source.htaccess"
+routing="$repo/scripts/hosting/root.htaccess"
+index_template="$repo/scripts/hosting/index-template.php"
 
 # Interpret a leading slash as relative to HOME, not as an absolute system path.
 select_target() {
     local input part current answer
     local -a parts
-    printf 'Deployment directory relative to HOME (e.g. /public_html/demographic or /demographic.example.com): ' >&2
+    printf 'Deployment directory relative to HOME (e.g. /public_html/example or /app.example.com): ' >&2
     IFS= read -r input || fail 'Deployment directory is required'
     [[ "$input" =~ ^/?[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*/?$ ]] || fail 'Invalid deployment directory'
     input=${input#/}
@@ -122,7 +129,7 @@ select_target() {
         public_html) [[ ${#parts[@]} -ge 2 ]] || fail 'Select a dedicated directory below public_html' ;;
         *) [[ "${parts[0]}" == *.* ]] || fail 'Select a subdomain DocumentRoot or a directory below public_html' ;;
     esac
-    current="$home"
+    current="$hosting_root"
     for part in "${parts[@]}"; do
         current="$current/$part"
         optional_dir "$current"
@@ -137,9 +144,11 @@ select_target() {
 
 # Validate all sources before publication.
 prepare() {
+    local app dir file unexpected
+
     printf 'Checking deployment prerequisites...\n'
     command -v php >/dev/null || fail 'PHP CLI is required'
-    for file in .env .htaccess vendor/autoload.php common/env.php "$guard"; do
+    for file in .env vendor/autoload.php common/env.php "$routing" "$index_template" "$source/.htaccess"; do
         if [[ "$file" = /* ]]; then require_file "$file"; else require_file "$repo/$file"; fi
     done
 
@@ -148,9 +157,6 @@ prepare() {
     for app in frontend backend storage; do
         require_dir "$repo/$app/web"
         require_file "$repo/$app/web/.htaccess"
-        require_file "$repo/$app/web/index-hosting.php"
-        php -l "$repo/$app/web/index-hosting.php"
-        grep -Fqx '$root = dirname(__DIR__, 4);' "$repo/$app/web/index-hosting.php" || fail "Unexpected hosting index template: $app"
     done
     for app in frontend backend; do
         for dir in bundle css js img; do
@@ -167,21 +173,18 @@ prepare() {
     done
 
     check_regular_tree "$source"
-    optional_file "$source/.htaccess"
-    if [[ -f "$source/.htaccess" ]]; then
-        cmp -s "$guard" "$source/.htaccess" || fail "Existing upload .htaccess differs: $source/.htaccess"
-    fi
-    unexpected=$(find "$source" -type f \( -name .htaccess -o -name .user.ini \) ! -path "$source/.htaccess" -print -quit)
+    unexpected=$(find "$source" -type f \( -name .htaccess -o -name .user.ini -o -name php.ini \) ! -path "$source/.htaccess" -print -quit)
     [[ -z "$unexpected" ]] || fail "Unexpected upload configuration: $unexpected"
 
     check_public_target
     # Validate configuration merges before changing public files.
     stage=$(mktemp -d "$repo/.hosting-deploy.XXXXXX")
     trap 'rm -rf -- "$stage"' EXIT
-    merge_htaccess "$repo/.htaccess" "$target/.htaccess" root "$stage/root"
+    merge_htaccess "$routing" "$target/.htaccess" root "$stage/root"
     for app in frontend backend storage; do
         merge_htaccess "$repo/$app/web/.htaccess" "$target/$app/web/.htaccess" "$app" "$stage/$app"
     done
+    render_indexes "$stage"
     rm -rf -- "$stage"
     trap - EXIT
 }
@@ -196,7 +199,7 @@ publish_root() {
     chmod 0755 "$target"
     stage=$(mktemp -d "$repo/.hosting-deploy.XXXXXX")
     trap 'rm -rf -- "$stage"' EXIT
-    merge_htaccess "$repo/.htaccess" "$target/.htaccess" root "$stage/.htaccess"
+    merge_htaccess "$routing" "$target/.htaccess" root "$stage/.htaccess"
     install -m 0644 "$stage/.htaccess" "$target/.htaccess"
     rm -rf -- "$stage"
     trap - EXIT
@@ -230,17 +233,24 @@ publish_app() {
     trap - EXIT
 }
 
+render_indexes() {
+    local output=$1 app
+    for app in frontend backend storage; do
+        sed -e "s/__HOSTING_APP__/$app/g" -e "s/__HOSTING_DEPTH__/$depth/g" \
+            -e "s/__HOSTING_REPOSITORY__/$repository/g" \
+            "$index_template" > "$output/$app.php"
+        grep -Fqx "\$name = '$app';" "$output/$app.php" || fail "Cannot render app: $app"
+        grep -Fq "dirname(__DIR__, $depth)" "$output/$app.php" || fail "Cannot render index depth: $app"
+        grep -Fq "'/repositories/$repository'" "$output/$app.php" || fail "Cannot render repository path: $app"
+        php -l "$output/$app.php"
+    done
+}
+
 publish_indexes() {
     local app
     stage=$(mktemp -d "$repo/.hosting-deploy.XXXXXX")
     trap 'rm -rf -- "$stage"' EXIT
-    for app in frontend backend storage; do
-        require_file "$repo/$app/web/index-hosting.php"
-        sed 's/^$root = dirname(__DIR__, 4);$/$root = dirname(__DIR__, '"$depth"');/' \
-            "$repo/$app/web/index-hosting.php" > "$stage/$app.php"
-        grep -Fqx "\$root = dirname(__DIR__, $depth);" "$stage/$app.php" || fail "Cannot render index: $app"
-        php -l "$stage/$app.php"
-    done
+    render_indexes "$stage"
     for app in frontend backend storage; do
         install -m 0644 "$stage/$app.php" "$target/$app/web/index.php"
     done
@@ -256,29 +266,22 @@ publish_permissions() {
     done
     require_dir "$source"
     require_file "$repo/.env"
-    require_file "$guard"
+    require_file "$source/.htaccess"
     chmod 0775 "$source"
     chmod 0600 "$repo/.env"
-    optional_file "$source/.htaccess"
-    if [[ ! -f "$source/.htaccess" ]]; then
-        install -m 0644 "$guard" "$source/.htaccess"
-    else
-        cmp -s "$guard" "$source/.htaccess" || fail 'Existing upload protection differs'
-    fi
 }
 
 publish_symlink() {
     require_dir "$source"
     require_file "$source/.htaccess"
-    cmp -s "$guard" "$source/.htaccess" || fail 'Existing upload protection differs'
     if [[ ! -L "$link" ]]; then ln -s "$source" "$link"; fi
 }
 
 [[ $# -eq 0 ]] || fail 'Usage: deploy.sh'
-require_dir "$home/repositories"
+require_dir "$hosting_root/repositories"
 require_dir "$repo"
 [[ "$(pwd -P)" == "$repo" ]] || fail "Run from $repo"
-for tool in find install mkdir chmod rm mktemp cmp readlink ln sed grep php; do
+for tool in find install mkdir chmod rm mktemp readlink ln sed grep php; do
     command -v "$tool" >/dev/null || fail "$tool is required"
 done
 select_target
