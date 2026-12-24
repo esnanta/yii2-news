@@ -1,6 +1,6 @@
 # Domain Integration
 
-**Role: WHAT TO IMPLEMENT.** Status: implementation complete by maintainer direction / verification deferred.
+**Role: WHAT TO IMPLEMENT.** Status: complete.
 
 Master plan: [Starter Kit Migration](starter-kit-migration.md). Dependencies: 04.
 
@@ -95,7 +95,7 @@ Do not switch existing backend/frontend/API workflows to incomplete project mode
 - [x] Audit remaining Mootensai consumers and preserve package manifests.
 - [x] Add focused domain tests under the existing test structure.
 - [x] Provide relevant manual verification commands.
-- [ ] Record maintainer lint and ProjectDomainTest results (deferred by maintainer direction).
+- [x] Record maintainer lint, foundation preview and ProjectDomainTest results.
 - [x] Verify protected starter-kit, generator-owned, migration and console files remain unchanged through direct source inspection.
 - [x] Document implemented domain behavior and compatibility decisions.
 - [x] Record actionable Stage 06–08 handover and update master status.
@@ -180,3 +180,9 @@ Record for each affected consumer: legacy path and method, canonical project mod
 - Direct source checks found no changes to generator-owned base models, starter-kit models/foundation, migrations, generator configuration, package manifests, or Stage 03 console code. `git diff --check` passed.
 - Added `tests/common/unit/ProjectDomainTest.php` for publication and aggregate queries, UUID and protected fields, stale edits and soft-delete/restore, explicit empty lists, rollback after attachment failure, document validation and widget cache invalidation.
 - The maintainer explicitly deferred PHP lint and the focused Codeception `ProjectDomainTest` verification and authorized Stage 06 to proceed. These checks were not executed or recorded as passed.
+- Verification resumed on dev `75a41e54d43fafede9afd05c6b37735bde107e9f`. Stage 06 already verified stale Article submissions cannot write tags, untracked upload metadata is rejected, and missing downloads leave the counter unchanged. Stage 06 also reported passing lint for the authorized ArticleAttachment return-type fix. These checks do not need repetition for Stage 05.
+- Source review verified that all five upload-capable project models use `common\behaviors\UploadBehavior`. Its generator template is byte-identical to the runtime class and `foundationFiles` includes its runtime path. The old project-specific behavior path is absent. The maintainer will confirm the sixth foundation file appears as unchanged in a dry run.
+- The outstanding focused unit run covers UUID, audit, protected fields, native lock and soft-delete behavior, publication scopes, related-write rollback, omitted and empty input, document validation, and cache invalidation. Added a file lifecycle case that checks a thumbnail replacement inside a rollback transaction using isolated temporary files. It verifies metadata on reload and retention of the previous file through rollback. No changes to Stage 06 routes, forms, controllers, permissions or tests were needed.
+- The maintainer reported passing lint for all 18 listed files and an unchanged six-file foundation preview, including UploadBehavior. The document validation and widget cache case passed. The three write tests initially stopped because the common unit app's default web User component had no identity class. The focused test now supplies the existing starter-kit identity class with sessions disabled and checks that guest-created articles have a null audit actor.
+- The maintainer reported passing lint for the corrected `ProjectDomainTest.php` and `OK (3 tests, 45 assertions)` on the focused rerun. The rerun verified versioned writes and publication scopes, related-record rollback and explicit empty input, and retention of the previous thumbnail through rollback. All four ProjectDomainTest cases have a reported pass across the two runs.
+- Stage 05 verification is complete. Stage 06 browser verification of successful upload, download and widget writes retains its existing status.
