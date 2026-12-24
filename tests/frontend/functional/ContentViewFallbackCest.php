@@ -2,6 +2,8 @@
 
 namespace tests\frontend;
 
+use common\models\project\Article;
+use PHPUnit\Framework\Assert;
 use Yii;
 
 /**
@@ -19,20 +21,7 @@ class ContentViewFallbackCest
         $this->deleteRows();
 
         $now = time();
-        Yii::$app->db->createCommand()->insert('{{%article}}', [
-            'slug' => self::ARTICLE_SLUG,
-            'title' => 'Fallback Article Title',
-            'body' => 'Fallback article body',
-            'view' => '@base/.env',
-            'category_id' => 1,
-            'status' => 1,
-            'created_by' => 1,
-            'updated_by' => 1,
-            'published_at' => $now - 10,
-            'created_at' => $now - 10,
-            'updated_at' => $now - 10,
-        ])->execute();
-
+        $this->createArticle(self::ARTICLE_SLUG, 'Fallback Article Title', '@base/.env');
         Yii::$app->db->createCommand()->insert('{{%page}}', [
             'slug' => self::PAGE_SLUG,
             'title' => 'Fallback Page Title',
@@ -43,20 +32,7 @@ class ContentViewFallbackCest
             'updated_at' => $now - 10,
         ])->execute();
 
-        Yii::$app->db->createCommand()->insert('{{%article}}', [
-            'slug' => self::ARTICLE_NEWLINE_SLUG,
-            'title' => 'Fallback Newline Article Title',
-            'body' => 'Fallback article body',
-            'view' => "view\n",
-            'category_id' => 1,
-            'status' => 1,
-            'created_by' => 1,
-            'updated_by' => 1,
-            'published_at' => $now - 10,
-            'created_at' => $now - 10,
-            'updated_at' => $now - 10,
-        ])->execute();
-
+        $this->createArticle(self::ARTICLE_NEWLINE_SLUG, 'Fallback Newline Article Title', "view\n");
         Yii::$app->db->createCommand()->insert('{{%page}}', [
             'slug' => self::PAGE_NEWLINE_SLUG,
             'title' => 'Fallback Newline Page Title',
@@ -66,6 +42,19 @@ class ContentViewFallbackCest
             'created_at' => $now - 10,
             'updated_at' => $now - 10,
         ])->execute();
+    }
+
+    private function createArticle(string $slug, string $title, string $view): void
+    {
+        $article = new Article([
+            'slug' => $slug,
+            'title' => $title,
+            'body' => 'Fallback article body',
+            'status' => Article::STATUS_PUBLISHED,
+            'published_at' => date('Y-m-d H:i:s', strtotime('-1 day')),
+        ]);
+        Assert::assertTrue($article->save(false));
+        Yii::$app->db->createCommand()->update(Article::tableName(), ['view' => $view], ['id' => $article->id])->execute();
     }
 
     public function _after(FunctionalTester $I)
