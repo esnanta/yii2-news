@@ -4,29 +4,80 @@
 
 Master plan: [Starter Kit Migration](starter-kit-migration.md). Dependencies: 05, 06.
 
-## Requirements and scope
+## 1. Prerequisites and scope
 
-Port Bootstrap4News theme unchanged visually, related asset bundle, controllers, searches, widgets, services and configuration from main as needed. Preserve public routes, slugs, pagination, category/tag/archive filters, author/staff/document pages, menus, footer, metadata and attachment downloads. Adapt model references and datetime handling to the new domain; verify published/deleted visibility, prevent unsafe view selection and unauthorized attachment access. Review frontend theme against baseline screenshots and retain upstream security fixes. Avoid redesign.
+Stage 05 is complete. Stage 06 source integration and all five focused functional cases have reported passes; successful upload, download and widget writes still await manual browser verification. The maintainer directs that browser verification be performed later. It is not a Stage 07 implementation gate; retain its actual pending status. Do not mark it passed or close Stage 06 automatically.
 
-## Implementation checklist
+Use News main as the primary functional and visual source, current dev as the implementation baseline, and the imported starter kit as the preservation/security reference. Inspect current refs and working tree before edits. Planning review used main `a9991eeda3293b55581df55dffc6d3af2a22d127`, dev `67b7f4e3889066999aa5771c75436b3194931ff8` and starter-kit baseline `51008f1cd926b17740f36a46744fab06bbc50a58`. Obtain stage implementation approval and approval for scope exceptions.
 
-- [ ] Inspect current dev and relevant main/upstream source; record findings and exact refs.
-- [ ] Confirm prerequisites and obtain approval for this stage and any necessary scope changes.
-- [ ] Implement only the approved scope on dev.
-- [ ] Update relevant concise project documentation and override records where applicable.
-- [ ] Perform verification and record evidence; update master status.
+Port the existing public portal, not a new design or generated CRUD. Keep Bootstrap4News visually equivalent and preserve public URLs, content, filters, pagination, metadata and user workflows. Use canonical `common/models/project` models for News resources; retain compatible starter-kit Page, User, KeyStorageItem and other unrelated models. Preserve original starter-kit files wherever practical; adapt conflicting active frontend callers in place. No duplicate public controllers or unnecessary compatibility abstractions.
 
-## Acceptance criteria
+## 2. Implementation
 
-Public portal works with existing URLs and equivalent appearance; unpublished/deleted content and restricted files are not exposed; no broken assets or navigation.
+### 2.1. Inventory and placement
 
-## Verification plan
+Inspect main and dev frontend controllers, searches, services, widgets, asset bundles, theme, URL/cache configuration, user module and tests. Record route/action/model mapping and any security or dependency conflicts.
 
-Functional and acceptance checks for home, article, archive/search, author, document, staff, page, downloads and mobile layout; compare screenshots and response codes.
+- Port Article, Author, Staff and Document public workflows to `frontend/controllers`; adapt Site and Page only as needed. Use `frontend/models/search` for frontend-specific searches, preserving existing form names and query parameters. Do not import backend search classes merely for convenience.
+- Port required ArticleService and LayoutService into `common/service`; reuse existing DataListService and FileDisplayService where compatible. Inspect callers before modifying shared helpers.
+- Port Bootstrap4news asset bundle and the existing `frontend/web/themes/bootstrap4news/` tree from main, including required static assets, layouts, partials and user views. Configure Yii theme pathMap/basePath/baseUrl in frontend config. Keep compatible upstream fallback views and security fixes; avoid wholesale replacement of unrelated configuration.
+- Review actual theme references, widgets, translations and dependencies; reuse installed packages. Report missing packages/assets and obtain approval before dependency changes. No generator invocation unless a concrete missing scaffold warrants approval.
 
-## Progress and verification results
+### 2.2. Public routes and articles
 
-- Completed implementation: none.
-- Actual verification: not run.
-- Pending: all checklist items and verification above.
-- Blockers: not assessed at implementation time.
+Preserve main URL manager rules and precedence, including page/<slug>, article/index, article/attachment-download, article/<slug>, sitemap.xml, sitemap.txt and sitemap.xml.gz, plus existing author/staff/document routes and query parameters. Verify actual sitemap implementation and dependencies before activation. Preserve subdirectory/base URL behavior without hardcoded deployment paths.
+
+Preserve Article index page size 8, archive limit 12 months, published_at descending order, legacy tag/cat query parameters and search form filters. Port homepage featured/pinned/recent content, archive/category/tag usage and related article behavior from main. Use published scopes (status 1, publication boundary, nondeleted); draft 2 and status 0 must not leak. Inspect aliases, manual joins, related category/author/tag/attachment visibility and prefix portability. Preserve datetime wall-clock semantics and existing PHP/MySQL timezone conventions; no timestamp migration.
+
+Article detail must use canonical slug lookup and retain atomic single view_count increment per successful view; avoid double increments, audit/version changes or unrelated writes. Preserve upstream safe view selection (including Page), reject traversal and unsafe template names, and verify missing/custom view behavior. Do not copy main's unrestricted render selection.
+
+Attachment download must require a nondeleted attachment belonging to a currently published article, validate storage path and readable file, preserve filename and response behavior, and return controlled not-found for invalid/missing/restricted files. Review direct storage URLs and theme links for bypasses; report any storage/deployment-level limitation requiring separate approval.
+
+### 2.3. Author, staff and documents
+
+Port public Author index/view and category-filtered published article list (legacy page size 6), profile images and visible social links. Handle missing category/related data safely. Main contains author create/update/delete and POST mutation in actionView; do not activate these legacy administrative paths in frontend. Backend Stage 06 owns content administration. Likewise do not expose unused theme CRUD forms or new public mutations. Record this deliberate security adaptation.
+
+Port Staff index/view, job-title filters and visible social accounts. Enforce active staff visibility consistently on list and direct detail, excluding soft-deleted staff and related records. Preserve profile URLs and appearance; report any legacy visibility discrepancy.
+
+Port Document index/view/preview/download. Preserve public listing of visible documents and main's authenticated access to nonpublic documents unless maintainer approves a policy change; guests must not access nonpublic documents through direct endpoints. Exclude deleted records for everyone. Use project Document::getStorageFilePath(), validate readable files and safe paths, preserve filename/MIME and inline preview, and increment view/download counters once for the respective successful operations (preview does not increment download_count). Invalid or denied requests must not increment counters. Use alias-aware queries, never hardcode t_ prefixes. Review direct storage access and document links for bypasses; do not broaden access.
+
+### 2.4. Layout, theme and shared features
+
+Preserve main header/footer, navigation, category menus, office information, visible social links, logo/hero WidgetImage keys, metadata, text blocks, search, pagination and responsive layout. Retain existing key-storage settings and seeded footer content. Use project Office, OfficeSocialAccount, ArticleCategory and WidgetImage; keep starter-kit Page and KeyStorageItem. Review LayoutService metadata cache keys and actual key-storage invalidation callers, frontendCache and WidgetImage cache invalidation across backend/frontend. Make only necessary shared integration changes; obtain approval for protected upstream/foundation or backend changes.
+
+Retain existing user login/registration/reset/profile, maintenance, error handling, contact and authentication configuration/security. Inspect themed user views and asset dependencies; do not restore insecure legacy upload or view handling. Keep upstream avatar upload and other security fixes. Preserve encoding, safe URL handling, CSRF and HTML sanitization contracts. No redesign, new content management UI, new storage subsystem or unrelated refactor.
+
+## 3. Implementation checklist
+
+- [ ] Inspect exact refs and inventory routes, source files, assets, dependencies and security differences.
+- [ ] Confirm implementation approval and record necessary scope decisions.
+- [ ] Port theme/assets and minimal frontend configuration.
+- [ ] Integrate public controllers, searches and shared services with canonical models.
+- [ ] Preserve routes, slug/filter/pagination, sitemap, metadata, menus and cache behavior.
+- [ ] Enforce visibility, safe rendering, read-only public workflows and authorized file access.
+- [ ] Preserve counters and verify storage/path/prefix compatibility.
+- [ ] Add or adapt focused frontend tests; preserve relevant upstream regression coverage.
+- [ ] Provide maintainer verification commands and record actual results and pending browser checks.
+- [ ] Document actual upstream overrides, API/deployment handover and master status.
+
+## 4. Acceptance criteria
+
+Public portal retains main appearance and public URL/query contracts; canonical project models drive News content. Published/active/visible rules apply to lists, direct URLs, related records and downloads. No frontend administrative write paths are activated. Counters, cache invalidation, theme assets, metadata, navigation and compatible user/Page workflows function correctly. No unapproved schema, dependency, foundation, generated base, backend or API changes. Actual verification and remaining checks are recorded separately.
+
+## 5. Verification plan
+
+Follow `/.agents/project.md` execution policy. Agent performs source inspection, Git checks and test implementation; maintainer runs PHP lint, Yii commands, builds and tests on a disposable prepared database. Inspect actual Codeception configuration and fixture compatibility with normalized schema and configurable prefixes; avoid destructive legacy fixtures or parallel shared-database tests. Request only relevant commands and reuse valid evidence.
+
+Prioritize focused frontend functional tests for home, article slug/list/search/tag/category/archive, publication boundary and deleted records, safe Article/Page view fallback, attachment authorization/missing files, author/staff visibility and forbidden mutations, document guest/authenticated visibility, preview/download and counters, sitemap and existing login/registration/avatar regressions as relevant. Verify valid and invalid requests and counter deltas. Inspect existing ArticleCest, AttachmentDownloadCest, ContentViewFallbackCest and AvatarUploadCest before adapting them.
+
+Manual browser checks: compare main and dev home/article/list/profile/document layouts at desktop/mobile, navigation, assets, logos, footer, metadata, downloads and cache refresh after backend changes. Use actual screenshots if available; do not claim visual equivalence without evidence. Record any unavailable browser checks as pending. Stage 06 browser verification remains separate.
+
+## 6. Allowed changes and exclusions
+
+Expected scope: frontend controllers/searches/views/theme/assets/config, necessary project-owned shared services/helpers, focused frontend tests, concise docs/project records and stage/master status. Preserve original starter-kit source where practical. Obtain approval before changes to backend, API, generated models, shared generator foundation, schema/migrations, dependencies, build/deployment infrastructure or unrelated upstream files. No Stage 08 implementation, commit or push by Codex.
+
+## 7. Progress and handover
+
+- Planning review identified six main frontend controllers (Article, Author, Document, Page, Site and Staff); dev currently has Article, Page and Site. Main includes Bootstrap4News and ArticleService/LayoutService; dev does not yet include them. Existing dev frontend tests include attachment download, safe view fallback and avatar upload security coverage.
+- Stage 05 complete; Stage 06 focused tests passed, browser verification pending by maintainer direction. Do not reopen completed stages or require pending Stage 06 browser checks before implementation.
+- Stage 07 implementation: not started. Verification: not run. Record actual refs, changes, public route map, security adaptations, test evidence, pending checks and handover to Stage 08 (API model/serialization visibility) and Stage 09 (assets, environment, storage and deployment). Stop after Stage 07.
