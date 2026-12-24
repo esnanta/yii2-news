@@ -1,6 +1,6 @@
 # Frontend Integration
 
-**Role: WHAT TO IMPLEMENT.** Status: proposed / pending.
+**Role: WHAT TO IMPLEMENT.** Status: implemented / focused tests passed / browser verification pending.
 
 Master plan: [Starter Kit Migration](starter-kit-migration.md). Dependencies: 05, 06.
 
@@ -41,6 +41,8 @@ Port Staff index/view, job-title filters and visible social accounts. Enforce ac
 
 Port Document index/view/preview/download. Preserve public listing of visible documents and main's authenticated access to nonpublic documents unless maintainer approves a policy change; guests must not access nonpublic documents through direct endpoints. Exclude deleted records for everyone. Use project Document::getStorageFilePath(), validate readable files and safe paths, preserve filename/MIME and inline preview, and increment view/download counters once for the respective successful operations (preview does not increment download_count). Invalid or denied requests must not increment counters. Use alias-aware queries, never hardcode t_ prefixes. Review direct storage access and document links for bypasses; do not broaden access.
 
+**Approved presentation exception.** The Document index uses the built-in Yii GridView with the existing search model, data provider, query parameters, sorting and pagination. Keep the search form and use a responsive Bootstrap4News table for row number, linked title, category, size, download count, and detail and download actions. The detail card places document metadata above its preview and keeps the existing download action and public URLs. The old listing partial may be removed once its callers are gone.
+
 ### 2.4. Layout, theme and shared features
 
 Preserve main header/footer, navigation, category menus, office information, visible social links, logo/hero WidgetImage keys, metadata, text blocks, search, pagination and responsive layout. Retain existing key-storage settings and seeded footer content. Use project Office, OfficeSocialAccount, ArticleCategory and WidgetImage; keep starter-kit Page and KeyStorageItem. Review LayoutService metadata cache keys and actual key-storage invalidation callers, frontendCache and WidgetImage cache invalidation across backend/frontend. Make only necessary shared integration changes; obtain approval for protected upstream/foundation or backend changes.
@@ -49,20 +51,20 @@ Retain existing user login/registration/reset/profile, maintenance, error handli
 
 ## 3. Implementation checklist
 
-- [ ] Inspect exact refs and inventory routes, source files, assets, dependencies and security differences.
-- [ ] Confirm implementation approval and record necessary scope decisions.
-- [ ] Port theme/assets and minimal frontend configuration.
-- [ ] Integrate public controllers, searches and shared services with canonical models.
-- [ ] Preserve routes, slug/filter/pagination, sitemap, metadata, menus and cache behavior.
-- [ ] Enforce visibility, safe rendering, read-only public workflows and authorized file access.
-- [ ] Preserve counters and verify storage/path/prefix compatibility.
-- [ ] Add or adapt focused frontend tests; preserve relevant upstream regression coverage.
-- [ ] Provide maintainer verification commands and record actual results and pending browser checks.
-- [ ] Document actual upstream overrides, API/deployment handover and master status.
+- [x] Inspect exact refs and inventory routes, source files, assets, dependencies and security differences.
+- [x] Confirm implementation approval and record necessary scope decisions.
+- [x] Port theme/assets and minimal frontend configuration.
+- [x] Integrate public controllers, searches and shared services with canonical models.
+- [x] Preserve routes, slug/filter/pagination, sitemap, metadata, menus and cache behavior.
+- [x] Enforce visibility, safe rendering, read-only public workflows and authorized file access.
+- [x] Preserve counters and verify storage/path/prefix compatibility.
+- [x] Add or adapt focused frontend tests; preserve relevant upstream regression coverage.
+- [x] Provide maintainer verification commands and record actual results and pending browser checks.
+- [x] Document actual upstream overrides, API/deployment handover and master status.
 
 ## 4. Acceptance criteria
 
-Public portal retains main appearance and public URL/query contracts; canonical project models drive News content. Published/active/visible rules apply to lists, direct URLs, related records and downloads. No frontend administrative write paths are activated. Counters, cache invalidation, theme assets, metadata, navigation and compatible user/Page workflows function correctly. No unapproved schema, dependency, foundation, generated base, backend or API changes. Actual verification and remaining checks are recorded separately.
+Public portal retains the Bootstrap4News style and public URL/query contracts, including the approved Document presentation change; canonical project models drive News content. Published/active/visible rules apply to lists, direct URLs, related records and downloads. No frontend administrative write paths are activated. Counters, cache invalidation, theme assets, metadata, navigation and compatible user/Page workflows function correctly. No unapproved schema, dependency, foundation, generated base, backend or API changes. Actual verification and remaining checks are recorded separately.
 
 ## 5. Verification plan
 
@@ -78,6 +80,36 @@ Expected scope: frontend controllers/searches/views/theme/assets/config, necessa
 
 ## 7. Progress and handover
 
-- Planning review identified six main frontend controllers (Article, Author, Document, Page, Site and Staff); dev currently has Article, Page and Site. Main includes Bootstrap4News and ArticleService/LayoutService; dev does not yet include them. Existing dev frontend tests include attachment download, safe view fallback and avatar upload security coverage.
-- Stage 05 complete; Stage 06 focused tests passed, browser verification pending by maintainer direction. Do not reopen completed stages or require pending Stage 06 browser checks before implementation.
-- Stage 07 implementation: not started. Verification: not run. Record actual refs, changes, public route map, security adaptations, test evidence, pending checks and handover to Stage 08 (API model/serialization visibility) and Stage 09 (assets, environment, storage and deployment). Stop after Stage 07.
+### Implementation on dev
+
+- Started from local dev `9e2d1dbc3d052d8efcc8a99b47e934f8cb9378e1`, using News main `a9991eeda3293b55581df55dffc6d3af2a22d127` and the imported starter kit `51008f1cd926b17740f36a46744fab06bbc50a58` as references.
+- Bootstrap4News serves the public layouts and News views. The theme registers the installed Yii Bootstrap 4 and jQuery assets, retaining the themed icons and sliders. Authentication, profile, contact, and error forms use compatible starter-kit views. Article sharing uses links in place of the unavailable social widget dependency. The sitemap counts entries as it generates them so the text endpoint can run without an initialized XML DOM.
+- Article index, slug and attachment routes retain their existing URL precedence and query parameters. Project records drive the homepage, tag cloud, archive, public attachments, author posts and sitemap. The Article and Page controllers check template names and fall back if a view is missing. Public author routes are read-only. Staff direct visits and listings use the same active scope.
+- Documents use the approved responsive GridView and revised detail card. The existing URL manager continues to serve the list, detail, preview and download routes. Guests can access only public, nondeleted records. Signed-in users may open nonpublic records. Private Office previews retain the download action and omit the third-party embed. The unused listing partial was removed after checking references.
+- The metadata layout reads editable settings from key storage without a second persistent cache. Logos and office socials are read from active project records. Browser checks still need to confirm metadata and branding updates across the two apps.
+
+### Route map
+
+| Public URL | Source |
+| --- | --- |
+| `/`, `/site/contact` | Bootstrap4News homepage and starter-kit ContactForm |
+| `/article/index`, `/article/<slug>`, `/article/attachment-download?id=...` | Project Article, ArticleTag, ArticleAttachment and ArticleCategory |
+| `/author/index`, `/author/view?id=...` with optional `cat` | Project Author and published articles |
+| `/staff/index`, `/staff/view?id=...` | Active project Staff, JobTitle and visible socials |
+| `/document/index`, `/document/{view,preview,download}?id=...` | Project Document and DocumentCategory |
+| `/page/<slug>`, `/user/...` | Starter-kit Page and User workflows |
+| `/sitemap.xml`, `/sitemap.txt`, `/sitemap.xml.gz` | Published project Article and starter-kit Page |
+
+### Verification status
+
+- Source inspection and `git diff --check` passed. All 1,730 theme static assets matched the Git blobs in main. Git comparison confirmed no changes to backend, API, common models, foundation, migrations, or dependency manifests.
+- The first maintainer run reported no syntax errors in the requested files and one redundant import warning in the article detail view. On the disposable prefixed test database, `ProjectPortalCest` reported 3 errors and 19 assertions. The article list reached HTTP 200 and excluded the draft, future and deleted fixtures. Article detail hit the import warning, the Document search registered validators as behaviors, and the staff test fixture omitted the required initials. These three causes were corrected in source. The first run stopped before the fallback and avatar suites.
+- On rerun, the maintainer reported clean lint for the article detail view, DocumentSearch and ProjectPortalCest. Codeception 5.3.7 passed all 11 focused tests with 129 assertions on `yii2-starter-test` with the `t_` prefix and the legacy FixtureHelper disabled.
+
+| Focused suite | Tests | Assertions |
+| --- | ---: | ---: |
+| ProjectPortalCest | 3 | 69 |
+| ContentViewFallbackCest | 4 | 24 |
+| AvatarUploadCest | 4 | 36 | `ProjectPortalCest` uses scenario-owned project records and checks the public layout, article visibility, attachment guards, sitemap, author/staff routes, and Document list, visibility and counters. `ContentViewFallbackCest` now creates project Article rows with normalized timestamps. The legacy shared fixture loader still assumes the old schema and unprefixed tables, so the focused command disables it. The existing avatar security cases can run without that fixture loader using seeded users.
+- Desktop/mobile comparison, external search and sharing, preview of real PDFs/images/public HTTPS Office documents, avatar/profile workflows, and cross-app metadata and logo refresh await maintainer browser verification. Stage 06 retains its separate pending browser checks.
+- Stage 08 should use the same project visibility rules when adapting API resources. Stage 09 should verify the web server's direct storage URLs for nonpublic attachments and documents. Frontend controllers enforce access for the application endpoints. A publicly exposed storage path can bypass them, and web-server policy was outside Stage 07.

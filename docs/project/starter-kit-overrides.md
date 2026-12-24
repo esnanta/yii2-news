@@ -13,6 +13,13 @@ When updating the starter kit, check whether the upstream generator provides equ
 - `backend/config/web.php` denies direct access to `content/article` and `content/category` through the existing global access rules. News uses the top-level backend controllers. Page remains at `content/page`, and the starter-kit module sources stay in place.
 - `backend/views/layouts/common.php` adds permission-aware News menu entries into the existing AdminLTE sidebar. Backend admission, RBAC administration, and the original module source remain unchanged.
 
+
+## Frontend portal
+
+- `frontend/config/web.php` applies the Bootstrap4News view theme and retains the starter-kit user module. News public controllers use project models. Page, authentication and profile continue to use the starter-kit models and workflows.
+- `common/sitemap/UrlsIterator.php` uses project articles and their DATETIME modification times alongside starter-kit pages.
+- The Document index uses Yii GridView with the existing search and pagination. File links resolve through the public document routes, which check visibility before serving files.
+
 ## Single-origin installation
 
 - Backend request, identity cookie and session names are distinct from frontend to prevent collisions on a shared hostname.

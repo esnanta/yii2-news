@@ -16,7 +16,7 @@ Rebuild Yii2 News on the starter-kit baseline in dev by selectively porting func
 | 04 | [Model Generation](04-model-generation.md) | 02, 03 | Complete |
 | 05 | [Domain Integration](05-domain-integration.md) | 04 | Complete |
 | 06 | [Backend Integration](06-backend-integration.md) | 05 | Focused tests passed, browser verification pending |
-| 07 | [Frontend Integration](07-frontend-integration.md) | 05, 06 | Pending |
+| 07 | [Frontend Integration](07-frontend-integration.md) | 05, 06 | Focused tests passed, browser verification pending |
 | 08 | [API Integration](08-api-integration.md) | 05 | Pending |
 | 09 | [Installation and Deployment](09-installation-deployment.md) | 03–08 | Pending |
 | 10 | [Release Verification](10-release-verification.md) | 01–09 | Pending |
@@ -37,4 +37,6 @@ Rebuild Yii2 News on the starter-kit baseline in dev by selectively porting func
 - Stage 03 console integration is complete by maintainer direction. Console help, PHP syntax, fresh setup, and a no-op rerun passed. The maintainer will verify the legacy upgrade separately.
 - Stage 04 generated models and queries for 16 project tables. The maintainer reported passing lint, five runtime checks, and unchanged repeat previews. See [Stage 04 verification and handover](04-model-generation.md#verification-results).
 - Stage 05 is complete. The maintainer reported passing PHP lint, an unchanged six-file foundation dry-run, and passing results for all four `ProjectDomainTest` cases across two runs.
-- Stage 06 ported the backend MVC and its five focused functional cases passed across two runs. Successful upload, download and widget writes await manual browser verification. Stage 07 and later remain pending.
+- Stage 06 ported the backend MVC and its five focused functional cases passed across two runs. Successful upload, download and widget writes await manual browser verification.
+
+- Stage 07 integrated the Bootstrap4News portal, public project-model routes and the approved Document GridView and detail card. The maintainer confirmed clean targeted lint and passed 11 focused tests with 129 assertions after the initial fixes. Browser verification remains pending. See [Stage 07 verification](07-frontend-integration.md#verification-status).
