@@ -9,6 +9,8 @@ use yii\web\NotFoundHttpException;
 
 class PageController extends Controller
 {
+    public $layout = '/column1';
+
     public function actionView(string $slug): string
     {
         $model = Page::find()->published()->andWhere(['slug' => $slug])->one();

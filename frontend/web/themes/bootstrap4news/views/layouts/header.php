@@ -142,7 +142,7 @@ if (!empty($categories)) {
             </div>
             <div class="col-lg-3 col-md-4">
                 <div class="b-search">
-                    <form class="article-search" role="search" aria-label="<?= Html::encode(Yii::t('app', 'Site search')) ?>"
+                    <form class="search-form" role="search" aria-label="<?= Html::encode(Yii::t('app', 'Site search')) ?>"
                           action="<?= Html::encode(\yii\helpers\Url::to(['/article/index'])) ?>" method="get"
                           onsubmit="return executeQuery();">
                         <input id="gsc-i-id1" name="ArticleSearch[title]" type="search" required

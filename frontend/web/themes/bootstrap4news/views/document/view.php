@@ -27,13 +27,19 @@ $canUseOfficeViewer = (int) $model->is_visible === Document::FLAG_YES
             <h1 class="card-title h2"><?php echo Html::encode($this->title); ?></h1>
         </div>
         <div class="card-body">
-            <dl class="row small text-muted">
-                <dt class="col-sm-3"><?= Yii::t('frontend', 'Category') ?></dt>
-                <dd class="col-sm-9"><?= Html::encode($model->category?->title ?? '—') ?></dd>
-                <dt class="col-sm-3"><?= Yii::t('frontend', 'File size') ?></dt>
-                <dd class="col-sm-9"><?= Yii::$app->formatter->asShortSize($model->size) ?></dd>
-                <dt class="col-sm-3"><?= Yii::t('frontend', 'Downloads') ?></dt>
-                <dd class="col-sm-9"><?= Yii::$app->formatter->asInteger((int) $model->download_count) ?></dd>
+            <dl class="d-flex flex-wrap small text-muted mb-2">
+                <div class="mr-4 mb-2 text-break">
+                    <dt class="d-inline mr-1"><?= Yii::t('frontend', 'Category') ?></dt>
+                    <dd class="d-inline"><?= Html::encode($model->category?->title ?? '—') ?></dd>
+                </div>
+                <div class="mr-4 mb-2">
+                    <dt class="d-inline mr-1"><?= Yii::t('frontend', 'File size') ?></dt>
+                    <dd class="d-inline"><?= Yii::$app->formatter->asShortSize($model->size) ?></dd>
+                </div>
+                <div class="mb-2">
+                    <dt class="d-inline mr-1"><?= Yii::t('frontend', 'Downloads') ?></dt>
+                    <dd class="d-inline"><?= Yii::$app->formatter->asInteger((int) $model->download_count) ?></dd>
+                </div>
             </dl>
             <?php if (!empty($model->description)) { ?>
                 <p class="card-text"><?php echo nl2br(Html::encode($model->description)); ?></p>

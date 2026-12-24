@@ -7,10 +7,11 @@ use yii\helpers\Html;
 
 $this->title = Yii::t('frontend', 'Documents');
 $this->params['breadcrumbs'][] = $this->title;
+$this->params['removeContentTopPadding'] = true;
 ?>
 
 <div class="document-index">
-    <h1 class="h2 mb-3"><?= Html::encode($this->title) ?></h1>
+    <h1 class="sr-only"><?= Html::encode($this->title) ?></h1>
     <?= $this->render('_search', ['model' => $searchModel]) ?>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,

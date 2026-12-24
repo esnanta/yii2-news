@@ -108,38 +108,18 @@ h6 {
 }
 
 button.btn,
-.brand .article-search button {
+.search-form button {
     color: #ffffff;
     background: #000000;
     border: 1px solid #000000;
 }
 
 button.btn:hover,
-.brand .article-search button:hover {
+.search-form button:hover {
     color: #ffffff;
     background: #FF6F61;
     border-color: #FF6F61;
 }
-
-/* Keep document search input and icon button visually balanced */
-.document-search .document-search-input {
-    margin-bottom: 0;
-}
-
-.document-search .document-search-submit {
-    height: 35px;
-    min-height: 35px;
-    padding: 0 12px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-}
-
-.document-search .document-search-submit i {
-    font-size: 14px;
-}
-
 
 /**********************************/
 /*********** Top Bar CSS **********/
@@ -230,12 +210,12 @@ button.btn:hover,
     max-height: 100%;
 }
 
-.article-search {
+.search-form {
     display: flex;
     width: 100%;
 }
 
-.article-search input[type="search"] {
+.search-form input[type="search"] {
     flex: 1 1 auto;
     min-width: 0;
     min-height: 44px;
@@ -246,24 +226,15 @@ button.btn:hover,
     border-radius: 4px 0 0 4px;
 }
 
-.article-search button {
+.search-form button {
     flex: 0 0 auto;
     min-width: 44px;
     padding: 8px 14px;
-    color: #242424;
-    background: #FF6F61;
-    border: 1px solid #FF6F61;
     border-radius: 0 4px 4px 0;
 }
 
-.article-search button:hover {
-    color: #FF6F61;
-    background: #242424;
-    border-color: #242424;
-}
-
-.article-search input:focus,
-.article-search button:focus {
+.search-form input:focus,
+.search-form button:focus {
     position: relative;
     z-index: 1;
     outline: 2px solid #242424;
@@ -283,7 +254,7 @@ button.btn:hover,
         text-align: center;
         margin-bottom: 15px;
     }
-    
+
     .brand .b-search {
         margin-bottom: 0;
     }
@@ -336,11 +307,11 @@ button.btn:hover,
     .nav-bar .navbar {
         background: #FF6F61 !important;
     }
-    
+
     .nav-bar .navbar-brand {
         display: none;
     }
-    
+
     .nav-bar a.nav-link {
         padding: 8px 15px;
         font-size: 15px;
@@ -348,21 +319,21 @@ button.btn:hover,
     }
 }
 
-@media (max-width: 768px) {   
+@media (max-width: 768px) {
     .nav-bar,
     .nav-bar .navbar {
         padding: 3px 0;
         background: #FF6F61 !important;
     }
-    
+
     .nav-bar a.nav-link {
         padding: 5px;
     }
-    
+
     .nav-bar .dropdown-menu {
         box-shadow: none;
     }
-    
+
     .nav-bar .social {
         display: none;
     }
@@ -425,9 +396,9 @@ button.btn:hover,
 
 .top-news .tn-title {
     position: absolute;
-    top: 0; 
+    top: 0;
     right: 0;
-    bottom: 0; 
+    bottom: 0;
     left: 0;
     padding: 15px 10px 15px 20px;
     background-image: linear-gradient(rgba(0, 0, 0, .0), rgba(0, 0, 0, .3), rgba(0, 0, 0, .9));
@@ -546,9 +517,9 @@ button.btn:hover,
 
 .cat-news .cn-title {
     position: absolute;
-    top: 0; 
+    top: 0;
     right: 0;
-    bottom: 0; 
+    bottom: 0;
     left: 0;
     padding: 15px 10px 15px 20px;
     background-image: linear-gradient(rgba(0, 0, 0, .0), rgba(0, 0, 0, .3), rgba(0, 0, 0, .9));
@@ -703,9 +674,9 @@ button.btn:hover,
 
 .main-news .mn-title {
     position: absolute;
-    top: 0; 
+    top: 0;
     right: 0;
-    bottom: 0; 
+    bottom: 0;
     left: 0;
     padding: 15px 10px 15px 20px;
     background-image: linear-gradient(rgba(0, 0, 0, .0), rgba(0, 0, 0, .3), rgba(0, 0, 0, .9));
@@ -744,11 +715,11 @@ button.btn:hover,
 }
 
 .main-news .mn-list ul li {
-    margin: 0 0 12px 22px; 
+    margin: 0 0 12px 22px;
 }
 
 .main-news .mn-list ul li:last-child {
-    margin-bottom: 0; 
+    margin-bottom: 0;
 }
 
 .main-news .mn-list ul li a {
@@ -853,9 +824,9 @@ button.btn:hover,
 
 .single-news .sn-slider .sn-title {
     position: absolute;
-    top: 0; 
+    top: 0;
     right: 0;
-    bottom: 0; 
+    bottom: 0;
     left: 0;
     padding: 15px 10px 15px 20px;
     background-image: linear-gradient(rgba(0, 0, 0, .0), rgba(0, 0, 0, .3), rgba(0, 0, 0, .9));
@@ -1042,11 +1013,11 @@ button.btn:hover,
 }
 
 .sidebar .category ul li {
-    margin: 0 0 12px 22px; 
+    margin: 0 0 12px 22px;
 }
 
 .sidebar .category ul li:last-child {
-    margin-bottom: 0; 
+    margin-bottom: 0;
 }
 
 .sidebar .category ul li a {
@@ -1201,11 +1172,11 @@ button.btn:hover,
 }
 
 .footer .footer-widget ul li {
-    margin-bottom: 12px; 
+    margin-bottom: 12px;
 }
 
 .footer .footer-widget ul li:last-child {
-    margin-bottom: 0; 
+    margin-bottom: 0;
 }
 
 .footer .footer-widget ul li a {
@@ -1383,6 +1354,6 @@ button.btn:hover,
 @media (max-width: 768.98px) {
     .footer-bottom .copyright,
     .footer-bottom .template-by {
-        text-align: center; 
-    } 
+        text-align: center;
+    }
 }

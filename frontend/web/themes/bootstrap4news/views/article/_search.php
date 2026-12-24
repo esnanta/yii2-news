@@ -7,7 +7,7 @@ use yii\helpers\Html;
 ?>
 
 <?= Html::beginForm(['/article/index'], 'get', [
-    'class' => 'article-search mb-4',
+    'class' => 'search-form mb-4',
     'role' => 'search',
     'aria-label' => Yii::t('app', 'Search articles by title'),
 ]) ?>

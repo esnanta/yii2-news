@@ -18,7 +18,7 @@ use common\widgets\bootstrap4news\TagCloud;
             <div class="row">
                 <div class="col-lg-8">
                     <div class="sn-container">
-                        <div class="sn-content">
+                        <div class="sn-content<?= !empty($this->params['removeContentTopPadding']) ? ' pt-0' : '' ?>">
                             <?php echo $content; ?>
                         </div>
                     </div>

@@ -10,9 +10,10 @@ use yii\helpers\Html;
 use yii\widgets\ListView;
 
 $this->title = Yii::t('app', 'Articles');
+$this->params['removeContentTopPadding'] = true;
 ?>
 
-<h1 class="h2 mb-3"><?= Html::encode($this->title) ?></h1>
+<h1 class="sr-only"><?= Html::encode($this->title) ?></h1>
 
 <?= $this->render('_search', ['model' => $searchModel]) ?>
 
