@@ -78,12 +78,13 @@ class DocumentController extends Controller
     }
 
     /**
-     * Lists all publicly visible Document models.
+     * Lists publicly visible documents, newest entries first by default.
      */
     public function actionIndex(): string
     {
         $searchModel = new DocumentSearch();
         $dataProvider = $searchModel->search(\Yii::$app->request->getQueryParams());
+        $dataProvider->getSort()->defaultOrder = ['id' => SORT_DESC];
 
         // Ensure only public documents are shown
         $dataProvider->query->andWhere(['is_visible' => Document::FLAG_YES])->with('category');

@@ -101,6 +101,7 @@ class ProjectPortalCest
         $missing = $this->createDocument(Document::FLAG_YES, $path . '.missing');
         $deleted = $this->createDocument(Document::FLAG_YES, $path);
         Assert::assertTrue($deleted->softDelete());
+        $newest = $this->createDocument(Document::FLAG_YES, $path);
 
         $I->amOnRoute('/document/index', ['DocumentSearch' => ['title' => $public->title], 'sort' => 'title']);
         $I->seeResponseCodeIs(200);
@@ -108,6 +109,7 @@ class ProjectPortalCest
         $I->dontSee($private->title);
         $I->dontSee($missing->title);
         $I->amOnRoute('/document/index');
+        $I->see($newest->title, '.document-index tbody tr:first-child');
         $I->dontSee($private->title);
         $I->dontSee($deleted->title);
 
