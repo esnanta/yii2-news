@@ -8,6 +8,7 @@ use common\models\project\Staff;
 use common\models\project\StaffSocialAccount;
 use frontend\models\search\StaffSearch;
 use frontend\models\search\StaffSocialAccountSearch;
+use yii\db\ActiveRecord;
 use yii\filters\VerbFilter;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -59,6 +60,7 @@ class StaffController extends Controller
 
     /**
      * Displays a single Staff model.
+     * @throws NotFoundHttpException
      */
     public function actionView(int $id): string
     {
@@ -83,11 +85,11 @@ class StaffController extends Controller
      *
      * @param int $id
      *
-     * @return Staff the loaded model
+     * @return array|ActiveRecord the loaded model
      *
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel(int $id): Staff
+    protected function findModel(int $id): array|ActiveRecord
     {
         $model = Staff::find()->byId($id)->andWhere(['status' => Staff::STATUS_ACTIVE])
             ->with(['office', 'jobTitle'])->one();
