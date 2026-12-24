@@ -30,11 +30,16 @@ scripts/
 
 ### 2.1 Local Development
 
-PHP 8.4+, Composer 2, Node.js 24+, npm, Make, MySQL 8.4, Debian/Ubuntu Apache 2.4 with PHP-FPM, sudo, Bash. Taskctl is optional. Enable intl, gd, pdo_mysql, fileinfo and zip in CLI and FPM.
+See the project's [requirements](../README.md#requirements). Local Apache setup is covered in
+section 4.
 
 ### 2.2 Shared Hosting
 
-PHP 8.4+, Composer 2, Node.js 24+, npm, Make, Bash, MySQL 8.4 (reference), Apache with rewrite and symlink support, HTTPS, dedicated private database and DocumentRoot. No sudo or VirtualHost installation.
+1. PHP 8.4+, Composer 2, Node.js 24+, npm, Make and Bash.
+2. Apache with rewrite and symlink support, HTTPS, a dedicated private database and DocumentRoot.
+3. Use a database supported by the project, such as MySQL or PostgreSQL. The reusable
+   `check-env.php` currently validates MySQL only; adapt it when using another database engine.
+4. No sudo or VirtualHost installation.
 
 ## 3. Application Installation
 
@@ -66,34 +71,10 @@ Or, if Make is unavailable, copy .env.dist to .env only if .env does not exist.
 
 Create an empty database and dedicated user. Edit .env with actual credentials and URLs; see the project guide. Never commit .env.
 
-### 3.5 Install Dependencies
+### 3.5 Install, Setup and Build
 
-Using Taskctl:
-
-```bash
-taskctl install
-```
-
-Or, using direct commands:
-
-```bash
-composer install &&
-npm ci
-```
-
-### 3.6 Setup Application
-
-Fresh database only. Follow the project-specific setup route if provided; otherwise:
-
-```bash
-php console/yii app/setup
-```
-
-### 3.7 Build Assets
-
-```bash
-npm run build
-```
+Follow the [manual installation guide](../docs/installation.md#manual-installation) to install
+dependencies, set up the application and build assets.
 
 ## 4. Local Development
 
@@ -111,7 +92,9 @@ bash scripts/local/check-tools.sh
 
 ### 4.2 Configure Apache VirtualHost
 
-Complete sections 3.3–3.7 first. Use one local origin, an empty frontend base URL and /backend and /storage prefixes. Preview:
+Complete sections 3.3–3.4 and follow the
+[manual installation guide](../docs/installation.md#manual-installation) first. Use one local
+origin, an empty frontend base URL and /backend and /storage prefixes. Preview:
 
 ```bash
 php scripts/local/render-apache.php
@@ -217,7 +200,9 @@ YII_DEBUG=0
 LINK_ASSETS=0
 ```
 
-4. Install dependencies using section 3.5 (Composer --no-dev for production, keep npm build dependencies).
+4. Install dependencies as described in the
+   [manual installation guide](../docs/installation.md#manual-installation), using Composer
+   --no-dev for production and keeping npm build dependencies.
 
 ### 5.5 Check Application Configuration
 
@@ -233,7 +218,9 @@ Or:
 php scripts/hosting/check-env.php install
 ```
 
-Complete sections 3.6–3.7 for a fresh installation only. Before publication:
+Follow the setup and asset-build steps in the
+[manual installation guide](../docs/installation.md#manual-installation) for a fresh
+installation only. Before publication:
 
 ```bash
 php scripts/hosting/check-env.php
@@ -261,11 +248,13 @@ Follow section 4.5 using HTTPS. Verify hosting PHP, private file protection and 
 
 ### 6.1 Update Dependencies
 
-Back up database and files, restrict access and verify target. Follow section 3.5.
+Back up database and files, restrict access and verify target. Follow the dependency installation
+steps in the [manual installation guide](../docs/installation.md#manual-installation).
 
 ### 6.2 Build Assets
 
-Follow section 3.7.
+Follow the asset-build step in the
+[manual installation guide](../docs/installation.md#manual-installation).
 
 ### 6.3 Update Database
 
