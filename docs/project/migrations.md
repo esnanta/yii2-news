@@ -1,6 +1,6 @@
 # Project migrations
 
-The original starter-kit migrations live in `common/migrations/db/` and `common/migrations/rbac/`. Project schema and data transformations live in `project/db/`, required data and settings in `project/seed/`, and project permissions in `project/rbac/`. Optional demo data belongs in `project/dummy/`, which currently contains no migrations.
+The original starter-kit migrations live in `common/migrations/db/` and `common/migrations/rbac/`. Project schema and data transformations live in `project/db/`, required data and settings in `project/seed/`, and project permissions in `project/rbac/`. The optional data definitions in `project/dummy/` are loaded by the [project dummy console command](console.md#optional-dummy-data) and excluded from migration discovery.
 
 Use the configured database prefix and existing `system_db_migration` and `system_rbac_migration` histories. The project console commands discover starter-kit DB, project DB, and project seed migrations together in timestamp order. They run starter-kit RBAC followed by project RBAC, using the same history for both passes. See [project console commands](console.md) for setup and upgrade routes.
 
