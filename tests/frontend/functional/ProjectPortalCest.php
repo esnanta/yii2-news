@@ -152,13 +152,14 @@ class ProjectPortalCest
     {
         $author = new Author(['title' => uniqid('Portal author ')]);
         Assert::assertTrue($author->save(false));
+        $staffPrefix = uniqid('Portal staff ');
         $staff = new Staff([
-            'title' => uniqid('Portal staff '),
+            'title' => "$staffPrefix active",
             'initial' => 'PS',
             'status' => Staff::STATUS_ACTIVE,
         ]);
         $inactive = new Staff([
-            'title' => uniqid('Inactive staff '),
+            'title' => "$staffPrefix inactive",
             'initial' => 'IS',
             'status' => Staff::STATUS_NOT_ACTIVE,
         ]);
@@ -173,7 +174,7 @@ class ProjectPortalCest
         $I->see($author->title);
         $I->amOnRoute('/author/create');
         $I->seeResponseCodeIs(404);
-        $I->amOnRoute('/staff/index');
+        $I->amOnRoute('/staff/index', ['StaffSearch' => ['title' => $staffPrefix]]);
         $I->seeResponseCodeIs(200);
         $I->see($staff->title);
         $I->dontSee($inactive->title);

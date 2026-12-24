@@ -14,3 +14,5 @@ The original Yii2 News README is available in the pinned [News main snapshot](ht
 ## Staff directory
 
 `/staff/index` uses the Bootstrap4News ListView by default. To switch to the filterable GridView, set `$indexView` to `'index-gridview'` in [StaffController](../../frontend/controllers/StaffController.php). Set it to `'index-listview'` to switch back. Both modes use the same public routes, pagination and staff profile page. ListView filters by name. GridView filters by name, job title and office.
+
+Both modes order staff by ascending job-title sequence and place staff without a job title last. Column sorting applies within jobs. ListView starts each job on a new row with a group heading.

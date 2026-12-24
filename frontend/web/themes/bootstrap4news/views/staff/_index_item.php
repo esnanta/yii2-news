@@ -11,9 +11,9 @@ use yii\helpers\Html;
         <?= $this->render('_portrait', ['model' => $model]) ?>
     </div>
     <div class="media-body text-break">
-        <h2 class="h5 mb-2">
+        <h3 class="h5 mb-2">
             <?= Html::a(Html::encode($model->title), $model->getViewUrl(), ['class' => 'text-dark']) ?>
-        </h2>
+        </h3>
         <?php if ($model->jobTitle?->title): ?>
             <p class="mb-1"><?= Html::encode($model->jobTitle->title) ?></p>
         <?php endif ?>

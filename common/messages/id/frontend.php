@@ -88,6 +88,7 @@ return [
     'Clear filters' => 'Hapus filter',
     'View profile' => 'Lihat profil',
     'No staff members found.' => 'Tidak ada staf yang ditemukan.',
+    'No job title' => 'Tanpa jabatan',
     'Back to staff directory' => 'Kembali ke direktori staf',
     'Sorry, we are unable to resend activation link for email provided.' => 'Maaf, kami tidak berhasil mengirim ulang link aktivasi ke surel tersebut',
 ];

@@ -28,6 +28,34 @@ class StaffPresentationCest
         }
     }
 
+    public function directoryOrdersByJobSequenceAndListViewStartsEachGroupOnANewRow(FunctionalTester $I): void
+    {
+        $prefix = uniqid('Job sequence ');
+        $laterJob = $this->save(new JobTitle(['title' => "$prefix later job", 'sequence' => 20]));
+        $earlierJob = $this->save(new JobTitle(['title' => "$prefix earlier job", 'sequence' => 10]));
+        $later = $this->createStaff("$prefix A", ['job_title_id' => $laterJob->id]);
+        $withoutJob = $this->createStaff("$prefix B");
+        $earlier = $this->createStaff("$prefix Z", ['job_title_id' => $earlierJob->id]);
+        $another = $this->createStaff("$prefix Y", ['job_title_id' => $earlierJob->id]);
+        $params = ['StaffSearch' => ['title' => $prefix], 'sort' => 'title'];
+        $expected = [$another->title, $earlier->title, $later->title, $withoutJob->title];
+
+        $I->amOnRoute('/staff/index', $params);
+        Assert::assertSame($expected, $I->grabMultiple('.staff-directory article h3 a'));
+        Assert::assertSame(
+            [$earlierJob->title, $laterJob->title, Yii::t('frontend', 'No job title')],
+            $I->grabMultiple('.staff-directory .row > h2.col-12')
+        );
+
+        Yii::$container->set(StaffController::class, ['indexView' => 'index-gridview']);
+        try {
+            $I->amOnRoute('/staff/index', $params);
+            Assert::assertSame($expected, $I->grabMultiple('.staff-directory tbody td:nth-child(2) a'));
+        } finally {
+            Yii::$container->clear(StaffController::class);
+        }
+    }
+
     public function detailOnlyShowsPublicProfileInformation(FunctionalTester $I): void
     {
         $office = $this->save(new Office(['title' => uniqid('Profile office ')]));

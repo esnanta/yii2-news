@@ -2,9 +2,11 @@
 
 namespace frontend\models\search;
 
+use common\models\project\JobTitle;
 use common\models\project\Staff;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
+use yii\db\Expression;
 
 /**
  * StaffSearch represents the model behind the search form about `common\models\project\Staff`.
@@ -40,12 +42,20 @@ class StaffSearch extends Staff
      */
     public function search(array $params): ActiveDataProvider
     {
-        $query = Staff::find();
+        $jobs = JobTitle::find()->select(['directory_job_id' => 'id', 'directory_job_sequence' => 'sequence']);
+        $query = Staff::find()->alias('directoryStaff')
+            ->leftJoin(['directoryJob' => $jobs], '[[directoryJob.directory_job_id]] = [[directoryStaff.job_title_id]]')
+            ->orderBy([
+                new Expression('[[directoryJob.directory_job_id]] IS NULL'),
+                new Expression('[[directoryJob.directory_job_sequence]] IS NULL'),
+                'directoryJob.directory_job_sequence' => SORT_ASC,
+                'directoryJob.directory_job_id' => SORT_ASC,
+            ]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
             'pagination' => ['pageParam' => 'page', 'pageSizeParam' => 'per-page'],
-            'sort' => ['sortParam' => 'sort'],
+            'sort' => ['sortParam' => 'sort', 'defaultOrder' => ['id' => SORT_ASC]],
         ]);
 
         $this->load($params);
