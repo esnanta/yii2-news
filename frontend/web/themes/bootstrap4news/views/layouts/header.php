@@ -138,9 +138,15 @@ if (!empty($categories)) {
             </div>
             <div class="col-lg-3 col-md-4">
                 <div class="b-search">
-                    <form action="<?= Html::encode(\yii\helpers\Url::to(['/article/index'])) ?>" method="get" onsubmit="return executeQuery();">
-                        <input id="gsc-i-id1" name="ArticleSearch[title]" type="search" aria-label="Search" placeholder="Search">
-                        <button type="submit"><i class="fa fa-search"></i></button>
+                    <form class="article-search" role="search" aria-label="<?= Html::encode(Yii::t('app', 'Site search')) ?>"
+                          action="<?= Html::encode(\yii\helpers\Url::to(['/article/index'])) ?>" method="get"
+                          onsubmit="return executeQuery();">
+                        <input id="gsc-i-id1" name="ArticleSearch[title]" type="search" required
+                               aria-label="<?= Html::encode(Yii::t('app', 'Search articles')) ?>"
+                               placeholder="<?= Html::encode(Yii::t('app', 'Search articles')) ?>">
+                        <button type="submit" aria-label="<?= Html::encode(Yii::t('app', 'Search')) ?>">
+                            <i class="fa fa-search" aria-hidden="true"></i>
+                        </button>
                     </form>
                 </div>
                 <div id="gsc-search-box-id" style="display:none">

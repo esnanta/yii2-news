@@ -5,19 +5,22 @@
  */
 
 use yii\data\ActiveDataProvider;
+use yii\helpers\Html;
 use yii\widgets\ListView;
 
 $this->title = Yii::t('app', 'Articles');
 ?>
 
-<h1 class="h2 mb-3"><?= \yii\helpers\Html::encode($this->title) ?></h1>
+<h1 class="h2 mb-3"><?= Html::encode($this->title) ?></h1>
 
-<?php echo $this->render('_search', ['model' => $searchModel]);?>
+<?= $this->render('_search', ['model' => $searchModel]) ?>
 
 <?php
 echo ListView::widget([
     'dataProvider' => $dataProvider,
     'summary' => '',
+    'emptyText' => Html::encode(Yii::t('app', 'No articles found.')),
+    'emptyTextOptions' => ['class' => 'col-12 text-muted py-3'],
     'options' => [
         'class' => 'row', // Bootstrap 4 grid row
     ],

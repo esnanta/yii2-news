@@ -34,28 +34,21 @@ use common\widgets\bootstrap4news\TagCloud;
                                 </ul>
                             </div>
                         <?php endif ?>
-                        <div class="sidebar-widget">
-                            <h2 class="sw-title">Tags Cloud</h2>
-                            <div class="tags">
-                                <?php echo TagCloud::widget([
-                                    'title' => 'Tags',
-                                    'maxTags' => 10,
-                                ]);
-?>
+                        <?php $tags = TagCloud::widget(['title' => 'Tags', 'maxTags' => 10]); ?>
+                        <?php if (trim($tags) !== ''): ?>
+                            <div class="sidebar-widget">
+                                <h2 class="sw-title"><?= Html::encode(Yii::t('app', 'Tags')) ?></h2>
+                                <div class="tags"><?= $tags ?></div>
                             </div>
-                        </div>
+                        <?php endif ?>
 
-                        <div class="sidebar-widget">
-
-                            <h2 class="sw-title">In This Category</h2>
-                            <div class="news-list">
-                                <?php echo RecentArticles::widget([
-                                    'title' => 'Recent Posts',
-                                    'maxData' => 10,
-                                ]);
-?>
+                        <?php $recentArticles = RecentArticles::widget(['title' => 'Recent Posts', 'maxData' => 10]); ?>
+                        <?php if (trim($recentArticles) !== ''): ?>
+                            <div class="sidebar-widget">
+                                <h2 class="sw-title"><?= Html::encode(Yii::t('app', 'Recent articles')) ?></h2>
+                                <div class="news-list"><?= $recentArticles ?></div>
                             </div>
-                        </div>
+                        <?php endif ?>
                     </div>
                 </div>
             </div>
