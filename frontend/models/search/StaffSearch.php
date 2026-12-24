@@ -44,6 +44,8 @@ class StaffSearch extends Staff
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'pagination' => ['pageParam' => 'page', 'pageSizeParam' => 'per-page'],
+            'sort' => ['sortParam' => 'sort'],
         ]);
 
         $this->load($params);

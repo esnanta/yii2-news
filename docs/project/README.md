@@ -10,3 +10,7 @@
 - [Starter-kit installation](../installation.md), [console commands](../console.md), and [hosting scripts](../../scripts/README.md) describe the tools in the current checkout.
 
 The original Yii2 News README is available in the pinned [News main snapshot](https://github.com/esnanta/yii2-news/blob/a9991eeda3293b55581df55dffc6d3af2a22d127/README.md).
+
+## Staff directory
+
+`/staff/index` uses the Bootstrap4News ListView by default. To switch to the filterable GridView, set `$indexView` to `'index-gridview'` in [StaffController](../../frontend/controllers/StaffController.php). Set it to `'index-listview'` to switch back. Both modes use the same public routes, pagination and staff profile page. ListView filters by name. GridView filters by name, job title and office.

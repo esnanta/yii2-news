@@ -803,6 +803,29 @@ button.btn:hover,
     padding: 30px 0;
 }
 
+.staff-directory-photo {
+    flex: 0 0 auto;
+    width: clamp(3.5rem, 20vw, 7rem);
+}
+
+.staff-table-photo {
+    flex: 0 0 2.5rem;
+}
+
+.staff-portrait {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+}
+
+.staff-portrait img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .single-news .sn-content h1.sn-title {
     display: block;
     width: 100%;

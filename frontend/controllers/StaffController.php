@@ -3,23 +3,24 @@
 namespace frontend\controllers;
 
 use common\models\project\JobTitle;
-use frontend\models\search\StaffSearch;
-use frontend\models\search\StaffSocialAccountSearch;
+use common\models\project\Office;
 use common\models\project\Staff;
 use common\models\project\StaffSocialAccount;
+use frontend\models\search\StaffSearch;
+use frontend\models\search\StaffSocialAccountSearch;
 use yii\filters\VerbFilter;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\web\Response;
-
-// load classes
 
 /**
- * StaffController implements the CRUD actions for Staff model.
+ * Public staff directory and profiles.
  */
 class StaffController extends Controller
 {
     public $layout = '/column1';
+
+    // Available: index-listview, index-gridview.
+    public string $indexView = 'index-listview';
 
     public function behaviors(): array
     {
@@ -35,26 +36,31 @@ class StaffController extends Controller
     }
 
     /**
-     * Lists all Staff models.
+     * Lists active staff.
      */
     public function actionIndex(): string
     {
         $searchModel = new StaffSearch();
         $dataProvider = $searchModel->search(\Yii::$app->request->getQueryParams());
-        $dataProvider->query->andWhere(['status' => Staff::STATUS_ACTIVE])->with(['jobTitle', 'staffSocialAccounts.platform']);
-        $jobTitles = JobTitle::find()->orderBy(['sequence' => SORT_ASC])->all();
-
-        return $this->render('index', [
+        $dataProvider->query->andWhere(['status' => Staff::STATUS_ACTIVE])->with(['jobTitle', 'office']);
+        $viewData = [
             'dataProvider' => $dataProvider,
             'searchModel' => $searchModel,
-            'jobTitles' => $jobTitles,
-        ]);
+        ];
+        if ($this->indexView === 'index-gridview') {
+            $viewData['jobTitles'] = JobTitle::find()->select(['title', 'id'])
+                ->orderBy(['sequence' => SORT_ASC])->indexBy('id')->column();
+            $viewData['offices'] = Office::find()->select(['title', 'id'])
+                ->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column();
+        }
+
+        return $this->render($this->indexView, $viewData);
     }
 
     /**
      * Displays a single Staff model.
      */
-    public function actionView(int $id): Response|string
+    public function actionView(int $id): string
     {
         $model = $this->findModel($id);
         $searchModelMedia = new StaffSocialAccountSearch();
@@ -66,7 +72,7 @@ class StaffController extends Controller
 
         return $this->render('view', [
             'model' => $model,
-            'dataProviderSocial' => $dataProviderSocial,
+            'socialAccounts' => $dataProviderSocial->getModels(),
         ]);
     }
 
@@ -83,7 +89,9 @@ class StaffController extends Controller
      */
     protected function findModel(int $id): Staff
     {
-        if (($model = Staff::find()->byId($id)->andWhere(['status' => Staff::STATUS_ACTIVE])->one()) !== null) {
+        $model = Staff::find()->byId($id)->andWhere(['status' => Staff::STATUS_ACTIVE])
+            ->with(['office', 'jobTitle'])->one();
+        if ($model !== null) {
             return $model;
         }
 

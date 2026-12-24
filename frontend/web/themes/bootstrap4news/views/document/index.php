@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * @var yii\data\ActiveDataProvider $dataProvider
+ * @var frontend\models\search\DocumentSearch $searchModel
+ * @var array $categoryOptions
+ */
+
 use common\models\project\Document;
 use common\service\FileDisplayService;
 use yii\grid\ActionColumn;
