@@ -10,6 +10,7 @@ use common\models\project\StaffSocialAccount;
 use frontend\controllers\StaffController;
 use PHPUnit\Framework\Assert;
 use Yii;
+use yii\db\ActiveRecord;
 
 class StaffPresentationCest
 {
@@ -168,7 +169,7 @@ class StaffPresentationCest
         }
     }
 
-    private function createStaff(string $title, array $attributes = []): Staff
+    private function createStaff(string $title, array $attributes = []): ActiveRecord
     {
         return $this->save(new Staff($attributes + [
             'title' => $title,
@@ -177,7 +178,7 @@ class StaffPresentationCest
         ]));
     }
 
-    private function save(\yii\db\ActiveRecord $model): \yii\db\ActiveRecord
+    private function save(ActiveRecord $model): ActiveRecord
     {
         Assert::assertTrue($model->save(), json_encode($model->getErrors()));
 
