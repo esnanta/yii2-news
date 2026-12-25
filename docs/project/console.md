@@ -11,7 +11,7 @@ Setup and upgrade show the selected database at the interactive confirmation. Fo
 
 For isolated tests, use `php tests/bin/yii project/setup --interactive=0` after checking that the configured test database is disposable. The test entry point selects the configured test connection.
 
-The existing Makefile and taskctl setup entry points call starter-kit `app/setup`. Run `project/setup` directly for a complete News installation, including on hosting. For recovery after a failed upgrade, follow the [project migration guide](migrations.md).
+The existing Makefile and taskctl setup entry points call starter-kit `app/setup`. Run `project/setup` directly for a complete News installation, including on hosting. For recovery after a failed upgrade, follow the [migration recovery instructions](installation-project.md#migration-recovery).
 
 ## Optional dummy data
 
@@ -33,6 +33,8 @@ The Bootstrap4News header lists published pages using their saved titles. Moving
 Document files are written under `storage/web/source/project-dummy/`. Use disposable storage alongside the disposable database for smoke tests. Document visibility flags exercise application access rules. Keep these examples free of sensitive material because the local storage source can serve files directly.
 
 ## Model generator
+
+The News console configuration registers the short `generator/<action>` route. The Gii generator and its base-model template support selecting project tables and mapping cross-namespace relation targets for generated relations, PHPDoc, validators, and dependency checks. When upgrading the starter kit, check whether its generator provides these capabilities before carrying the overrides forward.
 
 With Composer development dependencies installed, use the `generator` console route against a prepared News database. For the isolated database configured in `TEST_DB_DSN`, run:
 

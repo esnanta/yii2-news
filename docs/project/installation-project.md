@@ -87,7 +87,13 @@ Or:
 php console/yii project/migrate
 ```
 
-See [project migrations](migrations.md). To add Apache to an existing local installation, configure the URLs and run only apache:install; no database setup is needed.
+To add Apache to an existing local installation, configure the URLs and run only `apache:install`.
+
+### Migration recovery
+
+Before applying migrations, pause application writes and back up the database, including both migration history tables, and the uploaded files. Check that the database, table prefix, schema, and migration history match the intended installation.
+
+MySQL can commit schema changes individually. If a migration fails during a schema change, compare the affected tables and migration history with the expected state before retrying. Resolve invalid legacy values using the source records. Restore the pre-upgrade backup if the schema and history cannot be reconciled safely. See the [project console commands](console.md) for migration order and history table names.
 
 ## 3. Shared hosting
 
