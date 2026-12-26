@@ -2,7 +2,7 @@
 
 namespace common\widgets\bootstrap4news;
 
-use common\models\Tag;
+use common\models\project\Tag;
 use yii\base\Widget;
 use yii\helpers\Html;
 

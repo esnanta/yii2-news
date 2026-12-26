@@ -2,11 +2,13 @@
 
 namespace frontend\controllers;
 
-use common\models\Article;
-use common\models\ArticleCategory;
-use common\models\Author;
-use common\models\search\AuthorSearch;
+use common\models\project\Article;
+use common\models\project\ArticleCategory;
+use common\models\project\Author;
+use frontend\models\search\AuthorSearch;
+use Yii;
 use yii\data\ActiveDataProvider;
+use yii\db\Expression;
 use yii\filters\VerbFilter;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -24,7 +26,8 @@ class AuthorController extends Controller
             'verbs' => [
                 'class' => VerbFilter::class,
                 'actions' => [
-                    'delete' => ['post'],
+                    'index' => ['GET', 'HEAD'],
+                    'view' => ['GET', 'HEAD'],
                 ],
             ],
         ];
@@ -38,7 +41,8 @@ class AuthorController extends Controller
     public function actionIndex()
     {
         $searchModel = new AuthorSearch();
-        $dataProvider = $searchModel->search(\Yii::$app->request->getQueryParams());
+        $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
+        $dataProvider->query->with('authorSocialAccounts.platform');
 
         return $this->render('index', [
             'dataProvider' => $dataProvider,
@@ -55,188 +59,35 @@ class AuthorController extends Controller
      *
      * @return mixed
      */
-    public function actionView($id, $title = null, $cat = null)
+    public function actionView(int $id, ?string $title = null, ?int $cat = null): string
     {
-        $model = $this->findModel($id);
-        $categories = ArticleCategory::find()->all();
-        $categoryTitle = 'All';
-
-        /**
-         * B L O G S.
-         */
-        $blogQuery = Article::find()->where([
-            'status' => Article::STATUS_PUBLISHED,
-            'author_id' => $model->id,
-        ]);
-
-        $blogProvider = new ActiveDataProvider([
-            'query' => $blogQuery,
-            'sort' => [
-                'defaultOrder' => [
-                    'created_at' => SORT_DESC,
-                ],
-            ],
-        ]);
-
-        if (!empty($cat)) {
-            $category = ArticleCategory::find()->where(['id' => $cat])->one();
-            $categoryTitle = $category->title;
-            $blogProvider->query->andWhere(['article_category_id' => $cat]);
+        $model = Author::find()->with('authorSocialAccounts.platform')->byId($id)->one();
+        if ($model === null) {
+            throw new NotFoundHttpException();
         }
 
-        $blogProvider->pagination->pageSize = 6;
-
-        $oldFile = $model->getAssetFile();
-        $oldAvatar = $model->file_name;
-
-        if ($model->load(\Yii::$app->request->post())) {
-            // process uploaded image file instance
-            $image = $model->uploadImage();
-
-            // revert back if no valid file instance uploaded
-            if (false === $image) {
-                $model->file_name = $oldAvatar;
-                // $model->title = $oldFileName;
-            }
-
-            if ($model->save()) {
-                // upload only if valid uploaded file instance found
-                if (false !== $image) { // delete old and overwrite
-                    file_exists($oldFile) ? unlink($oldFile) : '';
-                    $path = $model->getAssetFile();
-                    $image->saveAs($path);
-                }
-
-                return $this->redirect([
-                    'view',
-                    'id' => $model->id,
-                ]);
-            }
-        // error in saving model
-        } else {
-            return $this->render('view', [
-                'model' => $model,
-                'blogProvider' => $blogProvider,
-                'categories' => $categories,
-                'categoryTitle' => $categoryTitle,
-            ]);
-        }
-    }
-
-    /**
-     * Creates a new Author model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     *
-     * @return mixed
-     */
-    public function actionCreate()
-    {
-        $model = new Author();
-
-        if ($model->load(\Yii::$app->request->post())) {
-            // process uploaded image file instance
-            $image = $model->uploadImage();
-
-            if ($model->save()) {
-                // upload only if valid uploaded file instance found
-                if (false !== $image) {
-                    $path = $model->getAssetFile();
-                    $image->saveAs($path);
-                }
-
-                return $this->redirect(['view', 'id' => $model->id]);
-            }
-            // error in saving model
+        $articles = Article::find()->published()->andWhere(['author_id' => $id]);
+        $categoryCounts = (clone $articles)->select(['category_id', 'total' => new Expression('COUNT(*)')])
+            ->andWhere(['not', ['category_id' => null]])->groupBy('category_id')
+            ->indexBy('category_id')->asArray()->all();
+        $categories = ArticleCategory::find()->active()->andWhere(['id' => array_keys($categoryCounts)])->all();
+        $categoryTitle = Yii::t('frontend', 'All');
+        if ($cat !== null && $cat > 0) {
+            $category = ArticleCategory::find()->active()->byId($cat)->one();
+            $categoryTitle = $category?->title ?? $categoryTitle;
+            $articles->andWhere(['category_id' => $cat]);
         }
 
-        return $this->render('create', [
+        return $this->render('view', [
             'model' => $model,
+            'blogProvider' => new ActiveDataProvider([
+                'query' => $articles,
+                'sort' => ['defaultOrder' => ['created_at' => SORT_DESC]],
+                'pagination' => ['pageSize' => 6],
+            ]),
+            'categories' => $categories,
+            'categoryCounts' => $categoryCounts,
+            'categoryTitle' => $categoryTitle,
         ]);
-    }
-
-    /**
-     * Updates an existing Author model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     *
-     * @param int $id
-     *
-     * @return mixed
-     */
-    public function actionUpdate($id)
-    {
-        $model = $this->findModel($id);
-
-        $oldFile = $model->getAssetFile();
-        $oldAvatar = $model->file_name;
-        $oldFileName = $model->title;
-
-        if ($model->load(\Yii::$app->request->post())) {
-            // process uploaded image file instance
-            $image = $model->uploadImage();
-
-            // revert back if no valid file instance uploaded
-            if (false === $image) {
-                $model->file_name = $oldAvatar;
-                // $model->title = $oldFileName;
-            }
-
-            if ($model->save()) {
-                // upload only if valid uploaded file instance found
-                if (false !== $image) { // delete old and overwrite
-                    file_exists($oldFile) ? unlink($oldFile) : '';
-                    $path = $model->getAssetFile();
-                    $image->saveAs($path);
-                }
-
-                return $this->redirect(['view', 'id' => $model->id]);
-            }
-            // error in saving model
-        }
-
-        return $this->render('update', [
-            'model' => $model,
-        ]);
-    }
-
-    /**
-     * Deletes an existing Author model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     *
-     * @param int $id
-     *
-     * @return mixed
-     */
-    public function actionDelete($id)
-    {
-        $model = $this->findModel($id);
-
-        // validate deletion and on failure process any exception
-        // e.g. display an error message
-        if ($model->delete()) {
-            if (!$model->deleteAsset()) {
-                \Yii::$app->session->setFlash('error', 'Error deleting image');
-            }
-        }
-
-        return $this->redirect(['index']);
-    }
-
-    /**
-     * Finds the Author model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     *
-     * @param int $id
-     *
-     * @return Author the loaded model
-     *
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-    protected function findModel($id)
-    {
-        if (($model = Author::findOne($id)) !== null) {
-            return $model;
-        }
-
-        throw new NotFoundHttpException('The requested page does not exist.');
     }
 }

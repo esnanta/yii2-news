@@ -4,14 +4,12 @@
  * @var OfficeSocialAccount $officeSocialAccount
  */
 
-use common\models\Office;
-use common\models\OfficeSocialAccount;
+use common\models\project\Office;
+use common\models\project\OfficeSocialAccount;
 use common\widgets\DbText;
+use yii\helpers\Html;
 use rmrevin\yii\fontawesome\FAS;
 
-$siteLinks = OfficeSocialAccount::find()->limit(6)
-    ->orderBy(['id' => SORT_ASC])->all()
-;
 ?>
 
 
@@ -23,9 +21,9 @@ $siteLinks = OfficeSocialAccount::find()->limit(6)
                 <div class="footer-widget">
                     <h3 class="title">Get in Touch</h3>
                     <div class="contact-info">
-                        <p><i class="fa fa-map-marker"></i><?php echo $office->address; ?></p>
-                        <p><i class="fa fa-envelope"></i><?php echo $office->email; ?></p>
-                        <p><i class="fa fa-phone"></i><?php echo $office->phone_number; ?></p>
+                        <p><i class="fa fa-map-marker"></i><?php echo Html::encode($office?->address ?? ''); ?></p>
+                        <p><i class="fa fa-envelope"></i><?php echo Html::encode($office?->email ?? ''); ?></p>
+                        <p><i class="fa fa-phone"></i><?php echo Html::encode($office?->phone_number ?? ''); ?></p>
 
                     </div>
                 </div>
@@ -46,8 +44,8 @@ $siteLinks = OfficeSocialAccount::find()->limit(6)
                     <div class="footer-widget">
                         <div class="social">
                             <?php foreach ($officeSocialAccount as $officeMediaItem) {  ?>
-                                <a href="<?php echo $officeMediaItem->description; ?>">
-                                    <i class="<?php echo $officeMediaItem->title; ?>"></i></a>
+                                <a href="<?php echo Html::encode($officeMediaItem->description); ?>">
+                                    <i class="<?php echo Html::encode($officeMediaItem->title); ?>"></i></a>
                             <?php } ?>
                         </div>
 

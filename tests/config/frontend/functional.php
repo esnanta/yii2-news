@@ -11,6 +11,7 @@ return yii\helpers\ArrayHelper::merge(
     require(dirname(__DIR__) . '/common/functional.php'),
     [
         'components' => [
+            'cache' => new yii\helpers\ReplaceArrayValue(['class' => yii\caching\DummyCache::class]),
             'assetManager' => [
                 'basePath' => YII_APP_BASE_PATH . '/frontend/web/assets'
             ],

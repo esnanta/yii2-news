@@ -4,11 +4,7 @@ use common\helpers\ContentHelper;
 use rmrevin\yii\fontawesome\FAS;
 use yii\helpers\Html;
 
-$unset = '#NA';
-?>
-
-<?php
-$content = $model->body ?? $model->content ?? '';
+$content = (string) $model->body;
 $defaultCoverUrl = Yii::getAlias('@web/themes/bootstrap4news/assets/img/news-350x223-1.jpg');
 $articleCover = ContentHelper::resolveCoverUrl(
     $model->thumbnail_base_url ?? null,
@@ -16,39 +12,20 @@ $articleCover = ContentHelper::resolveCoverUrl(
     $content,
     $defaultCoverUrl
 ) ?? $defaultCoverUrl;
-$vid = '';
-
-if (false !== strpos($articleCover, 'iframe')) {
-    echo $vid = $scr;
-}
 ?>
-
-<?php if ('//' == substr($articleCover, 0, 2)) { ?>
-    <div class="embed-responsive embed-responsive-16by9 mb-3">
-        <iframe
-                allowfullscreen
-                frameborder="0"
-                src="<?php echo $articleCover; ?>?controls=0"
-                class="embed-responsive-item">
-        </iframe>
-    </div>
-
-<?php } else { ?>
-    <?php echo Html::img($articleCover, ['class' => 'img-fluid w-100 mb-3', 'height' => '200px']); ?>
-
-<?php } ?>
+<?= Html::img($articleCover, ['class' => 'img-fluid w-100 mb-3', 'height' => '200px', 'alt' => $model->title]) ?>
 
 <article class="shadow-sm">
     <div class="bg-white p-3">
         <span class="d-block text-muted text-uppercase small mb-2">
-            <?php echo $model->category->title.' / '
+            <?php echo Html::encode($model->category?->title ?? '').' / '
                     .Yii::$app->formatter->format($model->created_at, 'date');
 ?>
         </span>
 
         <h2 class="h5 font-weight-bold mb-3">
             <?php echo Html::a(
-                $model->title,
+                Html::encode($model->title),
                 $model->getUrl(),
                 ['class' => 'text-dark text-decoration-none hover-primary']
             );
@@ -56,7 +33,7 @@ if (false !== strpos($articleCover, 'iframe')) {
         </h2>
 
         <p class="text-muted">
-            <?php echo strip_tags(ContentHelper::excerpt($content)); ?>
+            <?php echo Html::encode(ContentHelper::excerpt($content)); ?>
             <?php echo Html::a(
                 '(Read more)',
                 $model->getUrl(),
@@ -74,7 +51,7 @@ if (false !== strpos($articleCover, 'iframe')) {
             </li>
             <li class="list-inline-item text-muted small">
                 <?php echo FAS::icon('user').' '
-                .Html::a($model->author->title, $model->author->getUrl(), ['class' => 'small']); ?>
+                .($model->author ? Html::a(Html::encode($model->author->title), ['/author/view', 'id' => $model->author_id], ['class' => 'small']) : ''); ?>
             </li>
         </ul>
     </div>

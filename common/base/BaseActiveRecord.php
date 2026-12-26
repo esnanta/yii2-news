@@ -1,193 +1,150 @@
 <?php
 
-declare(strict_types=1);
-
 namespace common\base;
 
-use mootensai\behaviors\UUIDBehavior;
-use Yii;
-use yii\behaviors\BlameableBehavior;
-use yii\behaviors\TimestampBehavior;
+use common\behaviors\AuditBehavior;
+use common\behaviors\UuidBehavior;
 use yii\db\ActiveRecord;
-use yii\db\Exception;
-use yii\db\Expression;
 use yii\db\StaleObjectException;
 
-/**
- * Base ActiveRecord for all application models.
- *
- * Features:
- * - TimestampBehavior
- * - BlameableBehavior
- * - UUIDBehavior
- * - Optimistic Lock
- * - Soft Delete / Restore
- * - Hybrid RelationTrait support
- * - Soft delete support
- * - Hybrid load/save/delete for RelationTrait models
- * - Consistent API for generated and non-generated models
- *
- * Models using softDelete() should provide the following columns:
- * - is_deleted
- * - deleted_at
- * - deleted_by
- */
+/** Persistence contract for the versioned project tables. */
 abstract class BaseActiveRecord extends ActiveRecord
 {
-    private ?bool $_hasManagedRelations = null;
+    public const INTERNAL_ATTRIBUTES = [
+        'id', 'uuid', 'verlock', 'is_deleted', 'created_at', 'created_by',
+        'updated_at', 'updated_by', 'deleted_at', 'deleted_by',
+    ];
 
-    /**
-     * Common behaviors
-     * @inheritdoc
-     * @return array mixed
-     *
-     */
     public function behaviors(): array
     {
-        return [
-
-            'timestamp' => [
-                'class' => TimestampBehavior::class,
-                'createdAtAttribute' => 'created_at',
-                'updatedAtAttribute' => 'updated_at',
-                'value' => static fn() => date('Y-m-d H:i:s')
-            ],
-
-            'blameable' => [
-                'class' => BlameableBehavior::class,
-                'createdByAttribute' => 'created_by',
-                'updatedByAttribute' => 'updated_by',
-                'value' => static fn() => Yii::$app->user->id ?? null,
-            ],
-
-            'uuid' => [
-                'class' => UUIDBehavior::class,
-                'column' => 'uuid',
-            ],
-
-        ];
+        return array_merge(parent::behaviors(), [
+            'uuid' => UuidBehavior::class,
+            'audit' => AuditBehavior::class,
+        ]);
     }
 
-    /**
-     *
-     * @return string
-     * overwrite function optimisticLock
-     * return string name of field are used to stored optimistic lock
-     *
-     */
+    public static function find(): BaseQuery
+    {
+        return new BaseQuery(static::class);
+    }
+
     public function optimisticLock(): string
     {
         return 'verlock';
     }
 
-    /**
-     * Attributes used for soft delete.
-     */
-    protected function softDeleteAttributes(): array
+    /** Parse a signed BIGINT version without a float conversion or silent overflow. */
+    public static function isValidLockVersion(mixed $version): bool
     {
-        return [
-            'is_deleted' => 1,
-            'deleted_at' => new Expression('NOW()'),
-            'deleted_by' => Yii::$app->user->id ?? null,
-        ];
-    }
-
-    /**
-     * Attributes used for restore.
-     */
-    protected function restoreAttributes(): array
-    {
-        return [
-            'is_deleted' => 0,
-            'deleted_at' => null,
-            'deleted_by' => null,
-        ];
-    }
-
-    /**
-     * Soft delete the current model.
-     */
-    public function softDelete(): bool
-    {
-        return $this->updateAttributes(
-                $this->softDeleteAttributes()
-            ) > 0;
-    }
-
-    /**
-     * Restore current model.
-     */
-    public function restore(): bool
-    {
-        return $this->updateAttributes(
-                $this->restoreAttributes()
-            ) > 0;
-    }
-
-    /**
-     * Detect RelationTrait only once.
-     */
-    protected function hasManagedRelations(): bool
-    {
-        if ($this->_hasManagedRelations !== null) {
-            return $this->_hasManagedRelations;
+        if (is_int($version)) {
+            return $version >= 0;
         }
-
-        $this->_hasManagedRelations =
-            method_exists($this, 'loadAll')
-            && method_exists($this, 'saveAll')
-            && method_exists($this, 'relationNames')
-            && !empty($this->relationNames());
-
-        return $this->_hasManagedRelations;
-    }
-
-    /**
-     * Hybrid load().
-     */
-    public function loadSafely(array $data): bool
-    {
-        if ($this->hasManagedRelations()) {
-            return $this->loadAll($data);
-        }
-
-        return $this->load($data);
-    }
-
-    /**
-     * Hybrid save().
-     *
-     * @throws Exception
-     */
-    public function saveSafely(): bool
-    {
-        if ($this->hasManagedRelations()) {
-            return $this->saveAll();
-        }
-
-        return $this->save();
-    }
-
-    /**
-     * Hybrid delete().
-     */
-    public function deleteSafely(): bool
-    {
-        try {
-
-            if ($this->hasManagedRelations()
-                && method_exists($this, 'deleteWithRelated')) {
-
-                return (bool)$this->deleteWithRelated();
-            }
-
-            return (bool)$this->delete();
-
-        } catch (StaleObjectException|\Throwable $e) {
-
-            Yii::error($e, static::class);
-
+        if (!is_string($version) || !preg_match('/^(0|[1-9][0-9]*)$/D', $version)) {
             return false;
         }
+        $max = (string) PHP_INT_MAX;
+        return strlen($version) < strlen($max)
+            || (strlen($version) === strlen($max) && strcmp($version, $max) <= 0);
+    }
+
+    public function matchesLockVersion(mixed $persistedVersion): bool
+    {
+        return !$this->getIsNewRecord()
+            && self::isValidLockVersion($this->verlock)
+            && self::isValidLockVersion($persistedVersion)
+            && (int) $this->verlock === (int) $persistedVersion;
+    }
+
+    public function safeAttributes(): array
+    {
+        return array_values(array_diff(parent::safeAttributes(), self::INTERNAL_ATTRIBUTES));
+    }
+
+    protected function insertInternal($attributes = null)
+    {
+        $this->verlock = 0;
+        $this->is_deleted = 0;
+        if ($attributes !== null) {
+            $attributes = array_unique([...$attributes, ...static::primaryKey(), 'verlock', 'is_deleted',
+                'uuid', 'created_at', 'created_by']);
+        }
+        return parent::insertInternal($attributes);
+    }
+
+    protected function updateInternal($attributes = null)
+    {
+        if ($attributes !== null && $this->getDirtyAttributes($attributes) !== []) {
+            $attributes = array_unique([...$attributes, 'updated_at', 'updated_by']);
+        }
+        $audit = $this->getAttributes(['updated_at', 'updated_by']);
+        try {
+            return parent::updateInternal($attributes);
+        } catch (StaleObjectException $exception) {
+            $this->setAttributes($audit, false);
+            throw $exception;
+        }
+    }
+
+    public function beforeSave($insert)
+    {
+        if (!$insert && (!self::isValidLockVersion($this->verlock) || (int) $this->verlock === PHP_INT_MAX)) {
+            throw new StaleObjectException('The record has no incrementable version.');
+        }
+        return parent::beforeSave($insert);
+    }
+
+    public function softDelete(): bool
+    {
+        return $this->changeDeletedState(false);
+    }
+
+    public function restore(): bool
+    {
+        return $this->changeDeletedState(true);
+    }
+
+    private function changeDeletedState(bool $restore): bool
+    {
+        if ($this->getIsNewRecord() || (bool) $this->getOldAttribute('is_deleted') !== $restore
+            || !self::isValidLockVersion($this->verlock) || (int) $this->verlock === PHP_INT_MAX) {
+            return false;
+        }
+
+        $now = gmdate('Y-m-d H:i:s');
+        $actor = AuditBehavior::currentActorId();
+        $attributes = [
+            'is_deleted' => $restore ? 0 : 1,
+            'deleted_at' => $restore ? null : $now,
+            'deleted_by' => $restore ? null : $actor,
+            'updated_at' => $now,
+            'updated_by' => $actor,
+            'verlock' => (int) $this->verlock + 1,
+        ];
+        $condition = $this->getOldPrimaryKey(true) + [
+            'is_deleted' => $restore ? 1 : 0,
+            'verlock' => $this->verlock,
+        ];
+        if (static::updateAll($attributes, $condition) !== 1) {
+            return false;
+        }
+
+        foreach ($attributes as $name => $value) {
+            $this->setAttribute($name, $value);
+            $this->setOldAttribute($name, $value);
+        }
+        return true;
+    }
+
+    /** Expose soft deletion through Yii's instance delete contract. */
+    public function delete()
+    {
+        if (!$this->beforeDelete()) {
+            return false;
+        }
+        if (!$this->softDelete()) {
+            return 0;
+        }
+        $this->afterDelete();
+        return 1;
     }
 }

@@ -2,7 +2,7 @@
 
 namespace common\widgets\bootstrap4news;
 
-use common\models\Article;
+use common\models\project\Article;
 use yii\base\Widget;
 
 class RecentArticles extends Widget
@@ -22,7 +22,7 @@ class RecentArticles extends Widget
     public function run()
     {
         $articleList = Article::find()
-            ->where(['status' => Article::STATUS_PUBLISHED])
+            ->published()
             ->orderBy(['created_at' => SORT_DESC])
             ->limit($this->maxData)->all()
         ;

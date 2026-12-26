@@ -1,32 +1,30 @@
 <?php
 
-/**
- * Created by PhpStorm.
- * User: zein
- * Date: 7/4/14
- * Time: 2:01 PM.
- */
-
 namespace frontend\controllers;
 
 use common\models\Page;
+use Yii;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 
 class PageController extends Controller
 {
-
     public $layout = '/column1';
 
-    public function actionView($slug)
+    public function actionView(string $slug): string
     {
-        $model = Page::find()->where(['slug' => $slug, 'status' => Page::STATUS_PUBLISHED])->one();
+        $model = Page::find()->published()->andWhere(['slug' => $slug])->one();
         if (!$model) {
-            throw new NotFoundHttpException(\Yii::t('frontend', 'Page not found'));
+            throw new NotFoundHttpException(Yii::t('frontend', 'Page not found'));
         }
 
-        $viewFile = $model->view ?: 'view';
-
+        $viewFile = 'view';
+        if ($model->view && !str_starts_with($model->view, '_') && preg_match(Page::VIEW_PATTERN, $model->view)) {
+            $candidate = $this->getViewPath() . '/' . $model->view . '.php';
+            if (is_file($this->getView()->theme?->applyTo($candidate) ?? $candidate)) {
+                $viewFile = $model->view;
+            }
+        }
         return $this->render($viewFile, ['model' => $model]);
     }
 }

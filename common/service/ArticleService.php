@@ -2,7 +2,7 @@
 
 namespace common\service;
 
-use common\models\Article;
+use common\models\project\Article;
 use yii\db\Expression;
 
 class ArticleService

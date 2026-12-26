@@ -1,5 +1,7 @@
 <?php
 
+/** @var string $content */
+
 /*
  * To change this license header, choose License Headers in Project Properties.
  * To change this template file, choose Tools | Templates
@@ -14,7 +16,7 @@ $this->beginContent('@app/views/layouts/main.php');
             <div class="row">
                 <div class="col-lg-12">
                     <div class="sn-container">
-                        <div class="sn-content">
+                        <div class="sn-content<?= !empty($this->params['removeContentTopPadding']) ? ' pt-0' : '' ?>">
                             <?php echo $content; ?>
                         </div>
                     </div>

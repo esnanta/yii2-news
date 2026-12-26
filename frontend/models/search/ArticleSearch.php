@@ -2,14 +2,14 @@
 
 namespace frontend\models\search;
 
-use common\models\Article;
-use common\models\ArticleCategory;
+use common\models\project\Article;
+use common\models\project\ArticleCategory;
+use common\models\project\ArticleTag;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
-use yii\db\Expression;
 
 /**
- * ArticleSearch represents the model behind the search form about `common\models\Article`.
+ * ArticleSearch represents the model behind the search form about `common\models\project\Article`.
  */
 class ArticleSearch extends Article
 {
@@ -17,15 +17,25 @@ class ArticleSearch extends Article
     public $month;
     public $tag;
 
+    public function behaviors(): array
+    {
+        return [];
+    }
+
+    public function safeAttributes(): array
+    {
+        return Model::safeAttributes();
+    }
+
     public function rules(): array
     {
         return [
             [['id', 'category_id', 'year', 'month'], 'integer'],
-            [['slug', 'title', 'tag'], 'safe'],
+            [['slug', 'title', 'tag'], 'string'],
         ];
     }
 
-    public function scenarios()
+    public function scenarios(): array
     {
         // bypass scenarios() implementation in the parent class
         return Model::scenarios();
@@ -40,11 +50,9 @@ class ArticleSearch extends Article
      */
     public function search($params)
     {
-        $query = Article::find()
-            ->joinWith('category')
-            ->andWhere(['{{%article_category}}.[[status]]' => ArticleCategory::STATUS_ACTIVE])
-            ->andWhere(['{{%article}}.[[status]]' => Article::STATUS_PUBLISHED])
-            ->andWhere(['<=', '{{%article}}.[[published_at]]', new Expression('NOW()')])
+        $query = Article::find()->published()->with(['author', 'category'])
+            ->joinWith('category', false, 'INNER JOIN')
+            ->andWhere(['{{%article_category}}.[[status]]' => ArticleCategory::STATUS_ACTIVE, '{{%article_category}}.[[is_deleted]]' => 0])
         ;
 
         $dataProvider = new ActiveDataProvider([
@@ -56,24 +64,22 @@ class ArticleSearch extends Article
         }
 
         $query->andFilterWhere([
-            'id' => $this->id,
-            'slug' => $this->slug,
+            '{{%article}}.[[id]]' => $this->id,
+            '{{%article}}.[[slug]]' => $this->slug,
             'category_id' => $this->category_id,
         ]);
         $query->andFilterWhere(['YEAR({{%article}}.[[published_at]])' => $this->year]);
         $query->andFilterWhere(['MONTH({{%article}}.[[published_at]])' => $this->month]);
 
         if (!empty($this->tag)) {
-            $query->joinWith('tags');
-            $query->andWhere([
-                'or',
-                ['{{%tag}}.[[slug]]' => $this->tag],
-                ['{{%tag}}.[[title]]' => $this->tag],
-            ]);
-            $query->groupBy('{{%article}}.[[id]]');
+            $matches = ArticleTag::find()->alias('articleLink')->select('articleLink.article_id')
+                ->innerJoinWith(['tag matchedTag'], false)
+                ->andWhere(['matchedTag.is_deleted' => 0])
+                ->andWhere(['or', ['matchedTag.slug' => $this->tag], ['matchedTag.title' => $this->tag]]);
+            $query->andWhere(['in', '{{%article}}.[[id]]', $matches]);
         }
 
-        $query->andFilterWhere(['like', 'title', $this->title]);
+        $query->andFilterWhere(['like', '{{%article}}.[[title]]', $this->title]);
 
         return $dataProvider;
     }

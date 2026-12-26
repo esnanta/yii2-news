@@ -1,9 +1,10 @@
-class_name: FunctionalTester
+actor: FunctionalTester
 modules:
     enabled:
       - Filesystem
       - Yii2
       - tests\common\_support\FixtureHelper
+      - tests\common\_support\UploadHelper
     config:
       Yii2:
          configFile: '../config/frontend/functional.php'

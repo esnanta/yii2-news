@@ -2,8 +2,10 @@
 
 namespace frontend\controllers;
 
-use common\models\Document;
-use common\models\search\DocumentSearch;
+use common\models\project\Document;
+use common\models\project\DocumentCategory;
+use frontend\models\search\DocumentSearch;
+use Yii;
 use yii\filters\VerbFilter;
 use yii\helpers\FileHelper;
 use yii\web\Controller;
@@ -23,6 +25,8 @@ class DocumentController extends Controller
             'verbs' => [
                 'class' => VerbFilter::class,
                 'actions' => [
+                    'index' => ['GET', 'HEAD'],
+                    'view' => ['GET', 'HEAD'],
                     'download' => ['GET'],
                     'preview' => ['GET'],
                 ],
@@ -39,59 +43,59 @@ class DocumentController extends Controller
     public function actionDownload(int $id): Response
     {
         $model = $this->findModel($id);
-        $this->assertDocumentAccessible($model);
-        $filePath = $model->getStorageFilePath();
-
-        if (null === $filePath || !is_file($filePath)) {
-            throw new NotFoundHttpException(\Yii::t('frontend', 'The requested file does not exist.'));
-        }
-
-        // Increment download counter
+        $response = $this->sendDocument($model, false);
         $model->updateCounters(['download_count' => 1]);
-
-        return \Yii::$app->response->sendFile($filePath, $model->name);
+        return $response;
     }
 
-    /**
-     * Streams a document inline so it can be rendered by browser viewers.
-     *
-     * @throws NotFoundHttpException if the model or file cannot be found
-     */
     public function actionPreview(int $id): Response
     {
-        $model = $this->findModel($id);
-        $this->assertDocumentAccessible($model);
-        $filePath = $model->getStorageFilePath();
+        return $this->sendDocument($this->findModel($id), true);
+    }
 
-        if (null === $filePath || !is_file($filePath)) {
-            throw new NotFoundHttpException(\Yii::t('frontend', 'The requested file does not exist.'));
+    private function sendDocument(Document $model, bool $inline): Response
+    {
+        $path = (string) $model->path;
+        if (preg_match('~(?:^|/)\.\.(?:/|$)|[\x00-\x1f]~', $path) || str_contains($path, chr(92))) {
+            throw new NotFoundHttpException();
+        }
+        $file = $model->getStorageFilePath();
+        if ($file === null || !is_readable($file)) {
+            throw new NotFoundHttpException(Yii::t('frontend', 'The requested file does not exist.'));
         }
 
-        $mimeType = !empty($model->type) ? (string) $model->type : (string) FileHelper::getMimeType($filePath);
-        if ('' === $mimeType) {
+        $mimeType = FileHelper::getMimeType($file) ?: 'application/octet-stream';
+        // Prevent active content from executing on the portal origin.
+        if (in_array($mimeType, ['text/html', 'image/svg+xml', 'application/xhtml+xml', 'text/xml', 'application/xml'], true)) {
             $mimeType = 'application/octet-stream';
+            $inline = false;
         }
-
-        return \Yii::$app->response->sendFile($filePath, $model->name, [
+        $response = Yii::$app->response;
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        return $response->sendFile($file, $model->name ?: basename($file), [
             'mimeType' => $mimeType,
-            'inline' => true,
+            'inline' => $inline,
         ]);
     }
 
     /**
-     * Lists all publicly visible Document models.
+     * Lists publicly visible documents, newest entries first by default.
      */
     public function actionIndex(): string
     {
         $searchModel = new DocumentSearch();
         $dataProvider = $searchModel->search(\Yii::$app->request->getQueryParams());
+        $dataProvider->getSort()->defaultOrder = ['id' => SORT_DESC];
 
         // Ensure only public documents are shown
-        $dataProvider->query->andWhere(['t_document.is_visible' => Document::FLAG_YES]);
+        $dataProvider->query->andWhere(['is_visible' => Document::FLAG_YES])->with('category');
 
         return $this->render('index', [
             'dataProvider' => $dataProvider,
             'searchModel' => $searchModel,
+            'categoryOptions' => DocumentCategory::find()->select(['title', 'id'])
+                ->where(['id' => Document::find()->select('category_id')->where(['is_visible' => Document::FLAG_YES])])
+                ->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->indexBy('id')->column(),
         ]);
     }
 
@@ -104,14 +108,11 @@ class DocumentController extends Controller
     public function actionView(int $id): string
     {
         $model = $this->findModel($id);
-        $this->assertDocumentAccessible($model);
-
-        // Increment view counter
-        $model->updateCounters(['view_count' => 1]);
-
-        return $this->render('view', [
-            'model' => $model,
-        ]);
+        $html = $this->render('view', ['model' => $model]);
+        if (Yii::$app->request->isGet) {
+            $model->updateCounters(['view_count' => 1]);
+        }
+        return $html;
     }
 
     /**
@@ -125,6 +126,7 @@ class DocumentController extends Controller
     protected function findModel(int $id): Document
     {
         if (($model = Document::findOne($id)) !== null) {
+            $this->assertDocumentAccessible($model);
             return $model;
         }
 

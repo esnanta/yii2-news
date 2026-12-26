@@ -1,0 +1,44 @@
+<VirtualHost *:80>
+    ServerName @HOST@
+    DocumentRoot "@ROOT@/frontend/web"
+    DirectoryIndex index.php
+    Alias /backend "@ROOT@/backend/web"
+    Alias /storage "@ROOT@/storage/web"
+
+    <Directory "@ROOT@">
+        AllowOverride None
+        Require all denied
+    </Directory>
+    <Directory "@ROOT@/frontend/web">
+        Options -Indexes +FollowSymLinks
+        AllowOverride All
+        Require local
+    </Directory>
+    <Directory "@ROOT@/backend/web">
+        Options -Indexes +FollowSymLinks
+        AllowOverride All
+        Require local
+    </Directory>
+    <Directory "@ROOT@/storage/web">
+        Options -Indexes +FollowSymLinks
+        AllowOverride All
+        Require local
+    </Directory>
+    RedirectMatch 403 "(?:^|/)\\."
+    <FilesMatch "(?i)^(?!index\\.php$).+\\.(?:php[0-9]*|phtml|phar|pht|phps|cgi|shtml)$">
+        Require all denied
+    </FilesMatch>
+    <Files "index.php">
+        SetHandler "proxy:unix:@SOCKET@|fcgi://localhost"
+    </Files>
+    <Directory "@ROOT@/storage/web/source">
+        AllowOverride None
+        Options -Indexes -ExecCGI -Includes -FollowSymLinks
+        SetHandler none
+        <FilesMatch "(?i)(^\\.|\\.(?:php[0-9]*|phtml|phar|pht|phps|cgi|fcgi|pl|py|sh|shtml|shtm)(?:\\.|$))">
+            Require all denied
+        </FilesMatch>
+    </Directory>
+    ErrorLog "${APACHE_LOG_DIR}/@HOST@-error.log"
+    CustomLog "${APACHE_LOG_DIR}/@HOST@-access.log" combined
+</VirtualHost>

@@ -1,13 +1,14 @@
 <?php
 
-use common\models\Document;
+use common\models\project\Document;
+use common\service\FileDisplayService;
 use rmrevin\yii\fontawesome\FAS;
 use yii\helpers\Html;
 use yii\helpers\Url;
 
 /**
  * @var yii\web\View $this
- * @var common\models\Document $model
+ * @var common\models\project\Document $model
  */
 
 $this->title = $model->title;
@@ -17,7 +18,8 @@ $this->params['breadcrumbs'][] = $this->title;
 $previewUrl = Url::to(['preview', 'id' => $model->id]);
 $downloadUrl = Url::to(['download', 'id' => $model->id]);
 $absolutePreviewUrl = Url::to(['preview', 'id' => $model->id], true);
-$canUseOfficeViewer = 0 === strpos($absolutePreviewUrl, 'https://');
+$canUseOfficeViewer = (int) $model->is_visible === Document::FLAG_YES
+    && str_starts_with($absolutePreviewUrl, 'https://');
 ?>
 
 <div class="document-view">
@@ -26,12 +28,26 @@ $canUseOfficeViewer = 0 === strpos($absolutePreviewUrl, 'https://');
             <h1 class="card-title h2"><?php echo Html::encode($this->title); ?></h1>
         </div>
         <div class="card-body">
+            <dl class="d-flex flex-wrap small text-muted mb-2">
+                <div class="mr-4 mb-2 text-break">
+                    <dt class="d-inline mr-1"><?= Yii::t('frontend', 'Category') ?></dt>
+                    <dd class="d-inline"><?= Html::encode($model->category?->title ?? '—') ?></dd>
+                </div>
+                <div class="mr-4 mb-2">
+                    <dt class="d-inline mr-1"><?= Yii::t('frontend', 'File size') ?></dt>
+                    <dd class="d-inline"><?= Html::encode(FileDisplayService::formatSizeInKbOrMb($model->size) ?? '—') ?></dd>
+                </div>
+                <div class="mb-2">
+                    <dt class="d-inline mr-1"><?= Yii::t('frontend', 'Downloads') ?></dt>
+                    <dd class="d-inline"><?= Yii::$app->formatter->asInteger((int) $model->download_count) ?></dd>
+                </div>
+            </dl>
             <?php if (!empty($model->description)) { ?>
                 <p class="card-text"><?php echo nl2br(Html::encode($model->description)); ?></p>
             <?php } ?>
 
             <?php
-            switch ($model->document_type) {
+            switch ((int) $model->document_type) {
                 case Document::TYPE_IMAGE:
                     echo Html::img($previewUrl, ['class' => 'img-fluid', 'alt' => $model->title]);
 
@@ -40,6 +56,7 @@ $canUseOfficeViewer = 0 === strpos($absolutePreviewUrl, 'https://');
                 case Document::TYPE_PDF:
                     echo Html::tag('iframe', '', [
                         'src' => $previewUrl,
+                        'title' => $model->title,
                         'width' => '100%',
                         'height' => '800px',
                         'style' => 'border: none;',
@@ -53,6 +70,7 @@ $canUseOfficeViewer = 0 === strpos($absolutePreviewUrl, 'https://');
                             .rawurlencode($absolutePreviewUrl);
                         echo Html::tag('iframe', 'Your browser does not support iframes.', [
                             'src' => $officeViewerUrl,
+                            'title' => $model->title,
                             'width' => '100%',
                             'height' => '800px',
                             'frameborder' => '0',

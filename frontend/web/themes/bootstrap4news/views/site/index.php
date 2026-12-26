@@ -1,13 +1,11 @@
 <?php
 
 use common\helpers\ContentHelper;
-use common\helpers\MetaHelper;
 use common\service\ArticleService;
 use yii\helpers\Html;
 
 /* @var $this yii\web\View */
 
-MetaHelper::setMetaTags();
 
 $articleService = new ArticleService();
 $articlesSlider = $articleService->getLatestArticles(3);
@@ -19,7 +17,7 @@ $articlesRandom = $articleService->getRandomArticles(9);
 
 $defaultCoverUrl = Yii::getAlias('@web/themes/bootstrap4news/assets/img/news-350x223-1.jpg');
 $resolveArticleCover = static function ($article) use ($defaultCoverUrl): string {
-    $bodyHtml = $article->body ?? $article->content ?? null;
+    $bodyHtml = $article->body;
 
     return ContentHelper::resolveCoverUrl(
         $article->thumbnail_base_url ?? null,
@@ -45,7 +43,7 @@ $resolveArticleCover = static function ($article) use ($defaultCoverUrl): string
                                     ['width' => '450', 'height' => '350']
                                 ); ?>
                                 <div class="tn-title">
-                                    <?php echo Html::a($article->title, $article->getUrl()); ?>
+                                    <?php echo Html::a(Html::encode($article->title), $article->getUrl()); ?>
                                 </div>
                             </div>
                         </div>
@@ -63,7 +61,7 @@ $resolveArticleCover = static function ($article) use ($defaultCoverUrl): string
                                     ['width' => '350px', 'height' => '175px']
                                 ); ?>
                                 <div class="tn-title">
-                                    <?php echo Html::a($article->title, $article->getUrl()); ?>
+                                    <?php echo Html::a(Html::encode($article->title), $article->getUrl()); ?>
                                 </div>
                             </div>
                         </div>
@@ -108,7 +106,7 @@ $resolveArticleCover = static function ($article) use ($defaultCoverUrl): string
                             ?>
                                 </div>
                                 <div class="tn-title">
-                                    <?php echo Html::a($article->title, $article->getUrl()); ?>
+                                    <?php echo Html::a(Html::encode($article->title), $article->getUrl()); ?>
                                 </div>
                             </div>
                         <?php } ?>
@@ -123,7 +121,7 @@ $resolveArticleCover = static function ($article) use ($defaultCoverUrl): string
                                     ); ?>
                                 </div>
                                 <div class="tn-title">
-                                    <?php echo Html::a($article->title, $article->getUrl()); ?>
+                                    <?php echo Html::a(Html::encode($article->title), $article->getUrl()); ?>
                                 </div>
                             </div>
                         <?php } ?>
@@ -152,7 +150,7 @@ $resolveArticleCover = static function ($article) use ($defaultCoverUrl): string
                                     ); ?>
                                 </div>
                                 <div class="tn-title">
-                                    <?php echo Html::a($article->title, $article->getUrl()); ?>
+                                    <?php echo Html::a(Html::encode($article->title), $article->getUrl()); ?>
                                 </div>
                             </div>
                         <?php } ?>
@@ -183,7 +181,7 @@ $resolveArticleCover = static function ($article) use ($defaultCoverUrl): string
                                 );
                         ?>
                                 <div class="mn-title">
-                                    <?php echo Html::a($article->title, $article->getUrl()); ?>
+                                    <?php echo Html::a(Html::encode($article->title), $article->getUrl()); ?>
                                 </div>
                             </div>
                         </div>
@@ -198,7 +196,7 @@ $resolveArticleCover = static function ($article) use ($defaultCoverUrl): string
                     <ul>
                         <?php foreach ($articlesLatest as $i => $article) { ?>
                             <li>
-                                <?php echo Html::a($article->title, $article->getUrl()); ?>
+                                <?php echo Html::a(Html::encode($article->title), $article->getUrl()); ?>
                             </li>
                         <?php } ?>
                     </ul>

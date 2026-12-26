@@ -4,16 +4,16 @@
  * @var OfficeSocialAccount $officeSocialAccount
  * @var string              $logo1Image
  * @var string              $logo2Image
+ * @var array               $publishedPages
  */
 
-use common\models\Office;
-use common\models\OfficeSocialAccount;
+use common\models\project\Office;
+use common\models\project\OfficeSocialAccount;
 use rmrevin\yii\fontawesome\FAS;
 use yii\bootstrap4\Nav;
 use yii\helpers\Html;
 
 $backendBaseUrl = rtrim(Yii::getAlias('@backendUrl'), '/');
-$backendLoginUrl = $backendBaseUrl.'/sign-in/login';
 $backendDashboardUrl = $backendBaseUrl.'/timeline-event/index';
 $currentRoute = '/'.Yii::$app->controller->getRoute();
 $currentSlug = Yii::$app->request->get('slug');
@@ -41,17 +41,20 @@ $menuItems = [
         'url' => ['/staff/index'],
         'active' => '/staff/index' === $currentRoute,
     ],
-    [
-        'label' => Yii::t('app', 'About'),
-        'url' => ['/page/view', 'slug' => 'about'],
-        'active' => '/page/view' === $currentRoute && 'about' === $currentSlug,
-    ],
 ];
+
+foreach ($publishedPages as $page) {
+    $menuItems[] = [
+        'label' => $page['title'],
+        'url' => ['/page/view', 'slug' => $page['slug']],
+        'active' => '/page/view' === $currentRoute && $page['slug'] === $currentSlug,
+    ];
+}
 
 if (!empty($categories)) {
     $categoryItems = array_map(static function ($categoryModel) use ($currentRoute, $currentCategoryId) {
         $categoryId = (string) $categoryModel->id;
-        $requestedCategoryId = null === $currentCategoryId ? null : (string) $currentCategoryId;
+        $requestedCategoryId = is_scalar($currentCategoryId) ? (string) $currentCategoryId : null;
 
         return [
             'label' => $categoryModel->title,
@@ -75,8 +78,8 @@ if (!empty($categories)) {
         <div class="row">
             <div class="col-md-6">
                 <div class="tb-contact">
-                    <p><i class="fas fa-envelope"></i><?php echo $office->email; ?></p>
-                    <p><i class="fas fa-phone-alt"></i><?php echo $office->phone_number; ?></p>
+                    <p><i class="fas fa-envelope"></i><?php echo Html::encode($office?->email ?? ''); ?></p>
+                    <p><i class="fas fa-phone-alt"></i><?php echo Html::encode($office?->phone_number ?? ''); ?></p>
                 </div>
             </div>
             <div class="col-md-6">
@@ -84,7 +87,11 @@ if (!empty($categories)) {
                 <?php
                 if (Yii::$app->user->getIsGuest()) {
                     echo '<li>';
-                    echo Html::a(FAS::icon('user'), $backendLoginUrl, ['class' => 'd-block '.$menuLinkClass]);
+                    echo Html::a(Yii::t('frontend', 'Sign in'), ['/user/sign-in/login'], ['class' => $menuLinkClass]);
+                    echo Html::a(FAS::icon('user'), $backendBaseUrl . '/sign-in/login', [
+                        'class' => $menuLinkClass,
+                        'aria-label' => Yii::t('frontend', 'Admin sign in'),
+                    ]);
                     echo '</li>';
                 } else {
                     $signOut = Html::a(
@@ -96,7 +103,7 @@ if (!empty($categories)) {
                             'class' => $menuLinkClass,
                         ]
                     );
-                    if (true == Yii::$app->user->identity->isAdmin()) {
+                    if (Yii::$app->user->can(\common\models\User::ROLE_ADMINISTRATOR)) {
                         echo '<li>';
                         $admin = Html::a(
                             FAS::icon('user').' Admin',
@@ -107,7 +114,7 @@ if (!empty($categories)) {
                         echo '</li>';
                     } else {
                         echo '<li>';
-                        echo $signOut;
+                        echo Html::a(Yii::t('frontend', 'Profile'), ['/user/default/index']) . ' | ' . $signOut;
                         echo '</li>';
                     }
                 }
@@ -135,9 +142,15 @@ if (!empty($categories)) {
             </div>
             <div class="col-lg-3 col-md-4">
                 <div class="b-search">
-                    <form onsubmit="return executeQuery();">
-                        <input id="gsc-i-id1" type="text" placeholder="Search">
-                        <button type="submit"><i class="fa fa-search"></i></button>
+                    <form class="search-form" role="search" aria-label="<?= Html::encode(Yii::t('app', 'Site search')) ?>"
+                          action="<?= Html::encode(\yii\helpers\Url::to(['/article/index'])) ?>" method="get"
+                          onsubmit="return executeQuery();">
+                        <input id="gsc-i-id1" name="ArticleSearch[title]" type="search" required
+                               aria-label="<?= Html::encode(Yii::t('app', 'Search articles')) ?>"
+                               placeholder="<?= Html::encode(Yii::t('app', 'Search articles')) ?>">
+                        <button type="submit" aria-label="<?= Html::encode(Yii::t('app', 'Search')) ?>">
+                            <i class="fa fa-search" aria-hidden="true"></i>
+                        </button>
                     </form>
                 </div>
                 <div id="gsc-search-box-id" style="display:none">
@@ -172,8 +185,8 @@ if (!empty($categories)) {
                 </div>
                 <div class="social ml-auto">
                     <?php foreach ($officeSocialAccount as $officeSocialAccountItem) {  ?>
-                        <a href="<?php echo $officeSocialAccountItem->description; ?>">
-                            <i class="<?php echo $officeSocialAccountItem->title; ?>"></i>
+                        <a href="<?php echo Html::encode($officeSocialAccountItem->description); ?>">
+                            <i class="<?php echo Html::encode($officeSocialAccountItem->title); ?>"></i>
                         </a>
                     <?php } ?>
                 </div>
@@ -186,7 +199,13 @@ if (!empty($categories)) {
 <script>
     function executeQuery() {
         var input = document.getElementById('gsc-i-id1');
+        if (!window.google || !google.search || !google.search.cse) {
+            return true;
+        }
         var element = google.search.cse.element.getElement('gsc-search-box-id');
+        if (!element) {
+            return true;
+        }
         if (input.value === '') {
             return false;
         }

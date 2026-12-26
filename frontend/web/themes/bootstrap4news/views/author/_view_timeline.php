@@ -7,26 +7,11 @@ $defaultCoverUrl = \Yii::getAlias('@web/themes/bootstrap4news/assets/img/news-35
 $articleCover = ContentHelper::resolveCoverUrl(
     $model->thumbnail_base_url ?? null,
     $model->thumbnail_path ?? null,
-    $model->body ?? $model->content ?? null,
+    $model->body,
     $defaultCoverUrl
 ) ?? $defaultCoverUrl;
 
-$vid = '';
-if (strpos($articleCover, 'iframe') !== false) {
-    echo $vid = '';
-}
-?>
-
-<?php
-if ($vid !== '') {
-    ?>
-    <div class="embed-responsive embed-responsive-16by9" style="width:120px;height:75px">
-        <iframe src="<?php echo $vid; ?>" webkitallowfullscreen mozallowfullscreen allowfullscreen></iframe>
-    </div>
-    <?php
-} else {
-    $img = Html::img($articleCover, ['class' => 'img-fluid rounded-circle']);
-}
+$img = Html::img($articleCover, ['class' => 'img-fluid rounded-circle', 'alt' => $model->title]);
 ?>
 
 <div class="position-relative mb-3">
@@ -50,10 +35,10 @@ if ($vid !== '') {
     <div class="col-md-9 order-1 order-md-2 mb-3 mb-md-0 pl-md-4">
         <div class="media d-flex">
             <div class="media-body align-self-center">
-                <h3 class="text-uppercase font-weight-bold text-dark mb-2"><?= Html::a($model->title, $model->getUrl(), ['class' => 'text-dark']); ?></h3>
+                <h3 class="text-uppercase font-weight-bold text-dark mb-2"><?= Html::a(Html::encode($model->title), $model->getUrl(), ['class' => 'text-dark']); ?></h3>
 
                 <p class="text-muted mb-2">
-                    <?= strip_tags(ContentHelper::readMore($model->content)); ?>
+                    <?= Html::encode(ContentHelper::excerpt((string) $model->body)); ?>
                     <?= Html::a('(Read more)', $model->getUrl(), ['class' => 'text-muted small']) ?>
                 </p>
             </div>

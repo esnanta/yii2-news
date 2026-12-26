@@ -2,15 +2,15 @@
 
 namespace common\service;
 
-use common\models\ArticleCategory;
-use common\models\Author;
-use common\models\DocumentCategory;
-use common\models\JobTitle;
-use common\models\Office;
+use common\models\project\ArticleCategory;
+use common\models\project\Author;
+use common\models\project\DocumentCategory;
+use common\models\project\JobTitle;
+use common\models\project\Office;
+use common\models\project\SocialPlatform;
+use common\models\project\Staff;
+use common\models\project\Tag;
 use common\models\Page;
-use common\models\SocialPlatform;
-use common\models\Staff;
-use common\models\Tag;
 use yii\helpers\ArrayHelper;
 
 class DataListService

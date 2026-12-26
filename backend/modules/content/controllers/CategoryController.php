@@ -2,18 +2,20 @@
 
 namespace backend\modules\content\controllers;
 
-use common\base\BaseController;
 use backend\modules\content\models\search\ArticleCategorySearch;
 use common\models\ArticleCategory;
 use common\traits\FormAjaxValidationTrait;
+use Yii;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
+use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 
-class CategoryController extends BaseController
+class CategoryController extends Controller
 {
     use FormAjaxValidationTrait;
 
+    /** @inheritdoc */
     public function behaviors()
     {
         return [
@@ -35,11 +37,11 @@ class CategoryController extends BaseController
 
         $this->performAjaxValidation($category);
 
-        if ($category->load(\Yii::$app->request->post()) && $category->save()) {
+        if ($category->load(Yii::$app->request->post()) && $category->save()) {
             return $this->redirect(['index']);
         }
         $searchModel = new ArticleCategorySearch();
-        $dataProvider = $searchModel->search(\Yii::$app->request->queryParams);
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
         $categories = ArticleCategory::find()->noParents()->all();
         $categories = ArrayHelper::map($categories, 'id', 'title');
@@ -53,7 +55,7 @@ class CategoryController extends BaseController
     }
 
     /**
-     * @param int $id
+     * @param integer $id
      *
      * @return mixed
      */
@@ -63,7 +65,7 @@ class CategoryController extends BaseController
 
         $this->performAjaxValidation($category);
 
-        if ($category->load(\Yii::$app->request->post()) && $category->save()) {
+        if ($category->load(Yii::$app->request->post()) && $category->save()) {
             return $this->redirect(['index']);
         }
         $categories = ArticleCategory::find()->noParents()->andWhere(['not', ['id' => $id]])->all();
@@ -76,7 +78,7 @@ class CategoryController extends BaseController
     }
 
     /**
-     * @param int $id
+     * @param integer $id
      *
      * @return mixed
      */
@@ -88,10 +90,9 @@ class CategoryController extends BaseController
     }
 
     /**
-     * @param int $id
+     * @param integer $id
      *
      * @return ArticleCategory the loaded model
-     *
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)
@@ -99,7 +100,6 @@ class CategoryController extends BaseController
         if (($model = ArticleCategory::findOne($id)) !== null) {
             return $model;
         }
-
         throw new NotFoundHttpException('The requested page does not exist.');
     }
 }

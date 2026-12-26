@@ -1,58 +1,73 @@
 <?php
 
-use common\helpers\MetaHelper;
-use yii\widgets\ListView;
-
 /**
- * @var yii\web\View $this
  * @var yii\data\ActiveDataProvider $dataProvider
- * @var common\models\search\DocumentSearch $searchModel
+ * @var frontend\models\search\DocumentSearch $searchModel
+ * @var array $categoryOptions
  */
+
+use common\models\project\Document;
+use common\service\FileDisplayService;
+use yii\grid\ActionColumn;
+use yii\grid\GridView;
+use yii\grid\SerialColumn;
+use yii\helpers\Html;
 
 $this->title = Yii::t('frontend', 'Documents');
 $this->params['breadcrumbs'][] = $this->title;
-MetaHelper::setMetaTags();
+$this->params['removeContentTopPadding'] = true;
 ?>
 
 <div class="document-index">
-    <div class="row">
-        <div class="col-md-12">
-            <?php echo $this->render('_search', ['model' => $searchModel]); ?>
-        </div>
-    </div>
-
-    <div class="row">
-        <?php echo ListView::widget([
-            'dataProvider' => $dataProvider,
-            'summary' => false,
-            'emptyText' => '<div class="col-md-12"><div class="alert alert-info">' . Yii::t('frontend', 'No documents found.') . '</div></div>',
-            'options' => [
-                'tag' => 'div',
-                'class' => 'col-md-12',
+    <h1 class="sr-only"><?= Html::encode($this->title) ?></h1>
+    <?= GridView::widget([
+        'dataProvider' => $dataProvider,
+        'filterModel' => $searchModel,
+        'layout' => "<div class=\"table-responsive\">{items}</div>\n{summary}\n{pager}",
+        'tableOptions' => ['class' => 'table table-striped table-bordered table-hover'],
+        'emptyText' => Yii::t('frontend', 'No documents found.'),
+        'pager' => ['options' => ['class' => 'pagination'], 'linkOptions' => ['class' => 'page-link'], 'pageCssClass' => 'page-item'],
+        'columns' => [
+            ['class' => SerialColumn::class],
+            [
+                'attribute' => 'title',
+                'format' => 'raw',
+                'value' => static fn (Document $model) => Html::a(
+                    Html::encode($model->title),
+                    ['/document/view', 'id' => $model->id]
+                ),
             ],
-            'itemOptions' => [
-                'tag' => false, // Item view (_index_call_action) already has its own wrapping div
+            [
+                'attribute' => 'category_id',
+                'filter' => $categoryOptions,
+                'value' => static fn (Document $model) => $model->category?->title,
             ],
-            'pager' => [
-                'prevPageLabel' => '<i class="fa fa-angle-left g-mr-5"></i> ' . Yii::t('frontend', 'Previous'),
-                'nextPageLabel' => Yii::t('frontend', 'Next') . ' <i class="fa fa-angle-right g-mr-5"></i>',
-                'maxButtonCount' => 10,
-                'options' => [
-                    'tag' => 'nav',
-                    'class' => 'text-center',
-                    'aria-label' => 'Page Navigation',
+            [
+                'attribute' => 'size',
+                'value' => static fn (Document $model) => FileDisplayService::formatSizeInKbOrMb($model->size),
+            ],
+            ['attribute' => 'download_count', 'label' => Yii::t('frontend', 'Downloads'), 'format' => 'integer'],
+            [
+                'class' => ActionColumn::class,
+                'header' => Yii::t('frontend', 'Actions'),
+                'template' => Html::tag('div', '{view}{download}', [
+                    'class' => 'btn-group btn-group-sm',
+                    'role' => 'group',
+                    'aria-label' => Yii::t('frontend', 'Document actions'),
+                ]),
+                'buttons' => [
+                    'view' => static fn ($url) => Html::a(
+                        '<i class="fas fa-eye" aria-hidden="true"></i>',
+                        $url,
+                        ['class' => 'btn btn-outline-secondary', 'aria-label' => Yii::t('frontend', 'View document')]
+                    ),
+                    'download' => static fn ($url) => Html::a(
+                        '<i class="fas fa-download" aria-hidden="true"></i>',
+                        $url,
+                        ['class' => 'btn document-download-button', 'aria-label' => Yii::t('frontend', 'Download document')]
+                    ),
                 ],
-                'linkContainerOptions' => [
-                    'tag' => 'li',
-                    'class' => 'list-inline-item',
-                ],
-                'linkOptions' => ['class' => 'u-pagination-v1__item u-pagination-v1-4 g-rounded-50 g-pa-7-14'],
-                'activePageCssClass' => 'u-pagination-v1__item u-pagination-v1-4 u-pagination-v1-4--active g-rounded-50 g-pa-7-14',
-                'disabledPageCssClass' => 'u-pagination-v1__item u-pagination-v1-4 g-brd-gray-light-v3 g-rounded-50 g-pa-7-16',
-                'prevPageCssClass' => 'float-left g-rounded-50 g-pa-7-14',
-                'nextPageCssClass' => 'float-right g-rounded-50 g-pa-7-14',
             ],
-            'itemView' => '_index_call_action',
-        ]); ?>
-    </div>
+        ],
+    ]) ?>
 </div>

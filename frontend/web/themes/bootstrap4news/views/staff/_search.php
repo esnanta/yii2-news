@@ -1,53 +1,25 @@
 <?php
 
+use frontend\models\search\StaffSearch;
 use yii\helpers\Html;
-use yii\widgets\ActiveForm;
 
-/**
- * @var yii\web\View $this
- * @var common\models\StaffSearch $model
- * @var yii\widgets\ActiveForm $form
- */
+/** @var StaffSearch $model */
 ?>
 
-<div class="staff-search">
-
-    <?php $form = ActiveForm::begin([
-        'action' => ['index'],
-        'method' => 'get',
-    ]); ?>
-
-    <?= $form->field($model, 'id') ?>
-
-    <?= $form->field($model, 'employment_id') ?>
-
-    <?= $form->field($model, 'title') ?>
-
-    <?= $form->field($model, 'identity_number') ?>
-
-    <?= $form->field($model, 'phone_number') ?>
-
-    <?php // echo $form->field($model, 'gender_lookup') ?>
-
-    <?php // echo $form->field($model, 'address') ?>
-
-    <?php // echo $form->field($model, 'description') ?>
-
-    <?php // echo $form->field($model, 'photo_name') ?>
-
-    <?php // echo $form->field($model, 'created_at') ?>
-
-    <?php // echo $form->field($model, 'updated_at') ?>
-
-    <?php // echo $form->field($model, 'created_by') ?>
-
-    <?php // echo $form->field($model, 'updated_by') ?>
-
-    <div class="form-group">
-        <?= Html::submitButton('Search', ['class' => 'btn btn-primary']) ?>
-        <?= Html::resetButton('Reset', ['class' => 'btn btn-default']) ?>
-    </div>
-
-    <?php ActiveForm::end(); ?>
-
-</div>
+<?= Html::beginForm(['/staff/index'], 'get', [
+    'class' => 'search-form mb-4',
+    'role' => 'search',
+    'aria-label' => Yii::t('frontend', 'Staff'),
+]) ?>
+    <?= Html::activeInput('search', $model, 'title', [
+        'aria-label' => Yii::t('frontend', 'Search by name'),
+        'placeholder' => Yii::t('frontend', 'Search by name'),
+    ]) ?>
+    <?= Html::submitButton('<i class="fa fa-search mr-2" aria-hidden="true"></i>'
+        . Html::encode(Yii::t('frontend', 'Search'))) ?>
+<?= Html::endForm() ?>
+<?php if (($model->title !== null && $model->title !== '') || !empty($model->job_title_id)): ?>
+    <?= Html::a(Html::encode(Yii::t('frontend', 'Clear filters')), ['/staff/index'], [
+        'class' => 'd-inline-block mb-4 small',
+    ]) ?>
+<?php endif ?>

@@ -1,6 +1,5 @@
 <?php
 
-use common\helpers\MetaHelper;
 use yii\widgets\ListView;
 
 /**
@@ -11,7 +10,6 @@ use yii\widgets\ListView;
 
 $this->title = 'Author';
 $this->params['breadcrumbs'][] = $this->title;
-MetaHelper::setMetaTags();
 ?>
 
 <?=
@@ -23,12 +21,12 @@ MetaHelper::setMetaTags();
              'tag' => 'div',
              'class' => 'row',
              'id' => '',
-         ],        
+         ],
         'itemOptions' => [
             'tag' => 'div',
             'class' => 'col-md-4 g-mb-30',
 
-        ],      
+        ],
 
         'pager' => [
             //'firstPageLabel' => '<i class="fa fa-angle-left g-mr-5"></i> First',
@@ -47,7 +45,7 @@ MetaHelper::setMetaTags();
 
             'linkContainerOptions'=>[
                 'tag' => 'li',
-                'class' => 'list-inline-item float-center g-hidden-xs-down',                
+                'class' => 'list-inline-item float-center g-hidden-xs-down',
             ],
             // Customzing CSS class for pager link
             'linkOptions' => ['class' => 'u-pagination-v1__item u-pagination-v1-4 g-rounded-50 g-pa-7-14'],
@@ -58,9 +56,9 @@ MetaHelper::setMetaTags();
             //'firstPageCssClass' => 'u-pagination-v1__item u-pagination-v1-4 g-brd-gray-light-v3 g-brd-primary--hover g-rounded-50 g-pa-7-16',
             //'lastPageCssClass' => 'last',
             'prevPageCssClass' => 'float-left g-hidden-xs-down g-rounded-50 g-pa-7-14',
-            'nextPageCssClass' => 'float-right g-hidden-xs-down g-rounded-50 g-pa-7-14', 
+            'nextPageCssClass' => 'float-right g-hidden-xs-down g-rounded-50 g-pa-7-14',
         ],
 
         'itemView' => '_index_feature',
     ]);
-?>  
+?>

@@ -107,37 +107,31 @@ h6 {
     background: #FF6F61;
 }
 
-button.btn {
+button.btn,
+.search-form button {
     color: #ffffff;
     background: #000000;
     border: 1px solid #000000;
 }
 
-button.btn:hover {
+button.btn:hover,
+.search-form button:hover {
     color: #ffffff;
     background: #FF6F61;
     border-color: #FF6F61;
 }
 
-/* Keep document search input and icon button visually balanced */
-.document-search .document-search-input {
-    margin-bottom: 0;
+.document-download-button {
+    color: #FF6F61;
+    border-color: #FF6F61;
 }
 
-.document-search .document-search-submit {
-    height: 35px;
-    min-height: 35px;
-    padding: 0 12px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
+.document-download-button:hover,
+.document-download-button:focus {
+    color: #242424;
+    background: #FF6F61;
+    border-color: #FF6F61;
 }
-
-.document-search .document-search-submit i {
-    font-size: 14px;
-}
-
 
 /**********************************/
 /*********** Top Bar CSS **********/
@@ -228,38 +222,35 @@ button.btn:hover {
     max-height: 100%;
 }
 
-.brand .b-search {
+.search-form {
+    display: flex;
     width: 100%;
 }
 
-.brand .b-search input[type=text] {
-    width: 100%;
-    height: 40px;
-    padding: 0 15px;
-    color: #666666;
-    border: 1px solid #cccccc;
-    border-radius: 4px;
+.search-form input[type="search"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 12px;
+    color: #242424;
+    background: #fff;
+    border: 1px solid #999;
+    border-radius: 4px 0 0 4px;
 }
 
-.brand .b-search input[type=text]:focus {
-    border-color: #FF6F61;
-}
-
-.brand .b-search button {
-    position: absolute;
-    width: 40px;
-    height: 40px;
-    top: 0;
-    right: 15px;
-    border: none;
-    background: none;
-    color: #FF6F61;
+.search-form button {
+    flex: 0 0 auto;
+    min-width: 44px;
+    padding: 8px 14px;
     border-radius: 0 4px 4px 0;
 }
 
-.brand .b-search button:hover {
-    background: #FF6F61;
-    color: #ffffff;
+.search-form input:focus,
+.search-form button:focus {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid #242424;
+    outline-offset: 2px;
 }
 
 @media (min-width: 768px) {
@@ -275,7 +266,7 @@ button.btn:hover {
         text-align: center;
         margin-bottom: 15px;
     }
-    
+
     .brand .b-search {
         margin-bottom: 0;
     }
@@ -328,11 +319,11 @@ button.btn:hover {
     .nav-bar .navbar {
         background: #FF6F61 !important;
     }
-    
+
     .nav-bar .navbar-brand {
         display: none;
     }
-    
+
     .nav-bar a.nav-link {
         padding: 8px 15px;
         font-size: 15px;
@@ -340,21 +331,21 @@ button.btn:hover {
     }
 }
 
-@media (max-width: 768px) {   
+@media (max-width: 768px) {
     .nav-bar,
     .nav-bar .navbar {
         padding: 3px 0;
         background: #FF6F61 !important;
     }
-    
+
     .nav-bar a.nav-link {
         padding: 5px;
     }
-    
+
     .nav-bar .dropdown-menu {
         box-shadow: none;
     }
-    
+
     .nav-bar .social {
         display: none;
     }
@@ -417,9 +408,9 @@ button.btn:hover {
 
 .top-news .tn-title {
     position: absolute;
-    top: 0; 
+    top: 0;
     right: 0;
-    bottom: 0; 
+    bottom: 0;
     left: 0;
     padding: 15px 10px 15px 20px;
     background-image: linear-gradient(rgba(0, 0, 0, .0), rgba(0, 0, 0, .3), rgba(0, 0, 0, .9));
@@ -538,9 +529,9 @@ button.btn:hover {
 
 .cat-news .cn-title {
     position: absolute;
-    top: 0; 
+    top: 0;
     right: 0;
-    bottom: 0; 
+    bottom: 0;
     left: 0;
     padding: 15px 10px 15px 20px;
     background-image: linear-gradient(rgba(0, 0, 0, .0), rgba(0, 0, 0, .3), rgba(0, 0, 0, .9));
@@ -695,9 +686,9 @@ button.btn:hover {
 
 .main-news .mn-title {
     position: absolute;
-    top: 0; 
+    top: 0;
     right: 0;
-    bottom: 0; 
+    bottom: 0;
     left: 0;
     padding: 15px 10px 15px 20px;
     background-image: linear-gradient(rgba(0, 0, 0, .0), rgba(0, 0, 0, .3), rgba(0, 0, 0, .9));
@@ -736,11 +727,11 @@ button.btn:hover {
 }
 
 .main-news .mn-list ul li {
-    margin: 0 0 12px 22px; 
+    margin: 0 0 12px 22px;
 }
 
 .main-news .mn-list ul li:last-child {
-    margin-bottom: 0; 
+    margin-bottom: 0;
 }
 
 .main-news .mn-list ul li a {
@@ -812,6 +803,29 @@ button.btn:hover {
     padding: 30px 0;
 }
 
+.staff-directory-photo {
+    flex: 0 0 auto;
+    width: clamp(3.5rem, 20vw, 7rem);
+}
+
+.staff-table-photo {
+    flex: 0 0 2.5rem;
+}
+
+.staff-portrait {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+}
+
+.staff-portrait img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .single-news .sn-content h1.sn-title {
     display: block;
     width: 100%;
@@ -845,9 +859,9 @@ button.btn:hover {
 
 .single-news .sn-slider .sn-title {
     position: absolute;
-    top: 0; 
+    top: 0;
     right: 0;
-    bottom: 0; 
+    bottom: 0;
     left: 0;
     padding: 15px 10px 15px 20px;
     background-image: linear-gradient(rgba(0, 0, 0, .0), rgba(0, 0, 0, .3), rgba(0, 0, 0, .9));
@@ -1034,11 +1048,11 @@ button.btn:hover {
 }
 
 .sidebar .category ul li {
-    margin: 0 0 12px 22px; 
+    margin: 0 0 12px 22px;
 }
 
 .sidebar .category ul li:last-child {
-    margin-bottom: 0; 
+    margin-bottom: 0;
 }
 
 .sidebar .category ul li a {
@@ -1193,11 +1207,11 @@ button.btn:hover {
 }
 
 .footer .footer-widget ul li {
-    margin-bottom: 12px; 
+    margin-bottom: 12px;
 }
 
 .footer .footer-widget ul li:last-child {
-    margin-bottom: 0; 
+    margin-bottom: 0;
 }
 
 .footer .footer-widget ul li a {
@@ -1375,6 +1389,6 @@ button.btn:hover {
 @media (max-width: 768.98px) {
     .footer-bottom .copyright,
     .footer-bottom .template-by {
-        text-align: center; 
-    } 
+        text-align: center;
+    }
 }

@@ -29,6 +29,7 @@ $logo1Image = $layoutData['logo1Image'];
 $logo2Image = $layoutData['logo2Image'];
 
 Bootstrap4news::register($this);
+$this->registerJsFile('https://cse.google.com/cse.js?cx=40a3035444fb94798', ['async' => true]);
 ?>
 <?php $this->beginPage(); ?>
 <!DOCTYPE html>
@@ -54,10 +55,18 @@ Bootstrap4news::register($this);
     'logo1Image' => $logo1Image,
     'logo2Image' => $logo2Image,
     'categories' => $categories,
+    'publishedPages' => $layoutData['publishedPages'],
     'officeSocialAccount' => $officeSocialAccount,
 ]); ?>
 
-    <?php // AlertBootstrap4::widget()?>
+    <?php if ($alert = Yii::$app->session->getFlash('alert')): ?>
+        <div class="container mt-3">
+            <?= \yii\bootstrap4\Alert::widget([
+                'body' => $alert['body'] ?? '',
+                'options' => $alert['options'] ?? [],
+            ]) ?>
+        </div>
+    <?php endif ?>
     <?php echo $content; ?>
 
 <?php echo $this->render('footer.php', [
@@ -73,5 +82,3 @@ Bootstrap4news::register($this);
 
 </html>
 <?php $this->endPage(); ?>
-
-<script async src="https://cse.google.com/cse.js?cx=40a3035444fb94798"></script>

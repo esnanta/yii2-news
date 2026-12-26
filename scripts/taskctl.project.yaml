@@ -1,0 +1,8 @@
+# Project-specific adapter; do not copy unchanged to another project.
+tasks:
+  project:setup:
+    interactive: true
+    command: php console/yii project/setup
+  project:migrate:
+    interactive: true
+    command: php console/yii project/migrate

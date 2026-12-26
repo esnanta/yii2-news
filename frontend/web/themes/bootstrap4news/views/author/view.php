@@ -1,21 +1,18 @@
 <?php
 
+use common\service\FileDisplayService;
 use yii\helpers\Html;
 use yii\widgets\ListView;
 
 /**
  * @var yii\web\View $this
- * @var common\models\Staff $model
+ * @var common\models\project\Author $model
  */
 
 $this->title = $model->title;
 $this->params['breadcrumbs'][] = ['label' => 'Authors', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 
-?>
-
-<?php
-$img = Html::img(str_replace('frontend', 'backend', $model->getAssetUrl()), ['class' => 'img-fluid rounded', 'style' => 'width:250px;height:250px', 'alt' => 'alt image']);
 ?>
 
 <div class="row">
@@ -26,14 +23,15 @@ $img = Html::img(str_replace('frontend', 'backend', $model->getAssetUrl()), ['cl
         <!-- User Image -->
         <div class="card border">
             <figure class="figure">
-                <?= Html::img(str_replace('frontend', 'backend', $model->getAssetUrl()), ['class' => 'img-fluid w-100 rounded', 'alt' => 'alt image']); ?>
+                <?= Html::img((FileDisplayService::resolvePublicUrl($model->base_url, $model->path) ?? Yii::getAlias('@web/themes/bootstrap4news/assets/img/news-350x223-1.jpg')), ['class' => 'img-fluid w-100 rounded', 'alt' => 'alt image']); ?>
             </figure>
 
             <!-- Figure Caption -->
             <figcaption class="figure-caption text-center">
-                <span class="badge badge-primary"><?= $model->title; ?></span>
+                <span class="badge badge-primary"><?= Html::encode($model->title); ?></span>
             </figcaption>
         </div>
+        <?= $this->render('/layouts/_profile-socials', ['accounts' => $model->authorSocialAccounts]) ?>
         <!-- End User Image -->
 
         <!-- Sidebar Navigation -->
@@ -58,9 +56,9 @@ $img = Html::img(str_replace('frontend', 'backend', $model->getAssetUrl()), ['cl
 
             <?php
             foreach ($categories as $i => $categoryModel) {
-                if ($categoryModel->countAuthorBlog($model->id) > 0) {
+                if ((int) ($categoryCounts[$categoryModel->id]['total'] ?? 0) > 0) {
                     $activeCategory = ($categoryTitle == $categoryModel->title) ? 'active' : '';
-                    $linkTextStyle = ($categoryTitle == $categoryModel->title) ? '<span class="text-white">' . $categoryModel->title . '</span>' : $categoryModel->title;
+                    $linkTextStyle = ($categoryTitle == $categoryModel->title) ? '<span class="text-white">' . Html::encode($categoryModel->title) . '</span>' : Html::encode($categoryModel->title);
                     $badgeColor = ($categoryTitle == $categoryModel->title) ? 'badge-primary' : 'badge-secondary';
                     ?>
                     <span class="list-group-item <?= $activeCategory; ?>">
@@ -73,7 +71,7 @@ $img = Html::img(str_replace('frontend', 'backend', $model->getAssetUrl()), ['cl
                             'cat' => $categoryModel->id
                         ])); ?>
                     </span>
-                    <span class="badge <?= $badgeColor; ?> float-right"><?= $categoryModel->countAuthorBlog($model->id); ?></span>
+                    <span class="badge <?= $badgeColor; ?> float-right"><?= (int) ($categoryCounts[$categoryModel->id]['total'] ?? 0); ?></span>
                 </span>
                     <?php
                 }
@@ -92,7 +90,7 @@ $img = Html::img(str_replace('frontend', 'backend', $model->getAssetUrl()), ['cl
             <!-- Panel Header -->
             <div class="card-header bg-light d-flex align-items-center justify-content-between">
                 <h3 class="h6 mb-0">
-                    <i class="icon-briefcase mr-2"></i> Posting <?= $categoryTitle ?>
+                    <i class="icon-briefcase mr-2"></i> Posting <?= Html::encode($categoryTitle) ?>
                 </h3>
             </div>
 
@@ -125,7 +123,6 @@ $img = Html::img(str_replace('frontend', 'backend', $model->getAssetUrl()), ['cl
 
                     // Pager list container, adding the pagination class for Bootstrap
                     'linkContainerOptions' => [
-                        'tag' => 'ul',
                         'class' => 'pagination', // Bootstrap 4 pagination class
                     ],
 

@@ -2,22 +2,27 @@
 
 /**
  * @var ActiveDataProvider $dataProvider
+ * @var frontend\models\search\ArticleSearch $searchModel
  */
 
-use common\helpers\MetaHelper;
 use yii\data\ActiveDataProvider;
+use yii\helpers\Html;
 use yii\widgets\ListView;
 
 $this->title = Yii::t('app', 'Articles');
-MetaHelper::setMetaTags();
+$this->params['removeContentTopPadding'] = true;
 ?>
 
-<?php // echo $this->render('_search', ['model' => $searchModel]);?>
+<h1 class="sr-only"><?= Html::encode($this->title) ?></h1>
+
+<?= $this->render('_search', ['model' => $searchModel]) ?>
 
 <?php
 echo ListView::widget([
     'dataProvider' => $dataProvider,
     'summary' => '',
+    'emptyText' => Html::encode(Yii::t('app', 'No articles found.')),
+    'emptyTextOptions' => ['class' => 'col-12 text-muted py-3'],
     'options' => [
         'class' => 'row', // Bootstrap 4 grid row
     ],
@@ -50,7 +55,7 @@ echo ListView::widget([
         'disabledPageCssClass' => 'page-link page-item disabled',
 
         // Customzing CSS class for navigating link
-        'pageCssClass' => ['class' => 'page-item'],
+        'pageCssClass' => 'page-item',
         'prevPageCssClass' => 'page-item',
         'nextPageCssClass' => 'page-item',
         'firstPageCssClass' => 'page-first',

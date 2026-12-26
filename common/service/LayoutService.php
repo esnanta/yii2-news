@@ -2,27 +2,15 @@
 
 namespace common\service;
 
-use common\models\ArticleCategory;
-use common\models\KeyStorageItem;
-use common\models\Office;
-use common\models\OfficeSocialAccount;
 use common\models\Page;
-use common\models\WidgetImage;
-use yii\db\ActiveRecord;
+use common\models\project\ArticleCategory;
+use common\models\project\Office;
+use common\models\project\OfficeSocialAccount;
+use common\models\project\WidgetImage;
 use yii\helpers\Html;
 
 class LayoutService
 {
-    private const CACHE_KEY_APP_NAME = 'layout:frontend:app-name';
-    private const CACHE_KEY_META_DESCRIPTION = 'layout:frontend:meta-description';
-    private const CACHE_KEY_META_KEYWORDS = 'layout:frontend:meta-keywords';
-
-    private const KEY_STORAGE_CACHE_MAP = [
-        'frontend.app.name' => [self::CACHE_KEY_APP_NAME],
-        'frontend.meta.description' => [self::CACHE_KEY_META_DESCRIPTION],
-        'frontend.meta.keywords' => [self::CACHE_KEY_META_KEYWORDS],
-    ];
-
     public static function getLayoutData(
         string $logo1Width = '200px',
         string $logo1Height = '60px',
@@ -35,6 +23,8 @@ class LayoutService
         return [
             'office' => $office,
             'categories' => self::getCategories($officeId),
+            'publishedPages' => Page::find()->published()->select(['slug', 'title'])
+                ->orderBy(['id' => SORT_ASC])->asArray()->all(),
             'officeSocialAccount' => self::getSocialLinks($officeId),
             'logo1Image' => self::getLogo1($logo1Width, $logo1Height),
             'logo2Image' => self::getLogo2($logo2Width, $logo2Height),
@@ -69,47 +59,18 @@ class LayoutService
 
     public static function getAppName(): string
     {
-        $cacheKey = self::CACHE_KEY_APP_NAME;
-
-        return \Yii::$app->cache->getOrSet($cacheKey, static function () {
-            $model = KeyStorageItem::find(['value'])
-                ->where(['key' => 'frontend.app.name'])
-                ->one()
-            ;
-
-            $name = strip_tags((string) ($model->value ?? ''));
-
-            return '' !== trim($name) ? $name : \Yii::$app->name;
-        }, 86400); // 24 hours
+        $name = trim(strip_tags((string) \Yii::$app->keyStorage->get('frontend.app.name', null, false)));
+        return $name !== '' ? $name : \Yii::$app->name;
     }
 
     public static function getDescription(): string
     {
-        return \Yii::$app->cache->getOrSet(self::CACHE_KEY_META_DESCRIPTION, static function () {
-            $model = KeyStorageItem::find(['value'])
-                ->where(['key' => 'frontend.meta.description'])
-                ->one()
-            ;
-
-            return strip_tags((string) ($model->value ?? ''));
-        }, 86400); // 24 hours
+        return strip_tags((string) \Yii::$app->keyStorage->get('frontend.meta.description', null, false));
     }
 
     public static function getKeyWord(): string
     {
-        return \Yii::$app->cache->getOrSet(self::CACHE_KEY_META_KEYWORDS, static function () {
-            $model = KeyStorageItem::find(['value'])
-                ->where(['key' => 'frontend.meta.keywords'])
-                ->one()
-            ;
-
-            return strip_tags((string) ($model->value ?? ''));
-        }, 86400); // 24 hours
-    }
-
-    public static function getAbout(): ActiveRecord|array|null
-    {
-        return Page::find()->where(['slug' => 'about'])->one();
+        return strip_tags((string) \Yii::$app->keyStorage->get('frontend.meta.keywords', null, false));
     }
 
     public static function getOffice(): ?Office
@@ -145,22 +106,17 @@ class LayoutService
 
         $accounts = OfficeSocialAccount::find()
             ->with('platform')
-            ->where(['office_id' => $officeId, 'is_visible' => 1])
+            ->where(['office_id' => $officeId, 'is_visible' => OfficeSocialAccount::FLAG_YES])
             ->orderBy(['sequence' => SORT_ASC, 'id' => SORT_ASC])
             ->all()
         ;
 
         $items = [];
         foreach ($accounts as $account) {
-            $url = trim((string) ($account->profile_url ?: $account->description));
-            if ('' === $url) {
-                continue;
+            $link = self::getSocialLink($account->profile_url ?: $account->description, $account->platform?->code);
+            if ($link !== null) {
+                $items[] = (object) ['title' => $link['icon'], 'description' => $link['url']];
             }
-
-            $items[] = (object) [
-                'title' => self::resolveSocialIconClass($account),
-                'description' => $url,
-            ];
         }
 
         return $items;
@@ -205,34 +161,18 @@ class LayoutService
         return $model instanceof WidgetImage ? $model : null;
     }
 
-    /**
-     * Invalidate layout metadata cache that depends on key_storage_item values.
-     */
-    public static function invalidateByKeyStorageKey(string $key): void
+    public static function getSocialLink(?string $url, ?string $platform): ?array
     {
-        foreach (self::KEY_STORAGE_CACHE_MAP[$key] ?? [] as $cacheKey) {
-            self::deleteCacheKeyFromAvailableComponents($cacheKey);
+        $url = trim((string) $url);
+        if (!filter_var($url, FILTER_VALIDATE_URL)
+            || !in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true)) {
+            return null;
         }
-    }
 
-    private static function deleteCacheKeyFromAvailableComponents(string $cacheKey): void
-    {
-        foreach (['cache', 'frontendCache'] as $componentId) {
-            if (!\Yii::$app->has($componentId)) {
-                continue;
-            }
-
-            \Yii::$app->get($componentId)->delete($cacheKey);
-        }
-    }
-
-    private static function resolveSocialIconClass(OfficeSocialAccount $account): string
-    {
-        $code = strtolower((string) ($account->platform->code ?? ''));
         $map = [
             'facebook' => 'fab fa-facebook-f',
             'twitter' => 'fab fa-twitter',
-            'x' => 'fab fa-x-twitter',
+            'x' => 'fab fa-twitter',
             'instagram' => 'fab fa-instagram',
             'linkedin' => 'fab fa-linkedin-in',
             'youtube' => 'fab fa-youtube',
@@ -241,6 +181,6 @@ class LayoutService
             'whatsapp' => 'fab fa-whatsapp',
         ];
 
-        return $map[$code] ?? 'fas fa-link';
+        return ['url' => $url, 'icon' => $map[strtolower((string) $platform)] ?? 'fas fa-link'];
     }
 }

@@ -4,8 +4,10 @@ namespace backend\modules\file\controllers;
 
 use backend\modules\file\models\search\FileStorageItemSearch;
 use common\models\FileStorageItem;
+use common\validators\UploadRules;
 use trntv\filekit\actions\DeleteAction;
 use trntv\filekit\actions\UploadAction;
+use Yii;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
 use yii\web\Controller;
@@ -13,6 +15,8 @@ use yii\web\NotFoundHttpException;
 
 class StorageController extends Controller
 {
+
+    /** @inheritdoc */
     public function behaviors()
     {
         return [
@@ -26,12 +30,21 @@ class StorageController extends Controller
         ];
     }
 
+    /** @inheritdoc */
     public function actions()
     {
         return [
             'upload' => [
                 'class' => UploadAction::class,
                 'deleteRoute' => 'upload-delete',
+                'validationRules' => UploadRules::attachments(),
+                'disableCsrf' => false,
+            ],
+            'upload-image' => [
+                'class' => UploadAction::class,
+                'deleteRoute' => 'upload-delete',
+                'validationRules' => UploadRules::images(),
+                'disableCsrf' => false,
             ],
             'upload-delete' => [
                 'class' => DeleteAction::class,
@@ -41,16 +54,8 @@ class StorageController extends Controller
                 'fileparam' => 'file',
                 'responseUrlParam' => 'filelink',
                 'multiple' => false,
-                'disableCsrf' => true,
-                'uploadPath' => 'article',
-            ],
-            'upload-imperavi-page' => [
-                'class' => UploadAction::class,
-                'fileparam' => 'file',
-                'responseUrlParam' => 'filelink',
-                'multiple' => false,
-                'disableCsrf' => true,
-                'uploadPath' => 'page',
+                'validationRules' => UploadRules::images(),
+                'disableCsrf' => false,
             ],
         ];
     }
@@ -61,7 +66,7 @@ class StorageController extends Controller
     public function actionIndex()
     {
         $searchModel = new FileStorageItemSearch();
-        $dataProvider = $searchModel->search(\Yii::$app->request->queryParams);
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
         $dataProvider->sort = [
             'defaultOrder' => ['created_at' => SORT_DESC],
         ];
@@ -81,7 +86,7 @@ class StorageController extends Controller
     }
 
     /**
-     * @param int $id
+     * @param integer $id
      *
      * @return mixed
      */
@@ -93,7 +98,7 @@ class StorageController extends Controller
     }
 
     /**
-     * @param int $id
+     * @param integer $id
      *
      * @return mixed
      */
@@ -105,18 +110,17 @@ class StorageController extends Controller
     }
 
     /**
-     * @param int $id
+     * @param integer $id
      *
      * @return FileStorageItem the loaded model
-     *
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)
     {
         if (($model = FileStorageItem::findOne($id)) !== null) {
             return $model;
+        } else {
+            throw new NotFoundHttpException('The requested page does not exist.');
         }
-
-        throw new NotFoundHttpException('The requested page does not exist.');
     }
 }
