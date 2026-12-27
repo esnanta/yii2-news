@@ -11,7 +11,7 @@ Setup and upgrade show the selected database at the interactive confirmation. Fo
 
 For isolated tests, use `php tests/bin/yii project/setup --interactive=0` after checking that the configured test database is disposable. The test entry point selects the configured test connection.
 
-The existing Makefile and taskctl setup entry points call starter-kit `app/setup`. Run `project/setup` directly for a complete News installation, including on hosting. For recovery after a failed upgrade, follow the [migration recovery instructions](installation-project.md#migration-recovery).
+The existing Makefile and taskctl setup entry points call starter-kit `app/setup`. Run `project/setup` directly for a complete News installation, including on hosting. For recovery after a failed upgrade, follow the [migration recovery instructions](../README.md#migration-recovery).
 
 ## Optional dummy data
 
