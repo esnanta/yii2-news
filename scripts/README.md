@@ -279,7 +279,10 @@ Or:
 bash scripts/hosting/deploy.sh
 ```
 
-Select a dedicated public directory relative to HOME and confirm. Deployment
+Select the public DocumentRoot relative to HOME (e.g. `/public_html`,
+`/public_html/news` or `/news.example.com`) and confirm. Using `/public_html`
+shows a warning because it is usually the main domain DocumentRoot. Back up
+existing files before continuing. Target safety checks still apply. Deployment
 does not install dependencies, initialize or migrate the database, or
 configure system Apache. If Bash is unavailable, use the hosting panel to
 publish only the frontend, backend and storage web roots, configure routing
