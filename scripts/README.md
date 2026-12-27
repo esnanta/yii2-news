@@ -164,20 +164,22 @@ Or install Taskctl manually from its official release. Skip if using direct comm
 ### 5.2 Install Hosting Tools
 
 ```bash
-taskctl -c scripts/taskctl.hosting.yaml run tools:install
+taskctl -c scripts/taskctl.hosting.yaml run tools:install &&
+source scripts/hosting/activate-tools.sh
 ```
 
 Or:
 
 ```bash
-bash scripts/hosting/install-tools.sh
+bash scripts/hosting/install-tools.sh &&
+source scripts/hosting/activate-tools.sh
 ```
 
 Or provision PHP, Composer, Node and npm through the hosting panel. If Node.js is below 24, the installer installs Node.js 24 and bundled npm under `$HOME/.local` without replacing system tools.
 
 #### Activate Hosting Tools
 
-The hosting install, check, dependency and asset-build tasks use `activate-tools.sh` automatically. For direct commands, activate tools in the current Bash shell:
+The commands above activate tools in the current Bash shell after successful installation. Hosting tasks also activate tools internally. If using the hosting panel or starting a new shell, activate account-local tools when needed:
 
 ```bash
 source scripts/hosting/activate-tools.sh
