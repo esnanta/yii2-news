@@ -12,8 +12,7 @@ use yii\web\YiiAsset;
  */
 class Bootstrap4news extends AssetBundle
 {
-    public $basePath = '@webroot/themes/bootstrap4news/assets';
-    public $baseUrl = '@web/themes/bootstrap4news/assets';
+    public $sourcePath = '@frontend/web/themes/bootstrap4news/assets';
 
     public $css = [
         'https://fonts.googleapis.com/css?family=Montserrat:400,600&display=swap',
