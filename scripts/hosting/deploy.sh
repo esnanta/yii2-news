@@ -118,7 +118,7 @@ index_template="$repo/scripts/hosting/index-template.php"
 select_target() {
     local input part current answer
     local -a parts
-    printf 'Deployment directory relative to HOME (e.g. /public_html/example or /app.example.com): ' >&2
+    printf 'Deployment directory relative to HOME (e.g. /public_html, /public_html/example or /app.example.com): ' >&2
     IFS= read -r input || fail 'Deployment directory is required'
     [[ "$input" =~ ^/?[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*/?$ ]] || fail 'Invalid deployment directory'
     input=${input#/}
@@ -126,8 +126,12 @@ select_target() {
     IFS=/ read -r -a parts <<< "$input"
     case "${parts[0]}" in
         repositories|etc|logs|mail|tmp|bin|ssl|access-logs|lscache) fail 'Private hosting directory is not a deployment target' ;;
-        public_html) [[ ${#parts[@]} -ge 2 ]] || fail 'Select a dedicated directory below public_html' ;;
-        *) [[ "${parts[0]}" == *.* ]] || fail 'Select a subdomain DocumentRoot or a directory below public_html' ;;
+        public_html)
+            if [[ ${#parts[@]} -eq 1 ]]; then
+                printf 'Warning: public_html is usually the main domain DocumentRoot. Ensure it is intended for this application and back up existing files before continuing.\n' >&2
+            fi
+            ;;
+        *) [[ "${parts[0]}" == *.* ]] || fail 'Select public_html, a subdomain DocumentRoot or a directory below public_html' ;;
     esac
     current="$hosting_root"
     for part in "${parts[@]}"; do

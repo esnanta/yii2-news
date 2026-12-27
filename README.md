@@ -58,7 +58,7 @@ cd yii2-news
 make env
 ```
 
-Follow the [project installation guide](docs/project/installation-project.md#1-local-installation) to configure `.env`, install dependencies, initialize a fresh database with `php console/yii project/setup`, and serve the site with Apache at `http://news.localhost/`.
+Follow the [project installation guide](scripts/README.md#3-local-development) to configure `.env`, install dependencies, initialize a fresh database with `php console/yii project/setup`, and serve the site with Apache at `http://news.localhost/`.
 
 ## Default accounts
 
@@ -66,11 +66,11 @@ See the [seeded development accounts](docs/installation.md#default-accounts). Ch
 
 ## Shared hosting deployment
 
-Use `project/setup` for a fresh database and `project/migrate` for an existing installation. Follow the [shared hosting instructions](docs/project/installation-project.md#3-shared-hosting) and the [deployment scripts guide](scripts/README.md).
+Use `project/setup` for a fresh database and `project/migrate` for an existing installation. Follow the [shared hosting instructions](scripts/README.md#4-shared-hosting).
 
 ## Documentation
 
-- [Project installation](docs/project/installation-project.md)
+- [Installation and deployment](scripts/README.md)
 - [Project console commands](docs/project/console.md)
 - [Configuration](docs/configuration.md), [components](docs/components.md), and [testing](docs/testing.md)
 
