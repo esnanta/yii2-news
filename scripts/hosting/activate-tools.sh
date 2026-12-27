@@ -5,3 +5,13 @@ case "${PATH-}" in
     *) export PATH="$HOME/.local/bin${PATH:+:$PATH}" ;;
 esac
 hash -r
+
+if command -v node >/dev/null 2>&1; then
+    printf 'Node.js: '
+    node -v || printf 'unavailable\n'
+fi
+
+if command -v npm >/dev/null 2>&1; then
+    printf 'npm: '
+    npm -v || printf 'unavailable\n'
+fi
