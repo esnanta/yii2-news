@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-export PATH="$HOME/.local/bin:$PATH"
+source "$(dirname -- "${BASH_SOURCE[0]}")/activate-tools.sh"
 cd "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 php scripts/check-tools.php
 composer --version
