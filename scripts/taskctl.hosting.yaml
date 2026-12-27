@@ -6,6 +6,12 @@ tasks:
   tools:check:
     command: bash scripts/hosting/check-tools.sh
 
+  dependencies:install:
+    command: bash -c 'source scripts/hosting/activate-tools.sh && composer install --no-dev --prefer-dist --optimize-autoloader && HUSKY=0 npm ci --include=dev'
+
+  assets:build:
+    command: bash -c 'source scripts/hosting/activate-tools.sh && npm run build'
+
   env:check-install:
     command: php scripts/hosting/check-env.php install
 

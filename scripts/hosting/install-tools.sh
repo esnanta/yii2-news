@@ -7,7 +7,7 @@ fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 [[ $(id -u) != 0 ]] || fail 'Run as the hosting account, not root'
 home=$(cd "${HOME:?HOME must be set}" && pwd -P)
 bin="$home/.local/bin"
-export PATH="$bin:$PATH"
+source "$(dirname -- "${BASH_SOURCE[0]}")/activate-tools.sh"
 
 for tool in php curl mktemp install sha256sum tar awk uname id mkdir chmod rm mv ln find cmp readlink; do
     command -v "$tool" >/dev/null || fail "$tool is required"
@@ -98,5 +98,5 @@ printf '\nHosting CLI tools available (database and web server require separate 
 composer --version --no-ansi
 node --version
 npm --version
-printf '\nAdd this to your current shell and login profile if needed:\n'
-printf '%s\n' 'export PATH="$HOME/.local/bin:$PATH"'
+printf '\nFor direct commands, activate tools in your current shell:\n'
+printf '%s\n' 'source scripts/hosting/activate-tools.sh'

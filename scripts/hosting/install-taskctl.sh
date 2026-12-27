@@ -7,7 +7,7 @@ fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 [[ $(id -u) != 0 ]] || fail 'Run as the hosting account, not root'
 home=$(cd "${HOME:?HOME must be set}" && pwd -P)
 bin="$home/.local/bin"
-export PATH="$bin:$PATH"
+source "$(dirname -- "${BASH_SOURCE[0]}")/activate-tools.sh"
 
 for tool in curl mktemp install sha256sum tar awk uname id mkdir rm chmod; do
     command -v "$tool" >/dev/null || fail "$tool is required"
@@ -52,4 +52,4 @@ else
     install -m 0755 "$tmp/taskctl" "$bin/taskctl"
 fi
 
-printf '%s\n' 'Add $HOME/.local/bin to PATH before running Taskctl.'
+printf '%s\n' 'Run source scripts/hosting/activate-tools.sh before running Taskctl.'

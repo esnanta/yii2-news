@@ -97,4 +97,4 @@ MySQL can commit schema changes individually. If a migration fails during a sche
 
 ## 3. Shared hosting
 
-Follow section 5 of the reusable guide. Use project/setup for a fresh News database and project/migrate for an existing database. Publish only after successful migration and asset build. No local Apache tasks on hosting.
+Follow section 5 of the reusable guide. Use its hosting `dependencies:install` and `assets:build` tasks, or the documented direct commands with `source scripts/hosting/activate-tools.sh`. Use project/setup for a fresh News database and project/migrate for an existing database. Publish only after successful migration and asset build. No local Apache tasks on hosting.
