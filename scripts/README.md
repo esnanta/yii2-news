@@ -151,7 +151,7 @@ Optional:
 
 ```bash
 bash scripts/hosting/install-taskctl.sh &&
-export PATH="$HOME/.local/bin:$PATH"
+source scripts/hosting/activate-tools.sh
 ```
 
 Or install Taskctl manually from its official release. Skip if using direct commands.
@@ -168,11 +168,13 @@ Or:
 bash scripts/hosting/install-tools.sh
 ```
 
-Or provision PHP, Composer, Node and npm through the hosting panel. The installer does not change system PHP.
+Or provision PHP, Composer, Node and npm through the hosting panel. The installer does not change system PHP or Node.js. Hosting tasks activate account-local tools automatically. For direct commands in the current shell, run:
 
 ```bash
-export PATH="$HOME/.local/bin:$PATH"
+source scripts/hosting/activate-tools.sh
 ```
+
+Repeat after a new login if needed. Taskctl cannot change the parent shell PATH.
 
 ### 5.3 Check Hosting Tools
 
@@ -200,9 +202,19 @@ YII_DEBUG=0
 LINK_ASSETS=0
 ```
 
-4. Install dependencies as described in the
-   [manual installation guide](../docs/installation.md#manual-installation), using Composer
-   --no-dev for production and keeping npm build dependencies.
+4. Install production PHP dependencies and npm build dependencies:
+
+```bash
+taskctl -c scripts/taskctl.hosting.yaml run dependencies:install
+```
+
+Or:
+
+```bash
+source scripts/hosting/activate-tools.sh &&
+composer install --no-dev --prefer-dist --optimize-autoloader &&
+HUSKY=0 npm ci --include=dev
+```
 
 ### 5.5 Check Application Configuration
 
@@ -220,7 +232,19 @@ php scripts/hosting/check-env.php install
 
 Follow the setup and asset-build steps in the
 [manual installation guide](../docs/installation.md#manual-installation) for a fresh
-installation only. Before publication:
+installation only. Build assets for fresh or existing installations:
+
+```bash
+taskctl -c scripts/taskctl.hosting.yaml run assets:build
+```
+
+Or:
+
+```bash
+source scripts/hosting/activate-tools.sh && npm run build
+```
+
+Before publication:
 
 ```bash
 php scripts/hosting/check-env.php
@@ -249,12 +273,12 @@ Follow section 4.5 using HTTPS. Verify hosting PHP, private file protection and 
 ### 6.1 Update Dependencies
 
 Back up database and files, restrict access and verify target. Follow the dependency installation
-steps in the [manual installation guide](../docs/installation.md#manual-installation).
+steps in the [manual installation guide](../docs/installation.md#manual-installation) for local development or section 5.4 for hosting.
 
 ### 6.2 Build Assets
 
 Follow the asset-build step in the
-[manual installation guide](../docs/installation.md#manual-installation).
+[manual installation guide](../docs/installation.md#manual-installation) for local development or section 5.5 for hosting.
 
 ### 6.3 Update Database
 
@@ -300,6 +324,8 @@ Run `apache:debug-runtime` after local setup when PHP-FPM runs as `www-data`. It
 ```bash
 taskctl -c scripts/taskctl.hosting.yaml run tools:install
 taskctl -c scripts/taskctl.hosting.yaml run tools:check
+taskctl -c scripts/taskctl.hosting.yaml run dependencies:install
+taskctl -c scripts/taskctl.hosting.yaml run assets:build
 taskctl -c scripts/taskctl.hosting.yaml run env:check-install
 taskctl -c scripts/taskctl.hosting.yaml run env:check
 taskctl -c scripts/taskctl.hosting.yaml run hosting:deploy
@@ -332,3 +358,4 @@ Review the rendered configuration and publisher assumptions. Test fresh installa
 3. Apache 503: check the FPM socket and service.
 4. Incorrect URLs: align the three host/base URL pairs with routing.
 5. Hosting refuses existing files: review the target; never delete unrelated files to bypass validation.
+6. Terminal still uses system Node.js: run `source scripts/hosting/activate-tools.sh` and check `node --version`.
