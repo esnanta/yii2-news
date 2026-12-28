@@ -301,15 +301,18 @@ and change default account passwords before allowing public access.
 
 Back up the database (including both migration history tables) and uploaded
 files, restrict access and pause application writes. Verify the target
-checkout and database, then pull the approved changes on its existing branch.
-Review .env compatibility without replacing it. Never run fresh setup.
+checkout and database. Use the approved application revision; review .env
+compatibility without replacing it. If using an existing database with a new
+.env, configure it first as described in the relevant installation section.
+Never run fresh setup. The key-generation command below replaces only
+`<generated_key>` placeholders and preserves existing keys.
 
 ### Local Development
 
 ```bash
-git pull --ff-only &&
 taskctl -c scripts/taskctl.local.yaml run tools:check &&
 taskctl install &&
+php console/yii app/set-keys &&
 taskctl -c scripts/taskctl.project.yaml run project:migrate &&
 npm run build
 ```
@@ -317,10 +320,10 @@ npm run build
 Or:
 
 ```bash
-git pull --ff-only &&
 bash scripts/local/check-tools.sh &&
 composer install &&
 npm ci &&
+php console/yii app/set-keys &&
 php console/yii project/migrate &&
 npm run build
 ```
@@ -332,10 +335,10 @@ configure URLs and follow the Apache steps without running fresh setup.
 ### Shared Hosting
 
 ```bash
-git pull --ff-only &&
 taskctl -c scripts/taskctl.hosting.yaml run tools:check &&
 taskctl -c scripts/taskctl.hosting.yaml run dependencies:install &&
 taskctl -c scripts/taskctl.hosting.yaml run env:check-install &&
+php console/yii app/set-keys &&
 taskctl -c scripts/taskctl.project.yaml run project:migrate &&
 taskctl -c scripts/taskctl.hosting.yaml run assets:build &&
 taskctl -c scripts/taskctl.hosting.yaml run env:check
@@ -344,12 +347,12 @@ taskctl -c scripts/taskctl.hosting.yaml run env:check
 Or:
 
 ```bash
-git pull --ff-only &&
 source scripts/hosting/activate-tools.sh &&
 bash scripts/hosting/check-tools.sh &&
 composer install --no-dev --prefer-dist --optimize-autoloader &&
 HUSKY=0 npm ci --include=dev &&
 php scripts/hosting/check-env.php install &&
+php console/yii app/set-keys &&
 php console/yii project/migrate &&
 npm run build &&
 php scripts/hosting/check-env.php
