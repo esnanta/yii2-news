@@ -2,18 +2,22 @@
 
 namespace common\behaviors;
 
+use Random\RandomException;
 use yii\base\Behavior;
 use yii\db\ActiveRecord;
 
 class UuidBehavior extends Behavior
 {
-    public $attribute = 'uuid';
+    public string $attribute = 'uuid';
 
     public function events(): array
     {
         return [ActiveRecord::EVENT_BEFORE_INSERT => 'assignUuid'];
     }
 
+    /**
+     * @throws RandomException
+     */
     public function assignUuid(): void
     {
         if ($this->owner->{$this->attribute} !== null && $this->owner->{$this->attribute} !== '') {

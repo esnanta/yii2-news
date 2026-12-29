@@ -7,6 +7,8 @@ use project\modules\generator\_gii\crud\Generator as CrudGenerator;
 use project\modules\generator\_gii\model\Generator as ModelGenerator;
 use RuntimeException;
 use Yii;
+use yii\base\InvalidConfigException;
+use yii\base\NotSupportedException;
 use yii\db\ActiveRecord;
 use yii\db\Schema;
 use yii\helpers\Inflector;
@@ -16,8 +18,12 @@ use yii\web\Controller;
 /** Configure shared Gii templates for the selected backend resources. */
 final class ReferenceCrudGenerator
 {
-    public const RESOURCE_PREFIX = 'Backend CRUD ';
+    public const string RESOURCE_PREFIX = 'Backend CRUD ';
 
+    /**
+     * @throws NotSupportedException
+     * @throws InvalidConfigException
+     */
     public function renderBackend(
         ModelGenerator $models,
         ?string $selection,
@@ -55,7 +61,7 @@ final class ReferenceCrudGenerator
             }
             $contract = $models->persistenceContract($schema);
             $baseController = $contract['controllerBaseClass'] ?? $config['plainControllerClass'] ?? Controller::class;
-            $lock = (new $model())->optimisticLock();
+            $lock = new $model()->optimisticLock();
             if (($contract !== null && !is_subclass_of($model, $contract['modelBaseClass']))
                 || $lock !== ($contract['lockAttribute'] ?? null)
                 || (($lock !== null) !== isset($contract['versionField']))) {
@@ -65,7 +71,7 @@ final class ReferenceCrudGenerator
                 || !method_exists($baseController, 'checkAccess') || !method_exists($baseController, 'flashSuccess'))) {
                 throw new RuntimeException("CRUD base controller $baseController must provide checkAccess() and flashSuccess().");
             }
-            if ($lock !== null && !method_exists($baseController, 'requireExpectedVersion')) {
+            if (!method_exists($baseController, 'requireExpectedVersion')) {
                 throw new RuntimeException("CRUD base controller $baseController must validate submitted versions.");
             }
             if ($mode !== 'ordinary' && $contract === null) {

@@ -4,8 +4,8 @@ namespace common\behaviors;
 
 use Yii;
 use yii\base\Behavior;
+use yii\base\InvalidConfigException;
 use yii\db\ActiveRecord;
-
 class AuditBehavior extends Behavior
 {
     public function events(): array
@@ -16,6 +16,9 @@ class AuditBehavior extends Behavior
         ];
     }
 
+    /**
+     * @throws InvalidConfigException
+     */
     public function recordCreation(): void
     {
         $this->owner->created_at = gmdate('Y-m-d H:i:s');
@@ -32,6 +35,9 @@ class AuditBehavior extends Behavior
         $this->owner->updated_by = self::currentActorId();
     }
 
+    /**
+     * @throws InvalidConfigException
+     */
     public static function currentActorId(): ?int
     {
         $app = Yii::$app;

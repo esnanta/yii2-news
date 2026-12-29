@@ -8,10 +8,15 @@ use yii\web\Controller;
 use yii\web\BadRequestHttpException;
 use yii\web\ConflictHttpException;
 use yii\web\ForbiddenHttpException;
+use yii\web\MethodNotAllowedHttpException;
 
 class BaseController extends Controller
 {
-    public function beforeAction($action)
+    /**
+     * @throws BadRequestHttpException
+     * @throws MethodNotAllowedHttpException
+     */
+    public function beforeAction($action): bool
     {
         // Enforce the CRUD method contract even if a subclass replaces behaviors().
         $methods = [
@@ -23,13 +28,16 @@ class BaseController extends Controller
         ];
         if (isset($methods[$action->id]) && !in_array(Yii::$app->request->method, $methods[$action->id], true)) {
             Yii::$app->response->headers->set('Allow', implode(', ', $methods[$action->id]));
-            throw new \yii\web\MethodNotAllowedHttpException();
+            throw new MethodNotAllowedHttpException();
         }
 
         return parent::beforeAction($action);
     }
 
-    /** Validate an explicitly submitted version without rebasing the loaded model. */
+    /** Validate an explicitly submitted version without rebasing the loaded model.
+     * @throws BadRequestHttpException
+     * @throws ConflictHttpException
+     */
     protected function requireExpectedVersion(BaseActiveRecord $model, mixed $value): int
     {
         if (!BaseActiveRecord::isValidLockVersion($value)) {
@@ -50,6 +58,9 @@ class BaseController extends Controller
         ]);
     }
 
+    /**
+     * @throws ForbiddenHttpException
+     */
     protected function checkAccess(string $permission, $model = null): void
     {
         if (Yii::$app->user->isGuest || !Yii::$app->user->can($permission, $model === null ? [] : ['model' => $model])) {

@@ -15,10 +15,14 @@ use yii\console\ExitCode;
 use yii\db\ActiveQuery;
 use yii\db\ActiveRecord;
 
-/** Generate project models and CRUD scaffolds with Yii Gii. */
+/**
+ * Generate project models and CRUD scaffolds with Yii Gii.
+ *
+ * @noinspection PhpUnused Yii resolves controllers and actions dynamically.
+ */
 class GeneratorController extends Controller
 {
-    private const FOUNDATION = 'Shared foundation';
+    private const string FOUNDATION = 'Shared foundation';
 
     public bool $dryRun = false;
     public bool $force = false;
@@ -45,7 +49,7 @@ class GeneratorController extends Controller
     /** Check the existing project base classes and persistence behaviors. */
     public function actionBase(): int
     {
-        return $this->generate(fn (): array => [self::FOUNDATION => (new BaseGenerator())->preview()]);
+        return $this->generate(fn (): array => [self::FOUNDATION => new BaseGenerator()->preview()]);
     }
 
     /** List logical table names eligible for model generation in the configured database. */
@@ -60,7 +64,7 @@ class GeneratorController extends Controller
             return ExitCode::OK;
         } catch (RuntimeException $exception) {
             $this->stderr($exception->getMessage() . PHP_EOL);
-        } catch (Throwable $exception) {
+        } catch (Throwable) {
             $this->stderr("Table discovery failed. Check the configured database connection and schema.\n");
         }
         return ExitCode::UNSPECIFIED_ERROR;
@@ -130,7 +134,7 @@ class GeneratorController extends Controller
             return ExitCode::UNSPECIFIED_ERROR;
         }
         return $this->generate(fn (): array =>
-            (new ReferenceCrudGenerator())->renderBackend(
+            new ReferenceCrudGenerator()->renderBackend(
                 $this->modelGenerator(),
                 $selection,
                 $mode,
@@ -148,12 +152,11 @@ class GeneratorController extends Controller
             $generator = $this->modelGenerator();
             $tables = $generator->selectTables($group, $selection);
             $groups = $generator->renderModels($tables, $searchOnly);
-            if (!$searchOnly) {
-                foreach ($tables as $table) {
-                    if ($generator->persistenceContract($generator->schemaForTable($table)) !== null) {
-                        return [self::FOUNDATION => (new BaseGenerator())->preview(), ...$groups];
-                    }
-                }
+            if (!$searchOnly && array_any(
+                $tables,
+                fn (string $table): bool => $generator->persistenceContract($generator->schemaForTable($table)) !== null
+            )) {
+                return [self::FOUNDATION => new BaseGenerator()->preview(), ...$groups];
             }
             return $groups;
         });
@@ -245,7 +248,7 @@ class GeneratorController extends Controller
                 $this->verifyFoundation();
             }
             foreach ($plans as $category => $plan) {
-                if (!$this->confirm('Write ' . count($plan) . ' files in ' . strtolower($category) . '?', false)) {
+                if (!$this->confirm('Write ' . count($plan) . ' files in ' . strtolower($category) . '?')) {
                     $this->stderr("Generation cancelled before writing files.\n");
                     return ExitCode::UNSPECIFIED_ERROR;
                 }
@@ -257,7 +260,7 @@ class GeneratorController extends Controller
             return ExitCode::OK;
         } catch (RuntimeException $exception) {
             $this->stderr($exception->getMessage() . PHP_EOL);
-        } catch (Throwable $exception) {
+        } catch (Throwable) {
             $this->stderr("Generation failed. Check the database connection, project schema and Gii templates.\n");
         }
         return ExitCode::UNSPECIFIED_ERROR;

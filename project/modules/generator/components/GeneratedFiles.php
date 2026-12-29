@@ -3,6 +3,7 @@
 namespace project\modules\generator\components;
 
 use RuntimeException;
+use yii\base\Exception;
 use yii\helpers\FileHelper;
 
 /** Plans changes inside a checkout and preserves application-owned files by default. */
@@ -42,7 +43,9 @@ final class GeneratedFiles
         return substr($path, strlen($this->root));
     }
 
-    /** Write only the reviewed changes if the file group still matches the preview. */
+    /** Write only the reviewed changes if the file group still matches the preview.
+     * @throws Exception
+     */
     public function write(array $planned): void
     {
         $changes = array_filter($planned, static fn (array $item): bool => in_array($item['operation'], ['create', 'replace', 'overwrite'], true));

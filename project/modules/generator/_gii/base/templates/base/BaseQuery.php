@@ -3,6 +3,7 @@
 namespace common\base;
 
 use yii\db\ActiveQuery;
+use yii\db\Query;
 
 /**
  * Query scopes for project tables with the shared soft-delete columns.
@@ -46,7 +47,7 @@ class BaseQuery extends ActiveQuery
         return $this->andWhere([$this->qualify('uuid') => $uuid]);
     }
 
-    public function prepare($builder)
+    public function prepare($builder): Query|ActiveQuery|BaseQuery
     {
         // Apply the scope to the prepared query, not the reusable ActiveQuery.
         $query = parent::prepare($builder);
