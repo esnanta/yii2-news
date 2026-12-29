@@ -5,7 +5,7 @@
 This guide covers manual installation, deployment, and updates for Yii2 News.
 For the original Yii2 Starter Kit procedures, see [Starter Kit installation](../docs/installation.md).
 
-Run commands in the terminal using either Taskctl (requires prior installation) or Bash. Run project commands from the repository root.
+Run commands in the terminal using either **Taskctl** (requires prior installation) or **Bash**.
 
 ## 2. Requirements
 
@@ -24,6 +24,7 @@ Run commands in the terminal using either Taskctl (requires prior installation) 
 For a new local installation:
 
 ```bash
+# use taskctl
 git clone --branch dev https://github.com/esnanta/yii2-news.git &&
 cd yii2-news &&
 taskctl -c project/taskctl.local.yaml run tools:check &&
@@ -33,25 +34,30 @@ make env
 Or:
 
 ```bash
+# use bash
 git clone --branch dev https://github.com/esnanta/yii2-news.git &&
 cd yii2-news &&
 bash project/local/check-tools.sh &&
 make env
 ```
 
-If Make is unavailable, use `test -f .env || cp .env.dist .env` instead of
-`make env`. For an existing checkout, skip cloning.
+### Configure Environment (env)
 
-### Configure Environment
-
-Create an empty local MySQL database and user. Edit `.env` with actual
-credentials. Replace existing URL assignments rather than adding duplicate keys.
+Ensure that both production and test databases exist and match the database settings in `.env`. Adjust the environment settings to match your local system configuration:
 
 ```dotenv
-DB_DSN=mysql:host=127.0.0.1;port=3306;dbname=news
-DB_USERNAME=news_user
-DB_PASSWORD=change-me
+YII_DEBUG=true
+YII_ENV=dev
+APP_MAINTENANCE=0
+LINK_ASSETS=true
 
+DB_DSN=mysql:host=127.0.0.1;port=3306;dbname=news
+DB_USERNAME=your_user_name
+DB_PASSWORD=change-me
+DB_TABLE_PREFIX=
+DB_CHARSET=utf8mb4
+
+# Single domain example
 FRONTEND_HOST_INFO=http://news.localhost
 FRONTEND_BASE_URL=
 BACKEND_HOST_INFO=http://news.localhost
@@ -60,9 +66,6 @@ STORAGE_HOST_INFO=http://news.localhost
 STORAGE_BASE_URL=/storage
 LINK_ASSETS=0
 ```
-
-Keep API and SMTP settings appropriate to the environment. The API is not
-published by the local Apache site.
 
 ### Install and Build Application
 
@@ -83,16 +86,19 @@ php console/yii project/setup &&
 npm run build
 ```
 
-Use `project/setup` for Yii2 News, not the Starter Kit `app/setup` or `local:build`.
-The Starter Kit Docker setup is not a verified News installation procedure.
+The [`project/setup`](console.md) command includes all Starter Kit
+[`app/setup`](../docs/console.md) operations and additional Yii2 News migrations.
+Together with `npm run build`, it replaces the Starter Kit
+[`local:build`](../taskctl.yaml) task.
 
-For optional sample content, see [dummy data](console.md#optional-dummy-data).
+For the original `app/setup` installation procedure, see the
+[Yii2 Starter Kit installation guide](../docs/installation.md#manual-installation).
 
 ### Configure Apache
 
-Preview the VirtualHost before installing it. The default FPM socket follows
-the CLI PHP minor version; pass an explicit /run/php/*.sock path to
-`php project/local/render-apache.php` if needed and verify FPM PHP/extensions.
+Preview the Apache VirtualHost configuration before installing it. By default, the PHP-FPM socket matches the PHP CLI version. If your PHP-FPM uses a different socket, specify its path when running `php project/local/render-apache.php`.
+
+Ensure that PHP-FPM uses the correct PHP version and required extensions.
 
 ```bash
 taskctl -c project/taskctl.local.yaml run apache:render
