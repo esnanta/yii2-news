@@ -140,27 +140,25 @@ Storage using an actual file under http://news.localhost/storage/.
 See [default accounts](../docs/installation.md#default-accounts) for initial login credentials.
 
 
-#### Troubleshooting: Yii2 Debug Toolbar
+#### Troubleshooting: Yii2 Debug Toolbar Permissions
 
-If the Yii2 Debug Toolbar does not appear or reports permission errors
-after configuring the Apache VirtualHost, check the debug runtime directory
-permissions.
+In the development environment (`YII_ENV=dev` and `YII_DEBUG=true`),
+the Yii2 Debug Toolbar may not appear or may report permission errors
+after configuring the Apache VirtualHost.
 
-This issue may occur in the development environment (`YII_ENV=dev` and
-`YII_DEBUG=true`) when PHP-FPM runs as `www-data` without write access
-to the debug runtime directories.
+This known issue can occur when PHP-FPM runs as `www-data` without
+write access to the debug runtime directories.
 
-To resolve this issue, run one of the following commands (requires `setfacl`):
+To fix the directory permissions (requires `setfacl`):
 
 ```bash
-taskctl -c project/taskctl.local.yaml run apache:debug-runtime
+taskctl -c project/taskctl.local.yaml run apache:fix-debug-toolbar-permissions
 ```
 
 Or:
 
 ```bash
-mkdir -p frontend/runtime/debug backend/runtime/debug &&
-setfacl -m u:www-data:rwx frontend/runtime/debug backend/runtime/debug
+bash project/local/fix-debug-toolbar-permissions.sh
 ```
 
 Refresh the application and verify that the Yii2 Debug Toolbar appears
