@@ -109,11 +109,6 @@ Or:
 bash project/local/install-apache.sh
 ```
 
-Review the generated hostname, repository paths, and PHP-FPM socket,
-then confirm the installation. The installer checks the socket, enables
-the required Apache modules, validates the configuration, and reloads Apache.
-Ensure PHP-FPM uses the required PHP version and extensions.
-
 #### Optional: Preview Configuration
 
 To preview the VirtualHost without installing it:
@@ -159,13 +154,27 @@ sudo systemctl reload apache2
 Reuse the same site filename; do not enable a duplicate VirtualHost. Restore
 the previous configuration if validation fails.
 
-#### Optional: Debug Runtime Permissions
 
-Ensure the FPM worker can traverse the checkout, read configuration and write
-runtime, assets, cache and uploads. Use group permissions or ACLs, not
-recursive public permissions.
+### Verify Application
 
-For debug runtime access when FPM runs as www-data (requires setfacl):
+Open http://news.localhost/ and http://news.localhost/backend/. Test storage
+using an actual file or Glide URL under http://news.localhost/storage/.
+Check assets, login/logout, upload/download and confirm hidden files, test
+entry points and executable uploads are denied.
+See [default accounts](../docs/installation.md#default-accounts) for initial login credentials.
+
+
+#### Troubleshooting: Yii2 Debug Toolbar
+
+If the Yii2 Debug Toolbar does not appear or reports permission errors
+after installing the Apache VirtualHost, check the debug runtime directory
+permissions.
+
+This issue may occur in the development environment (`YII_ENV=dev` and
+`YII_DEBUG=true`) when PHP-FPM runs as `www-data` without write access
+to the debug runtime directories.
+
+To resolve this issue, run one of the following commands (requires `setfacl`):
 
 ```bash
 taskctl -c project/taskctl.local.yaml run apache:debug-runtime
@@ -178,13 +187,8 @@ mkdir -p frontend/runtime/debug backend/runtime/debug &&
 setfacl -m u:www-data:rwx frontend/runtime/debug backend/runtime/debug
 ```
 
-### Verify Application
-
-Open http://news.localhost/ and http://news.localhost/backend/. Test storage
-using an actual file or Glide URL under http://news.localhost/storage/.
-Check assets, login/logout, upload/download and confirm hidden files, test
-entry points and executable uploads are denied.
-See [default accounts](../docs/installation.md#default-accounts) for initial login credentials.
+Refresh the application and verify that the Yii2 Debug Toolbar appears
+at the bottom of the page.
 
 ## 4. Shared Hosting
 
