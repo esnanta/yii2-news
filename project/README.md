@@ -180,19 +180,42 @@ cd yii2-news
 
 For an existing checkout, enter its directory instead.
 
-### Install and Activate Tools
+### Prepare Hosting Environment
 
-Install Taskctl if unavailable (optional; skip if using direct commands).
+Ensure PHP 8.4+, the required PHP extensions, and Make are available
+through your hosting provider.
+
+#### Install Taskctl (Optional)
+
+Skip this step if Taskctl is already available or you prefer Bash.
 
 ```bash
 bash project/hosting/install-taskctl.sh &&
 source project/hosting/activate-tools.sh
 ```
 
-Install, activate and check the required tools.
+#### Install Composer, Node.js and npm
+
+Install missing or unsuitable build tools under `$HOME/.local` without
+replacing system tools. Skip this step if Composer 2, Node.js 24+, and npm
+are already available through your hosting provider. An existing incompatible
+Composer version must be resolved manually.
 
 ```bash
-taskctl -c project/taskctl.hosting.yaml run tools:install &&
+taskctl -c project/taskctl.hosting.yaml run tools:install-build-tools
+```
+
+Or:
+
+```bash
+bash project/hosting/install-build-tools.sh
+```
+
+#### Verify Hosting Tools
+
+Activate and verify the required CLI tools.
+
+```bash
 source project/hosting/activate-tools.sh &&
 taskctl -c project/taskctl.hosting.yaml run tools:check
 ```
@@ -200,18 +223,13 @@ taskctl -c project/taskctl.hosting.yaml run tools:check
 Or:
 
 ```bash
-bash project/hosting/install-tools.sh &&
 source project/hosting/activate-tools.sh &&
 bash project/hosting/check-tools.sh
 ```
 
-Or provision PHP, Composer, Node and npm through the hosting panel, then
-activate the appropriate environment and run the tools check.
-The installer provides Node.js 24 and bundled npm under `$HOME/.local` when
-needed without replacing system tools. Activation displays active Node.js
-and npm versions. Hosting tasks activate tools internally; for direct
-commands after a new SSH login, source `project/hosting/activate-tools.sh`
-again if needed. Login profiles are not modified.
+Run `source project/hosting/activate-tools.sh` after each new SSH login
+if you use tools installed under `$HOME/.local`. This updates the current
+shell's PATH without modifying login profiles.
 
 ### Configure Environment
 
@@ -363,7 +381,7 @@ npm run build &&
 php project/hosting/check-env.php
 ```
 
-If tool versions are insufficient, stop and follow Install and Activate Tools
+If tool versions are insufficient, stop and follow [Prepare Hosting Environment](#prepare-hosting-environment)
 before continuing. The install-mode environment check validates configuration
 before migration; the final check validates publication readiness.
 Deploy using the Shared Hosting deployment command, verify the application
