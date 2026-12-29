@@ -37,4 +37,4 @@ See [Starter Kit console commands](../docs/console.md) for standard routes.
 
 - **Installation and migration:** See [Installation and Deployment](README.md).
 - **Dummy data:** Available only in `dev` and `test` environments. Existing data and files are preserved.
-- **Code generation:** Requires Composer development dependencies. Generate `master` before `transaction`. See the [generator guide](../console/modules/generator/README.md) and [configuration](../console/modules/generator/config/generator.php).
+- **Code generation:** Requires Composer development dependencies. Generate `master` before `transaction`. See the [generator guide](modules/generator/README.md) and [configuration](modules/generator/config/generator.php).

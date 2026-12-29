@@ -1,12 +1,12 @@
 <?php
 
-namespace console\modules\generator\controllers;
+namespace project\modules\generator\controllers;
 
-use console\modules\generator\_gii\model\Generator;
-use console\modules\generator\components\ReferenceCrudGenerator;
-use console\modules\generator\Module;
-use console\modules\generator\components\BaseGenerator;
-use console\modules\generator\components\GeneratedFiles;
+use project\modules\generator\_gii\model\Generator;
+use project\modules\generator\components\ReferenceCrudGenerator;
+use project\modules\generator\Module;
+use project\modules\generator\components\BaseGenerator;
+use project\modules\generator\components\GeneratedFiles;
 use RuntimeException;
 use Throwable;
 use Yii;

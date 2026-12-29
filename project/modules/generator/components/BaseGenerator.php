@@ -1,8 +1,8 @@
 <?php
 
-namespace console\modules\generator\components;
+namespace project\modules\generator\components;
 
-use console\modules\generator\Module;
+use project\modules\generator\Module;
 use RuntimeException;
 use Yii;
 

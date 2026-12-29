@@ -131,7 +131,7 @@ If a database incompatibility or schema change appears necessary, report the fin
 
 Use the generator provided by:
 
-`console/modules/generator/`
+`project/modules/generator/`
 
 Use the existing Yii2 News database schema as the source of truth for model generation.
 

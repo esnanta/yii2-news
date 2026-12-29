@@ -1,6 +1,6 @@
 <?php
 
-namespace console\modules\generator\_gii\crud;
+namespace project\modules\generator\_gii\crud;
 
 use RuntimeException;
 use yii\db\ActiveRecord;

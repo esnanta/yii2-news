@@ -1,10 +1,10 @@
 <?php
 
-namespace console\modules\generator\components;
+namespace project\modules\generator\components;
 
-use console\modules\generator\Module;
-use console\modules\generator\_gii\crud\Generator as CrudGenerator;
-use console\modules\generator\_gii\model\Generator as ModelGenerator;
+use project\modules\generator\Module;
+use project\modules\generator\_gii\crud\Generator as CrudGenerator;
+use project\modules\generator\_gii\model\Generator as ModelGenerator;
 use RuntimeException;
 use Yii;
 use yii\db\ActiveRecord;

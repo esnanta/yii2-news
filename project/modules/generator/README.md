@@ -4,7 +4,7 @@ The generator scaffolds Yii2 MVC from database schema, technical settings, and t
 
 ## Setup
 
-1. Install Composer development dependencies, including Yii2 Gii. The project registers `generator/...` in [console/config/console.php](../../config/console.php).
+1. Install Composer development dependencies, including Yii2 Gii. Register the console alias and controller as described in [Generator Integration](../../README.md#generator-integration).
 2. Review [module settings](config/generator.php). Optional `includedTables` restricts discovery to a list of logical table names. `excludedTables` still applies. Set `relationModelMap` when a related model lives outside `modelNamespace`, using the logical generated class name as the key and the existing fully qualified class name as the value. [project-persistance.php](config/project-persistance.php) defines shared audit, UUID, soft deletion, and `verlock`. For native Yii persistence, leave `persistenceContract` unset. On another project, configure the model, search, and controller namespaces, their Yii aliases and autoloading, and the view root. Use `yii\web\Controller` or a base controller that provides `checkAccess()` and `flashSuccess()`.
 3. Connect the console to a prepared development database. Discovery reads the current or default schema and respects the connection's table prefix. Eligible tables need a primary key and must satisfy any applicable persistence contract. Use logical or physical table names. Schema-qualified names work when Yii supplies that qualifier for the discovered table.
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace console\modules\generator\components;
+namespace project\modules\generator\components;
 
 use RuntimeException;
 use yii\helpers\FileHelper;
