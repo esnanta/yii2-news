@@ -97,7 +97,7 @@ For the original `app/setup` installation procedure, see the
 ### Configure Apache VirtualHost
 
 Configure and enable an Apache VirtualHost based on your `.env`
-settings and repository location.
+settings and directory location.
 
 ```bash
 taskctl -c project/taskctl.local.yaml run apache:configure-virtual-host
@@ -109,7 +109,7 @@ Or:
 bash project/local/configure-virtual-host.sh
 ```
 
-Review the generated hostname, repository paths, and PHP-FPM socket,
+Review the generated hostname, directory paths, and PHP-FPM socket,
 then confirm to apply the configuration. Apache and PHP-FPM must already
 be installed. The script validates the configuration and reloads Apache.
 
@@ -128,43 +128,15 @@ php project/local/render-virtual-host.php
 ```
 
 By default, the PHP-FPM socket matches the PHP CLI major and minor version.
-To configure the VirtualHost using a different socket, specify its path:
-
-```bash
-bash project/local/configure-virtual-host.sh /run/php/php8.4-fpm.sock
-```
-
-#### Optional: Manual VirtualHost Configuration
-
-Use this alternative instead of `apache:configure-virtual-host` if you prefer to configure
-Apache manually on Debian/Ubuntu. Generate the configuration:
-
-```bash
-php project/local/render-virtual-host.php > /tmp/local-site.conf
-```
-
-Review the hostname, repository paths, and PHP-FPM socket. Verify that the
-socket exists and back up any existing site configuration. Use the hostname
-from `.env` as the site filename (for example, `news.localhost.conf`).
-
-```bash
-sudo a2enmod rewrite alias proxy_fcgi &&
-sudo install -m 0644 /tmp/local-site.conf /etc/apache2/sites-available/news.localhost.conf &&
-sudo a2ensite news.localhost.conf &&
-sudo apache2ctl configtest &&
-sudo systemctl reload apache2
-```
-
-Reuse the same site filename; do not enable a duplicate VirtualHost. Restore
-the previous configuration if validation fails.
-
 
 ### Verify Application
 
-Open http://news.localhost/ and http://news.localhost/backend/. Test storage
-using an actual file or Glide URL under http://news.localhost/storage/.
-Check assets, login/logout, upload/download and confirm hidden files, test
-entry points and executable uploads are denied.
+Open :
+- http://news.localhost/
+- http://news.localhost/backend/
+
+Storage using an actual file under http://news.localhost/storage/.
+
 See [default accounts](../docs/installation.md#default-accounts) for initial login credentials.
 
 
