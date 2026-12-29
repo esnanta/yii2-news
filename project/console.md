@@ -35,18 +35,6 @@ See [Starter Kit console commands](../docs/console.md) for standard routes.
 
 ## Usage Notes
 
-- **Installation and migration:** Use `project/setup` for a fresh database and
-  `project:migrate` for an existing database. Back up the database and confirm
-  the target before migration. Use `--interactive=0` only for a verified
-  automation target. Database and seed migrations run before RBAC, using the
-  prefixed `system_db_migration` and `system_rbac_migration` history tables.
-  See [Migration Recovery](README.md#migration-recovery).
-- **Dummy data:** Requires a prepared News database with `YII_ENV=dev` or
-  `YII_ENV=test`. Use disposable database and storage. Existing records and
-  files are preserved. Sample documents are stored in
-  `storage/web/source/project-dummy/`.
-- **Code generation:** Requires Composer development dependencies. Generate
-  the `master` group before `transaction`, and review models before CRUD.
-  Preview with `--dry-run` and optionally `--show-code`; writes require
-  interactive confirmation. See the [generator guide](../console/modules/generator/README.md)
-  and [configuration](../console/modules/generator/config/generator.php).
+- **Installation and migration:** See [Installation and Deployment](README.md).
+- **Dummy data:** Available only in `dev` and `test` environments. Existing data and files are preserved.
+- **Code generation:** Requires Composer development dependencies. Generate `master` before `transaction`. See the [generator guide](../console/modules/generator/README.md) and [configuration](../console/modules/generator/config/generator.php).
