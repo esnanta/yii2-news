@@ -302,33 +302,26 @@ Or:
 bash project/hosting/deploy.sh
 ```
 
-Select the public DocumentRoot relative to HOME (e.g. `/public_html`,
-`/public_html/news` or `/news.example.com`) and confirm. Using `/public_html`
-shows a warning because it is usually the main domain DocumentRoot. Back up
-existing files before continuing. Target safety checks still apply. Deployment
-does not install dependencies, initialize or migrate the database, or
-configure system Apache. If Bash is unavailable, use the hosting panel to
-publish only the frontend, backend and storage web roots, configure routing
-from [hosting/root.htaccess](hosting/root.htaccess), render
-`hosting/index-template.php` for each app and link protected storage/source.
-Never expose the private checkout.
+When prompted, enter the DocumentRoot according to your domain configuration. For example:
+
+- `/public_html` — primary domain.
+- `/public_html/news` — subdirectory of the primary domain.
+- `/news.example.com` — subdomain.
+
+Ensure the entered path matches the DocumentRoot configured in your hosting panel. 
 
 ### Verify Application
 
-Verify the actual HTTPS frontend and /backend URLs, storage/Glide, assets,
-login/logout, uploads/downloads and private file protection (including hidden
-files, test entry points and executable uploads). Verify web PHP separately
-and change default account passwords before allowing public access.
+Verify the following after deployment:
+
+- HTTPS access to frontend, backend, storage/Glide, and web assets.
+- Login/logout and file uploads/downloads.
+
+**Important:** Immediately change all default account passwords before allowing public access.
 
 ## 5. Update Existing Installation
 
-Back up the database (including both migration history tables) and uploaded
-files, restrict access and pause application writes. Verify the target
-checkout and database. Use the approved application revision; review .env
-compatibility without replacing it. If using an existing database with a new
-.env, configure it first as described in the relevant installation section.
-Never run fresh setup. The key-generation command below replaces only
-`<generated_key>` placeholders and preserves existing keys.
+Back up the database before updating.
 
 ### Local Development
 
@@ -351,9 +344,7 @@ php console/yii project/migrate &&
 npm run build
 ```
 
-Verify the application as in Local Development. Reconfigure the Apache VirtualHost only if its configuration changes.
-To configure a VirtualHost for an existing installation, set the URLs and
-follow [Configure Apache VirtualHost](#configure-apache-virtualhost) without running fresh setup.
+The `app/set-keys` command replaces only `<generated_key>` placeholders, preserving existing keys.
 
 ### Shared Hosting
 
@@ -381,42 +372,18 @@ npm run build &&
 php project/hosting/check-env.php
 ```
 
-If tool versions are insufficient, stop and follow [Prepare Hosting Environment](#prepare-hosting-environment)
-before continuing. The install-mode environment check validates configuration
-before migration; the final check validates publication readiness.
-Deploy using the Shared Hosting deployment command, verify the application
-and restore public access only when successful. Do not repeat setup or build.
+If tool versions are insufficient, stop and follow [Prepare Hosting Environment](#prepare-hosting-environment) before continuing.
 
 ### Migration Recovery
 
-MySQL can commit schema changes individually. If migration fails, compare
-the affected tables and migration history with the expected state before
-retrying. Resolve invalid legacy values using source records; restore the
-pre-upgrade backup if schema and history cannot be reconciled safely.
-See [project console commands](console.md) for migration order and
-history tables.
+If migration fails, check the database schema and migration history before retrying. Correct invalid data or restore the backup if recovery is unsafe.
 
-## 6. Troubleshooting
+See [project console commands](console.md) for migration order and history tables.
 
-| Problem | Action |
-| --- | --- |
-| Missing intl | Enable it for CLI and FPM/web PHP. |
-| System Node still active | Run `source project/hosting/activate-tools.sh`; reinstall only if account-local tools are missing or unsuitable. |
-| Apache 403 | Check directory traversal, FPM permissions and local access. |
-| Apache 503 | Check FPM socket and service. |
-| Incorrect URLs | Align all three host/base URL pairs with routing. |
-| Hosting refuses existing files | Review the target; never delete unrelated files to bypass validation. |
+## 6. Reuse in Other Projects
 
-## 7. Reuse in Other Projects
+These scripts can be reused in compatible Yii2 Starter Kit projects.
 
-The scripts support a compatible Yii2 Starter Kit directory layout, runtime
-versions, bootstrap, web assets and single-origin URL layout. Copy the scripts
-as a unit; adapt or remove the project-specific `taskctl.project.yaml` and
-replace News setup/migration instructions with the destination project's
-commands. The hosting environment checker currently validates MySQL only.
+Copy the `project/` directory, adapt `taskctl.project.yaml` and application-specific commands, and configure `.env`, database, PHP-FPM, and DocumentRoot.
 
-Configure .env, database, PHP-FPM and a dedicated public target. Preserve
-upload protection from `hosting/source.htaccess` in
-`storage/web/source/.htaccess`. Review rendered configurations and publisher
-assumptions; test fresh installation, updates and repeated publication on
-disposable targets.
+Preserve upload protection and verify installation, updates, and deployment before production use.
