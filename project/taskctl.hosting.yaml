@@ -1,0 +1,31 @@
+# Run from the repository root. Shared hosting.
+tasks:
+  tools:install-build-tools:
+    command: bash project/hosting/install-build-tools.sh
+
+  tools:check:
+    command: bash project/hosting/check-tools.sh
+
+  dependencies:install:
+    command: bash -c 'source project/hosting/activate-tools.sh && composer install --no-dev --prefer-dist --optimize-autoloader && HUSKY=0 npm ci --include=dev'
+
+  env:check-install:
+    command: php project/hosting/check-env.php install
+
+  project:setup:
+    interactive: true
+    command: php console/yii project/setup
+
+  project:migrate:
+    interactive: true
+    command: php console/yii project/migrate
+
+  assets:build:
+    command: bash -c 'source project/hosting/activate-tools.sh && npm run build'
+
+  env:check:
+    command: php project/hosting/check-env.php
+
+  hosting:deploy:
+    interactive: true
+    command: bash project/hosting/deploy.sh

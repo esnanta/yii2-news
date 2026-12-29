@@ -111,8 +111,8 @@ hosting_root="$home"
 [[ "$repo" == "$hosting_root/repositories/$repository" ]] ||
     fail 'Keep the private checkout under $HOME/repositories/<repository-name>'
 source="$repo/storage/web/source"
-routing="$repo/scripts/hosting/root.htaccess"
-index_template="$repo/scripts/hosting/index-template.php"
+routing="$repo/project/hosting/root.htaccess"
+index_template="$repo/project/hosting/index-template.php"
 
 # Interpret a leading slash as relative to HOME, not as an absolute system path.
 select_target() {
@@ -156,7 +156,7 @@ prepare() {
         if [[ "$file" = /* ]]; then require_file "$file"; else require_file "$repo/$file"; fi
     done
 
-    php scripts/hosting/check-env.php
+    php project/hosting/check-env.php
 
     for app in frontend backend storage; do
         require_dir "$repo/$app/web"
@@ -195,7 +195,7 @@ prepare() {
 
 # Replace managed routing while preserving hosting configuration.
 merge_htaccess() {
-    php "$repo/scripts/hosting/merge-htaccess.php" "$@"
+    php "$repo/project/hosting/merge-htaccess.php" "$@"
 }
 
 publish_root() {

@@ -19,6 +19,6 @@ if ($argc > 2 || !preg_match('~^/run/php/[a-zA-Z0-9._-]+\\.sock$~D', $socket)
     || !preg_match('~^/[a-zA-Z0-9._ /-]+$~D', $root)) {
     fail('Invalid checkout path or FPM socket.');
 }
-echo strtr(file_get_contents(__DIR__ . '/apache.conf.template'), [
+echo strtr(file_get_contents(__DIR__ . '/virtual-host.conf.template'), [
     '@ROOT@' => $root, '@HOST@' => $match[1], '@SOCKET@' => $socket,
 ]);

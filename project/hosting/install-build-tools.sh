@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 
 fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
-[[ $# -eq 0 ]] || fail 'Usage: bash scripts/hosting/install-tools.sh'
+[[ $# -eq 0 ]] || fail 'Usage: bash project/hosting/install-build-tools.sh'
 [[ $(id -u) != 0 ]] || fail 'Run as the hosting account, not root'
 home=$(cd "${HOME:?HOME must be set}" && pwd -P)
 bin="$home/.local/bin"
@@ -16,7 +16,7 @@ php -r 'exit(PHP_VERSION_ID >= 80400 ? 0 : 1);' || fail 'PHP CLI 8.4+ is require
 [[ ! -L "$home/.local" && ! -L "$bin" ]] || fail 'Refusing symlinked installation directory'
 mkdir -p "$bin"
 php -r 'foreach (["intl", "gd", "pdo_mysql", "fileinfo", "zip"] as $ext) { if (!extension_loaded($ext)) { fwrite(STDERR, "Missing PHP extension: $ext\n"); exit(1); } }'
-tmp=$(mktemp -d "$bin/.install-tools.XXXXXX")
+tmp=$(mktemp -d "$bin/.install-build-tools.XXXXXX")
 trap 'rm -rf -- "$tmp"' EXIT
 
 download() {
@@ -99,4 +99,4 @@ composer --version --no-ansi
 node --version
 npm --version
 printf '\nFor direct commands, activate tools in your current shell:\n'
-printf '%s\n' 'source scripts/hosting/activate-tools.sh'
+printf '%s\n' 'source project/hosting/activate-tools.sh'
