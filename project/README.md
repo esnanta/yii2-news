@@ -96,9 +96,27 @@ For the original `app/setup` installation procedure, see the
 
 ### Configure Apache
 
-Preview the Apache VirtualHost configuration before installing it. By default, the PHP-FPM socket matches the PHP CLI version. If your PHP-FPM uses a different socket, specify its path when running `php project/local/render-apache.php`.
+Create and enable an Apache VirtualHost based on your `.env`
+configuration and repository location.
 
-Ensure that PHP-FPM uses the correct PHP version and required extensions.
+```bash
+taskctl -c project/taskctl.local.yaml run apache:install
+```
+
+Or:
+
+```bash
+bash project/local/install-apache.sh
+```
+
+Review the generated hostname, repository paths, and PHP-FPM socket,
+then confirm the installation. The installer checks the socket, enables
+the required Apache modules, validates the configuration, and reloads Apache.
+Ensure PHP-FPM uses the required PHP version and extensions.
+
+#### Optional: Preview Configuration
+
+To preview the VirtualHost without installing it:
 
 ```bash
 taskctl -c project/taskctl.local.yaml run apache:render
@@ -110,29 +128,25 @@ Or:
 php project/local/render-apache.php
 ```
 
-After reviewing the configuration:
+By default, the PHP-FPM socket matches the PHP CLI major and minor version.
+To install using a different socket, specify its path:
 
 ```bash
-taskctl -c project/taskctl.local.yaml run apache:install &&
-taskctl -c project/taskctl.local.yaml run apache:check
+bash project/local/install-apache.sh /run/php/php8.4-fpm.sock
 ```
 
-Or:
+#### Optional: Manual VirtualHost Installation
 
-```bash
-bash project/local/install-apache.sh &&
-sudo apache2ctl configtest
-```
-
-For manual Debian/Ubuntu installation, render to a temporary file, inspect it
-and the FPM socket, and back up any existing site. Use the actual hostname as
-the site filename (example below).
+Use this alternative instead of `apache:install` if you prefer to configure
+Apache manually on Debian/Ubuntu. Generate the configuration:
 
 ```bash
 php project/local/render-apache.php > /tmp/local-site.conf
 ```
 
-After inspection:
+Review the hostname, repository paths, and PHP-FPM socket. Verify that the
+socket exists and back up any existing site configuration. Use the hostname
+from `.env` as the site filename (for example, `news.localhost.conf`).
 
 ```bash
 sudo a2enmod rewrite alias proxy_fcgi &&
@@ -143,9 +157,14 @@ sudo systemctl reload apache2
 ```
 
 Reuse the same site filename; do not enable a duplicate VirtualHost. Restore
-the previous configuration if validation fails. Ensure the FPM worker can
-traverse the checkout, read configuration and write runtime, assets, cache
-and uploads. Use group permissions or ACLs, not recursive public permissions.
+the previous configuration if validation fails.
+
+#### Optional: Debug Runtime Permissions
+
+Ensure the FPM worker can traverse the checkout, read configuration and write
+runtime, assets, cache and uploads. Use group permissions or ACLs, not
+recursive public permissions.
+
 For debug runtime access when FPM runs as www-data (requires setfacl):
 
 ```bash
