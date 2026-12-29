@@ -1,13 +1,25 @@
-# Run from repository root. Local Apache only.
+# Run from the repository root. Local development.
 tasks:
   tools:check:
     command: bash project/local/check-tools.sh
+
+  project:setup:
+    interactive: true
+    command: php console/yii project/setup
+
+  project:migrate:
+    interactive: true
+    command: php console/yii project/migrate
+
   apache:render:
     command: php project/local/render-virtual-host.php
+
   apache:configure-virtual-host:
     interactive: true
     command: bash project/local/configure-virtual-host.sh
+
   apache:check:
     command: sudo apache2ctl configtest
+
   apache:fix-debug-toolbar-permissions:
     command: bash project/local/fix-debug-toolbar-permissions.sh

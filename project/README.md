@@ -5,7 +5,7 @@
 This guide covers manual installation, deployment, and updates for Yii2 News.
 For the original Yii2 Starter Kit procedures, see [Starter Kit installation](../docs/installation.md).
 
-Run commands in the terminal using either **Taskctl** (requires prior installation) or **Bash**.
+Run commands from the repository root using either **Taskctl** (requires prior installation) or **Bash**. Use `taskctl.local.yaml` for local development and `taskctl.hosting.yaml` for shared hosting.
 
 ## 2. Requirements
 
@@ -73,7 +73,7 @@ Use only on a fresh, empty database.
 
 ```bash
 taskctl install &&
-taskctl -c project/taskctl.project.yaml run project:setup &&
+taskctl -c project/taskctl.local.yaml run project:setup &&
 npm run build
 ```
 
@@ -270,7 +270,7 @@ For a fresh installation with an empty database:
 ```bash
 taskctl -c project/taskctl.hosting.yaml run dependencies:install &&
 taskctl -c project/taskctl.hosting.yaml run env:check-install &&
-taskctl -c project/taskctl.project.yaml run project:setup &&
+taskctl -c project/taskctl.hosting.yaml run project:setup &&
 taskctl -c project/taskctl.hosting.yaml run assets:build &&
 taskctl -c project/taskctl.hosting.yaml run env:check
 ```
@@ -329,7 +329,7 @@ Back up the database before updating.
 taskctl -c project/taskctl.local.yaml run tools:check &&
 taskctl install &&
 php console/yii app/set-keys &&
-taskctl -c project/taskctl.project.yaml run project:migrate &&
+taskctl -c project/taskctl.local.yaml run project:migrate &&
 npm run build
 ```
 
@@ -353,7 +353,7 @@ taskctl -c project/taskctl.hosting.yaml run tools:check &&
 taskctl -c project/taskctl.hosting.yaml run dependencies:install &&
 taskctl -c project/taskctl.hosting.yaml run env:check-install &&
 php console/yii app/set-keys &&
-taskctl -c project/taskctl.project.yaml run project:migrate &&
+taskctl -c project/taskctl.hosting.yaml run project:migrate &&
 taskctl -c project/taskctl.hosting.yaml run assets:build &&
 taskctl -c project/taskctl.hosting.yaml run env:check
 ```
@@ -384,6 +384,6 @@ See [project console commands](console.md) for migration order and history table
 
 These scripts can be reused in compatible Yii2 Starter Kit projects.
 
-Copy the `project/` directory, adapt `taskctl.project.yaml` and application-specific commands, and configure `.env`, database, PHP-FPM, and DocumentRoot.
+Copy the `project/` directory, adapt the project-specific tasks in `taskctl.local.yaml` and `taskctl.hosting.yaml`, and configure `.env`, database, PHP-FPM, and DocumentRoot.
 
 Preserve upload protection and verify installation, updates, and deployment before production use.
