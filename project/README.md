@@ -3,13 +3,15 @@
 ## 1. Overview
 
 This guide covers manual installation, deployment, and updates for Yii2 News.
-Run commands in the terminal using either Taskctl (requires prior installation) or Bash.
+For the original Yii2 Starter Kit procedures, see [Starter Kit installation](../docs/installation.md).
+
+Run commands in the terminal using either Taskctl (requires prior installation) or Bash. Run project commands from the repository root.
 
 ## 2. Requirements
 
 - PHP 8.4+, Composer 2, Node.js 24+, npm, Git, Make and Bash.
-- MySQL with a dedicated database and user. See the
-  [technical requirements](../docs/installation.md#requirements) for PHP extensions.
+- MySQL 8.4+ with a dedicated database and user.
+- PHP extensions: `intl`, `gd`, `pdo_mysql`, `fileinfo`, and `zip`.
 - Local: Apache on Debian/Ubuntu, PHP-FPM, rewrite/alias support and sudo for
   Apache administration. Install Taskctl from its official release if desired.
 - Shared hosting: HTTPS, Apache with rewrite and symlink support, dedicated
@@ -43,7 +45,7 @@ If Make is unavailable, use `test -f .env || cp .env.dist .env` instead of
 ### Configure Environment
 
 Create an empty local MySQL database and user. Edit `.env` with actual
-credentials. Replace the Docker URL assignments rather than adding duplicate keys.
+credentials. Replace existing URL assignments rather than adding duplicate keys.
 
 ```dotenv
 DB_DSN=mysql:host=127.0.0.1;port=3306;dbname=news
@@ -81,8 +83,10 @@ php console/yii project/setup &&
 npm run build
 ```
 
-Do not use the Starter Kit `local:build` or `app/setup` instead of
-`project/setup` for News.
+Use `project/setup` for Yii2 News, not the Starter Kit `app/setup` or `local:build`.
+The Starter Kit Docker setup is not a verified News installation procedure.
+
+For optional sample content, see [dummy data](console.md#optional-dummy-data).
 
 ### Configure Apache
 
@@ -155,6 +159,7 @@ Open http://news.localhost/ and http://news.localhost/backend/. Test storage
 using an actual file or Glide URL under http://news.localhost/storage/.
 Check assets, login/logout, upload/download and confirm hidden files, test
 entry points and executable uploads are denied.
+See [default accounts](../docs/installation.md#default-accounts) for initial login credentials.
 
 ## 4. Shared Hosting
 
@@ -214,7 +219,7 @@ make env
 ```
 
 If Make is unavailable, use `test -f .env || cp .env.dist .env` instead.
-Edit `.env`, replacing the Docker URL assignments with the actual HTTPS URLs
+Edit `.env`, replacing the existing URL assignments with the actual HTTPS URLs
 and database credentials.
 
 ```dotenv
