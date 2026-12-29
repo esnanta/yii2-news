@@ -387,3 +387,23 @@ These scripts can be reused in compatible Yii2 Starter Kit projects.
 Copy the `project/` directory, adapt the project-specific tasks in `taskctl.local.yaml` and `taskctl.hosting.yaml`, and configure `.env`, database, PHP-FPM, and DocumentRoot.
 
 Preserve upload protection and verify installation, updates, and deployment before production use.
+
+### Generator Integration
+
+To reuse the [code generator](modules/generator/README.md), install Composer
+development dependencies and register the following in the console application.
+
+In `console/config/bootstrap.php`:
+
+```php
+Yii::setAlias('@project', dirname(__DIR__, 2) . '/project');
+```
+
+In the `controllerMap` of `console/config/console.php`:
+
+```php
+'generator' => project\modules\generator\controllers\GeneratorController::class,
+```
+
+Adapt [generator settings](modules/generator/config/generator.php) to the target
+project. Verify the integration with `php console/yii generator/model-list`.

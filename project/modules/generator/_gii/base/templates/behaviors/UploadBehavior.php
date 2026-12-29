@@ -2,12 +2,14 @@
 
 namespace common\behaviors;
 
-use common\base\BaseActiveRecord;
 use Throwable;
 use Yii;
 use yii\db\ActiveRecord;
 use yii\db\Connection;
 use yii\db\Query;
+
+use common\base\BaseActiveRecord;
+
 
 /** Reuse filekit metadata and storage while keeping file cleanup outside database rollbacks. */
 class UploadBehavior extends \trntv\filekit\behaviors\UploadBehavior
@@ -28,7 +30,7 @@ class UploadBehavior extends \trntv\filekit\behaviors\UploadBehavior
         return $events;
     }
 
-    public function afterFindSingle()
+    public function afterFindSingle(): void
     {
         parent::afterFindSingle();
         $this->loadedInput = $this->owner->{$this->attribute};
@@ -42,19 +44,19 @@ class UploadBehavior extends \trntv\filekit\behaviors\UploadBehavior
         }
     }
 
-    public function beforeUpdateSingle()
+    public function beforeUpdateSingle(): void
     {
         $this->applyInput();
         parent::beforeUpdateSingle();
     }
 
-    public function afterUpdateSingle()
+    public function afterUpdateSingle(): void
     {
         parent::afterUpdateSingle();
         $this->loadedInput = $this->owner->{$this->attribute};
     }
 
-    public function afterDelete()
+    public function afterDelete(): void
     {
         // Versioned records retain their files so a soft-deleted record can be restored.
         if (!($this->owner instanceof BaseActiveRecord)) {
@@ -62,7 +64,7 @@ class UploadBehavior extends \trntv\filekit\behaviors\UploadBehavior
         }
     }
 
-    protected function deleteFiles()
+    protected function deleteFiles(): true
     {
         $path = $this->deletePaths;
         if (!is_string($path) || $path === '') {
@@ -74,7 +76,7 @@ class UploadBehavior extends \trntv\filekit\behaviors\UploadBehavior
         $column = $this->pathAttribute;
         $delete = function () use ($db, $table, $column, $path): void {
             try {
-                if (!(new Query())->from($table)->where([$column => $path])->exists($db)
+                if (!new Query()->from($table)->where([$column => $path])->exists($db)
                     && !$this->getStorage()->delete($path)) {
                     Yii::warning('Could not remove an obsolete uploaded file.', __METHOD__);
                 }

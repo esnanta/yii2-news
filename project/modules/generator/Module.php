@@ -1,6 +1,6 @@
 <?php
 
-namespace console\modules\generator;
+namespace project\modules\generator;
 
 use yii\base\Module as YiiModule;
 

@@ -1,8 +1,8 @@
 <?php
 
-namespace console\modules\generator\_gii\model;
+namespace project\modules\generator\_gii\model;
 
-use console\modules\generator\Module;
+use project\modules\generator\Module;
 use RuntimeException;
 use Yii;
 use yii\base\InvalidConfigException;

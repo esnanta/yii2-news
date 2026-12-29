@@ -5,12 +5,17 @@ namespace common\base;
 use common\behaviors\AuditBehavior;
 use common\behaviors\UuidBehavior;
 use yii\db\ActiveRecord;
+use yii\db\Exception;
 use yii\db\StaleObjectException;
 
-/** Persistence contract for the versioned project tables. */
+/**
+ * Persistence contract for the versioned project tables.
+ *
+ * @property int|string $verlock
+ */
 abstract class BaseActiveRecord extends ActiveRecord
 {
-    public const INTERNAL_ATTRIBUTES = [
+    public const array INTERNAL_ATTRIBUTES = [
         'id', 'uuid', 'verlock', 'is_deleted', 'created_at', 'created_by',
         'updated_at', 'updated_by', 'deleted_at', 'deleted_by',
     ];
@@ -60,7 +65,7 @@ abstract class BaseActiveRecord extends ActiveRecord
         return array_values(array_diff(parent::safeAttributes(), self::INTERNAL_ATTRIBUTES));
     }
 
-    protected function insertInternal($attributes = null)
+    protected function insertInternal($attributes = null): bool
     {
         $this->verlock = 0;
         $this->is_deleted = 0;
@@ -71,7 +76,7 @@ abstract class BaseActiveRecord extends ActiveRecord
         return parent::insertInternal($attributes);
     }
 
-    protected function updateInternal($attributes = null)
+    protected function updateInternal($attributes = null): false|int
     {
         if ($attributes !== null && $this->getDirtyAttributes($attributes) !== []) {
             $attributes = array_unique([...$attributes, 'updated_at', 'updated_by']);
@@ -85,7 +90,10 @@ abstract class BaseActiveRecord extends ActiveRecord
         }
     }
 
-    public function beforeSave($insert)
+    /**
+     * @throws StaleObjectException
+     */
+    public function beforeSave($insert): bool
     {
         if (!$insert && (!self::isValidLockVersion($this->verlock) || (int) $this->verlock === PHP_INT_MAX)) {
             throw new StaleObjectException('The record has no incrementable version.');
@@ -93,16 +101,25 @@ abstract class BaseActiveRecord extends ActiveRecord
         return parent::beforeSave($insert);
     }
 
+    /**
+     * @throws Exception
+     */
     public function softDelete(): bool
     {
         return $this->changeDeletedState(false);
     }
 
+    /**
+     * @throws Exception
+     */
     public function restore(): bool
     {
         return $this->changeDeletedState(true);
     }
 
+    /**
+     * @throws Exception
+     */
     private function changeDeletedState(bool $restore): bool
     {
         if ($this->getIsNewRecord() || (bool) $this->getOldAttribute('is_deleted') !== $restore
@@ -135,8 +152,10 @@ abstract class BaseActiveRecord extends ActiveRecord
         return true;
     }
 
-    /** Expose soft deletion through Yii's instance delete contract. */
-    public function delete()
+    /** Expose soft deletion through Yii's instance delete contract.
+     * @throws Exception
+     */
+    public function delete(): false|int
     {
         if (!$this->beforeDelete()) {
             return false;

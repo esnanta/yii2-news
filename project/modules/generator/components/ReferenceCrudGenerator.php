@@ -1,12 +1,14 @@
 <?php
 
-namespace console\modules\generator\components;
+namespace project\modules\generator\components;
 
-use console\modules\generator\Module;
-use console\modules\generator\_gii\crud\Generator as CrudGenerator;
-use console\modules\generator\_gii\model\Generator as ModelGenerator;
+use project\modules\generator\Module;
+use project\modules\generator\_gii\crud\Generator as CrudGenerator;
+use project\modules\generator\_gii\model\Generator as ModelGenerator;
 use RuntimeException;
 use Yii;
+use yii\base\InvalidConfigException;
+use yii\base\NotSupportedException;
 use yii\db\ActiveRecord;
 use yii\db\Schema;
 use yii\helpers\Inflector;
@@ -16,8 +18,12 @@ use yii\web\Controller;
 /** Configure shared Gii templates for the selected backend resources. */
 final class ReferenceCrudGenerator
 {
-    public const RESOURCE_PREFIX = 'Backend CRUD ';
+    public const string RESOURCE_PREFIX = 'Backend CRUD ';
 
+    /**
+     * @throws NotSupportedException
+     * @throws InvalidConfigException
+     */
     public function renderBackend(
         ModelGenerator $models,
         ?string $selection,
@@ -25,7 +31,8 @@ final class ReferenceCrudGenerator
         ?callable $reportSkipped = null
     ): array {
         $config = Module::projectConfig();
-        $tables = $models->selectTables(null, $selection);
+        $group = $mode === 'ordinary' ? null : $mode;
+        $tables = $models->selectTables($group, $selection);
         if ($selection === null && $mode !== 'ordinary') {
             $tables = array_filter($tables, static fn (string $table): bool =>
                 $models->persistenceContract($models->schemaForTable($table)) !== null);
@@ -55,7 +62,7 @@ final class ReferenceCrudGenerator
             }
             $contract = $models->persistenceContract($schema);
             $baseController = $contract['controllerBaseClass'] ?? $config['plainControllerClass'] ?? Controller::class;
-            $lock = (new $model())->optimisticLock();
+            $lock = new $model()->optimisticLock();
             if (($contract !== null && !is_subclass_of($model, $contract['modelBaseClass']))
                 || $lock !== ($contract['lockAttribute'] ?? null)
                 || (($lock !== null) !== isset($contract['versionField']))) {

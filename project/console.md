@@ -30,11 +30,11 @@ See [Starter Kit console commands](../docs/console.md) for standard routes.
 | 17 | `generator/search-group GROUP` | Code Generation | Generate search models by group. |
 | 18 | `generator/search-all` | Code Generation | Generate all eligible search models. |
 | 19 | `generator/crud TABLE` | Code Generation | Generate CRUD for a reviewed model. |
-| 20 | `generator/crud-master` | Code Generation | Generate master CRUD for eligible tables. |
-| 21 | `generator/crud-transaction` | Code Generation | Generate transaction CRUD for eligible tables. |
+| 20 | `generator/crud-master` | Code Generation | Generate CRUD for the master group. |
+| 21 | `generator/crud-transaction` | Code Generation | Generate CRUD for the transaction group. |
 
 ## Usage Notes
 
 - **Installation and migration:** See [Installation and Deployment](README.md).
 - **Dummy data:** Available only in `dev` and `test` environments. Existing data and files are preserved.
-- **Code generation:** Requires Composer development dependencies. Generate `master` before `transaction`. See the [generator guide](../console/modules/generator/README.md) and [configuration](../console/modules/generator/config/generator.php).
+- **Code generation:** Requires Composer development dependencies. Generate `master` before `transaction`. See the [generator guide](modules/generator/README.md) and [configuration](modules/generator/config/generator.php).
