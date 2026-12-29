@@ -2,12 +2,8 @@
 
 ## 1. Overview
 
-Install, update and publish Yii2 News using the tools in this directory.
-This is the main guide for manual Yii2 News installation and deployment.
-Run commands from the repository root as a normal user unless stated otherwise.
-Taskctl is optional and is the preferred command wrapper. Where alternatives are
-shown, choose **one** (Taskctl or Bash/direct commands). Stop on failure.
-Never overwrite or commit an existing `.env`.
+This guide covers manual installation, deployment, and updates for Yii2 News.
+Run commands in the terminal using either Taskctl (requires prior installation) or Bash.
 
 ## 2. Requirements
 
