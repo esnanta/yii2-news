@@ -20,10 +20,10 @@ Run these from the repository root. Use `php console/yii help generator/<command
 | `generator/model-all`, `generator/search-all` | Scaffold all eligible tables. |
 | `generator/model-group GROUP`, `generator/search-group GROUP` | Use an optional `modelGroups` entry. Use `--tables` to narrow the group. |
 | `generator/crud TABLE` | Scaffold CRUD for a reviewed ActiveRecord model. |
-| `generator/crud-master` | Scaffold master CRUD for eligible tables that use the configured persistence contract. |
-| `generator/crud-transaction` | Scaffold transaction CRUD for eligible tables that use the configured persistence contract. |
+| `generator/crud-master` | Scaffold CRUD for eligible tables in the `master` model group that use the configured persistence contract. |
+| `generator/crud-transaction` | Scaffold CRUD for eligible tables in the `transaction` model group that use the configured persistence contract. |
 
-All four batch commands accept `--tables=A,B` to narrow discovery to the named tables. Omit `--tables` to use the eligible tables discovered in the configured database. Both paths honor `excludedTables`, including the starter-kit tables. Master and transaction batches also require the configured persistence contract. Automatic CRUD batches report and skip tables without an ActiveRecord model. Naming such a table in `--tables` reports a dependency error. Generate and review the ActiveRecord models before scaffolding their CRUD.
+Batch commands accept `--tables=A,B` to narrow selection. Without `--tables`, model-all and search-all use discovered eligible tables, while group commands and CRUD master/transaction commands use their configured `modelGroups` entry. Explicit table selections must belong to the selected group. All selections honor `excludedTables`. Master and transaction CRUD batches also require the configured persistence contract. Automatic CRUD batches report and skip tables without an ActiveRecord model. Naming such a table in `--tables` reports a dependency error. Generate and review the ActiveRecord models before scaffolding their CRUD.
 
 With `--force`, omitting `--tables` can overwrite changed MVC targets across the full batch. Review the dry run before confirming writes.
 

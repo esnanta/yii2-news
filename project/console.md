@@ -30,8 +30,8 @@ See [Starter Kit console commands](../docs/console.md) for standard routes.
 | 17 | `generator/search-group GROUP` | Code Generation | Generate search models by group. |
 | 18 | `generator/search-all` | Code Generation | Generate all eligible search models. |
 | 19 | `generator/crud TABLE` | Code Generation | Generate CRUD for a reviewed model. |
-| 20 | `generator/crud-master` | Code Generation | Generate master CRUD for eligible tables. |
-| 21 | `generator/crud-transaction` | Code Generation | Generate transaction CRUD for eligible tables. |
+| 20 | `generator/crud-master` | Code Generation | Generate CRUD for the master group. |
+| 21 | `generator/crud-transaction` | Code Generation | Generate CRUD for the transaction group. |
 
 ## Usage Notes
 

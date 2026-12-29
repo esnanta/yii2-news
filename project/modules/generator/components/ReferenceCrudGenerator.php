@@ -31,7 +31,8 @@ final class ReferenceCrudGenerator
         ?callable $reportSkipped = null
     ): array {
         $config = Module::projectConfig();
-        $tables = $models->selectTables(null, $selection);
+        $group = $mode === 'ordinary' ? null : $mode;
+        $tables = $models->selectTables($group, $selection);
         if ($selection === null && $mode !== 'ordinary') {
             $tables = array_filter($tables, static fn (string $table): bool =>
                 $models->persistenceContract($models->schemaForTable($table)) !== null);
