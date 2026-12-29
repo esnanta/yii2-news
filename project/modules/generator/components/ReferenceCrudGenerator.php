@@ -71,7 +71,7 @@ final class ReferenceCrudGenerator
                 || !method_exists($baseController, 'checkAccess') || !method_exists($baseController, 'flashSuccess'))) {
                 throw new RuntimeException("CRUD base controller $baseController must provide checkAccess() and flashSuccess().");
             }
-            if (!method_exists($baseController, 'requireExpectedVersion')) {
+            if ($lock !== null && !method_exists($baseController, 'requireExpectedVersion')) {
                 throw new RuntimeException("CRUD base controller $baseController must validate submitted versions.");
             }
             if ($mode !== 'ordinary' && $contract === null) {
