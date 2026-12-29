@@ -1,7 +1,7 @@
 # Yii2 News
 
 ![Version](https://img.shields.io/github/v/tag/esnanta/yii2-news?label=version&color=blue)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+[![License: BSD 3-Clause](https://img.shields.io/badge/License-BSD_3--Clause-blue.svg)](LICENSE.md)
 ![PHP](https://img.shields.io/badge/PHP-8.4-blue)
 
 Yii2 News is an open-source Yii2 application for managing news content, authors, staff, and assets (images and documents).
@@ -71,7 +71,7 @@ Use `project/setup` for a fresh database and `project/migrate` for an existing i
 ## Documentation
 
 - [Installation and deployment](scripts/README.md)
-- [Project console commands](docs/project/console.md)
+- [Project console commands](scripts/project/console.md)
 - [Configuration](docs/configuration.md), [components](docs/components.md), and [testing](docs/testing.md)
 
 ## Contribution
