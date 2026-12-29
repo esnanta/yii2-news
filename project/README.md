@@ -94,24 +94,28 @@ Together with `npm run build`, it replaces the Starter Kit
 For the original `app/setup` installation procedure, see the
 [Yii2 Starter Kit installation guide](../docs/installation.md#manual-installation).
 
-### Configure Apache
+### Configure Apache VirtualHost
 
-Create and enable an Apache VirtualHost based on your `.env`
-configuration and repository location.
+Configure and enable an Apache VirtualHost based on your `.env`
+settings and repository location.
 
 ```bash
-taskctl -c project/taskctl.local.yaml run apache:install
+taskctl -c project/taskctl.local.yaml run apache:configure-virtual-host
 ```
 
 Or:
 
 ```bash
-bash project/local/install-apache.sh
+bash project/local/configure-virtual-host.sh
 ```
+
+Review the generated hostname, repository paths, and PHP-FPM socket,
+then confirm to apply the configuration. Apache and PHP-FPM must already
+be installed. The script validates the configuration and reloads Apache.
 
 #### Optional: Preview Configuration
 
-To preview the VirtualHost without installing it:
+To preview the VirtualHost without applying the configuration:
 
 ```bash
 taskctl -c project/taskctl.local.yaml run apache:render
@@ -120,23 +124,23 @@ taskctl -c project/taskctl.local.yaml run apache:render
 Or:
 
 ```bash
-php project/local/render-apache.php
+php project/local/render-virtual-host.php
 ```
 
 By default, the PHP-FPM socket matches the PHP CLI major and minor version.
-To install using a different socket, specify its path:
+To configure the VirtualHost using a different socket, specify its path:
 
 ```bash
-bash project/local/install-apache.sh /run/php/php8.4-fpm.sock
+bash project/local/configure-virtual-host.sh /run/php/php8.4-fpm.sock
 ```
 
-#### Optional: Manual VirtualHost Installation
+#### Optional: Manual VirtualHost Configuration
 
-Use this alternative instead of `apache:install` if you prefer to configure
+Use this alternative instead of `apache:configure-virtual-host` if you prefer to configure
 Apache manually on Debian/Ubuntu. Generate the configuration:
 
 ```bash
-php project/local/render-apache.php > /tmp/local-site.conf
+php project/local/render-virtual-host.php > /tmp/local-site.conf
 ```
 
 Review the hostname, repository paths, and PHP-FPM socket. Verify that the
@@ -167,7 +171,7 @@ See [default accounts](../docs/installation.md#default-accounts) for initial log
 #### Troubleshooting: Yii2 Debug Toolbar
 
 If the Yii2 Debug Toolbar does not appear or reports permission errors
-after installing the Apache VirtualHost, check the debug runtime directory
+after configuring the Apache VirtualHost, check the debug runtime directory
 permissions.
 
 This issue may occur in the development environment (`YII_ENV=dev` and
@@ -359,9 +363,9 @@ php console/yii project/migrate &&
 npm run build
 ```
 
-Verify the application as in Local Development. Reinstall Apache only if
-its configuration changes; to add Apache to an existing installation,
-configure URLs and follow the Apache steps without running fresh setup.
+Verify the application as in Local Development. Reconfigure the Apache VirtualHost only if its configuration changes.
+To configure a VirtualHost for an existing installation, set the URLs and
+follow [Configure Apache VirtualHost](#configure-apache-virtualhost) without running fresh setup.
 
 ### Shared Hosting
 

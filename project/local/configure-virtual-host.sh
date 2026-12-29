@@ -5,7 +5,7 @@ cd "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 php project/check-tools.php
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-php project/local/render-apache.php "$@" > "$tmp/site.conf"
+php project/local/render-virtual-host.php "$@" > "$tmp/site.conf"
 host=$(awk '$1 == "ServerName" {print $2}' "$tmp/site.conf")
 socket=$(sed -n 's/.*proxy:unix:\([^|]*\)|.*/\1/p' "$tmp/site.conf")
 [[ -S "$socket" ]] || { echo "Missing PHP-FPM socket: $socket" >&2; exit 1; }
@@ -13,7 +13,7 @@ site="$host.conf"
 dest="/etc/apache2/sites-available/$site"
 enabled="/etc/apache2/sites-enabled/$site"
 cat "$tmp/site.conf"
-printf 'Install %s and reload Apache? [y/N]: ' "$dest"
+printf 'Apply VirtualHost configuration to %s and reload Apache? [y/N]: ' "$dest"
 read -r answer
 [[ "$answer" == y || "$answer" == Y ]] || exit 1
 sudo apache2ctl configtest
@@ -34,4 +34,4 @@ if ! sudo install -m 0644 "$tmp/site.conf" "$dest" ||
     echo 'Site configuration restored; enabled modules may remain.' >&2
     exit 1
 fi
-printf 'Installed http://%s/; verify frontend, backend and storage in browser.\n' "$host"
+printf 'VirtualHost configured successfully: http://%s/; verify frontend, backend and storage in browser.\n' "$host"
