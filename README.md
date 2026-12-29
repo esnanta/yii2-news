@@ -43,6 +43,7 @@ These screenshots show an earlier release. See the [full gallery](https://github
 - `console/` contains setup, migration, and maintenance commands.
 - `common/` contains shared models, services, and configuration.
 - `storage/` serves uploaded files and cached images.
+- `project/` contains installation, deployment, maintenance tools, and project documentation.
 
 ## Requirements
 
@@ -58,25 +59,27 @@ cd yii2-news
 make env
 ```
 
-Follow the [project installation guide](scripts/README.md#3-local-development) :
-- configure `.env`, 
-- install dependencies, 
-- initialize a fresh database with `php console/yii project/setup`, and 
+Follow the [project installation guide](project/README.md#3-local-development):
+- configure `.env`,
+- install dependencies,
+- initialize a fresh database with `php console/yii project/setup`, and
 - serve the site with Apache at `http://news.localhost/`.
 
 ## Default accounts
 
-See the [seeded development accounts](docs/installation.md#default-accounts).
+See the [seeded development accounts](docs/installation.md#default-accounts). Change their credentials before deployment.
 
 ## Hosting deployment
 
-Follow the [shared hosting instructions](scripts/README.md#4-shared-hosting).
+Follow the [shared hosting instructions](project/README.md#4-shared-hosting) for a new installation or the [update instructions](project/README.md#5-update-existing-installation) for an existing installation.
 
 ## Documentation
 
-- [Installation and deployment](scripts/README.md)
-- [Project console commands](scripts/project/console.md)
-- [Configuration](docs/configuration.md), [components](docs/components.md), and [testing](docs/testing.md)
+- [Installation and deployment](project/README.md)
+- [Project console commands](project/console.md)
+- [Configuration](docs/configuration.md)
+- [Components](docs/components.md)
+- [Testing](docs/testing.md)
 
 ## Contribution
 
@@ -84,4 +87,4 @@ Report issues and propose changes in the [Yii2 News issue tracker](https://githu
 
 ## License
 
-See the [BSD license](LICENSE.md).
+See the [BSD 3-Clause license](LICENSE.md).

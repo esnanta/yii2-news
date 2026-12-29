@@ -10,7 +10,7 @@ function failHostingCheck(string $message): never
 
 $mode = $argv[1] ?? 'publish';
 if ($argc > 2 || !in_array($mode, ['install', 'publish'], true)) {
-    failHostingCheck('Usage: php scripts/hosting/check-env.php [install|publish]');
+    failHostingCheck('Usage: php project/hosting/check-env.php [install|publish]');
 }
 if (PHP_VERSION_ID < 80400 || !extension_loaded('pdo_mysql')) {
     failHostingCheck('PHP CLI 8.4 or newer with pdo_mysql is required.');

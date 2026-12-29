@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 
 fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
-[[ $# -eq 0 ]] || fail 'Usage: bash scripts/hosting/install-tools.sh'
+[[ $# -eq 0 ]] || fail 'Usage: bash project/hosting/install-tools.sh'
 [[ $(id -u) != 0 ]] || fail 'Run as the hosting account, not root'
 home=$(cd "${HOME:?HOME must be set}" && pwd -P)
 bin="$home/.local/bin"
@@ -99,4 +99,4 @@ composer --version --no-ansi
 node --version
 npm --version
 printf '\nFor direct commands, activate tools in your current shell:\n'
-printf '%s\n' 'source scripts/hosting/activate-tools.sh'
+printf '%s\n' 'source project/hosting/activate-tools.sh'

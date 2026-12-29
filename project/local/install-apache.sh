@@ -2,10 +2,10 @@
 set -euo pipefail
 [[ $(id -u) != 0 ]] || { echo 'Run as a normal user' >&2; exit 1; }
 cd "$(dirname -- "${BASH_SOURCE[0]}")/../.."
-php scripts/check-tools.php
+php project/check-tools.php
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-php scripts/local/render-apache.php "$@" > "$tmp/site.conf"
+php project/local/render-apache.php "$@" > "$tmp/site.conf"
 host=$(awk '$1 == "ServerName" {print $2}' "$tmp/site.conf")
 socket=$(sed -n 's/.*proxy:unix:\([^|]*\)|.*/\1/p' "$tmp/site.conf")
 [[ -S "$socket" ]] || { echo "Missing PHP-FPM socket: $socket" >&2; exit 1; }

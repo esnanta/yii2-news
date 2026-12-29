@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 
 fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
-[[ $# -eq 0 ]] || fail 'Usage: bash scripts/hosting/install-taskctl.sh'
+[[ $# -eq 0 ]] || fail 'Usage: bash project/hosting/install-taskctl.sh'
 [[ $(id -u) != 0 ]] || fail 'Run as the hosting account, not root'
 home=$(cd "${HOME:?HOME must be set}" && pwd -P)
 bin="$home/.local/bin"
@@ -52,4 +52,4 @@ else
     install -m 0755 "$tmp/taskctl" "$bin/taskctl"
 fi
 
-printf '%s\n' 'Run source scripts/hosting/activate-tools.sh before running Taskctl.'
+printf '%s\n' 'Run source project/hosting/activate-tools.sh before running Taskctl.'

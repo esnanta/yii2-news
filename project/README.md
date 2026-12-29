@@ -2,7 +2,8 @@
 
 ## 1. Overview
 
-Install, update and publish Yii2 News using the scripts in this directory.
+Install, update and publish Yii2 News using the tools in this directory.
+This is the main guide for manual Yii2 News installation and deployment.
 Run commands from the repository root as a normal user unless stated otherwise.
 Taskctl is optional and is the preferred command wrapper. Where alternatives are
 shown, choose **one** (Taskctl or Bash/direct commands). Stop on failure.
@@ -12,7 +13,7 @@ Never overwrite or commit an existing `.env`.
 
 - PHP 8.4+, Composer 2, Node.js 24+, npm, Git, Make and Bash.
 - MySQL with a dedicated database and user. See the
-  [project requirements](../README.md#requirements) for PHP extensions.
+  [technical requirements](../docs/installation.md#requirements) for PHP extensions.
 - Local: Apache on Debian/Ubuntu, PHP-FPM, rewrite/alias support and sudo for
   Apache administration. Install Taskctl from its official release if desired.
 - Shared hosting: HTTPS, Apache with rewrite and symlink support, dedicated
@@ -27,7 +28,7 @@ For a new local installation:
 ```bash
 git clone --branch dev https://github.com/esnanta/yii2-news.git &&
 cd yii2-news &&
-taskctl -c scripts/taskctl.local.yaml run tools:check &&
+taskctl -c project/taskctl.local.yaml run tools:check &&
 make env
 ```
 
@@ -36,7 +37,7 @@ Or:
 ```bash
 git clone --branch dev https://github.com/esnanta/yii2-news.git &&
 cd yii2-news &&
-bash scripts/local/check-tools.sh &&
+bash project/local/check-tools.sh &&
 make env
 ```
 
@@ -71,7 +72,7 @@ Use only on a fresh, empty database.
 
 ```bash
 taskctl install &&
-taskctl -c scripts/taskctl.project.yaml run project:setup &&
+taskctl -c project/taskctl.project.yaml run project:setup &&
 npm run build
 ```
 
@@ -91,29 +92,29 @@ Do not use the Starter Kit `local:build` or `app/setup` instead of
 
 Preview the VirtualHost before installing it. The default FPM socket follows
 the CLI PHP minor version; pass an explicit /run/php/*.sock path to
-`php scripts/local/render-apache.php` if needed and verify FPM PHP/extensions.
+`php project/local/render-apache.php` if needed and verify FPM PHP/extensions.
 
 ```bash
-taskctl -c scripts/taskctl.local.yaml run apache:render
+taskctl -c project/taskctl.local.yaml run apache:render
 ```
 
 Or:
 
 ```bash
-php scripts/local/render-apache.php
+php project/local/render-apache.php
 ```
 
 After reviewing the configuration:
 
 ```bash
-taskctl -c scripts/taskctl.local.yaml run apache:install &&
-taskctl -c scripts/taskctl.local.yaml run apache:check
+taskctl -c project/taskctl.local.yaml run apache:install &&
+taskctl -c project/taskctl.local.yaml run apache:check
 ```
 
 Or:
 
 ```bash
-bash scripts/local/install-apache.sh &&
+bash project/local/install-apache.sh &&
 sudo apache2ctl configtest
 ```
 
@@ -122,7 +123,7 @@ and the FPM socket, and back up any existing site. Use the actual hostname as
 the site filename (example below).
 
 ```bash
-php scripts/local/render-apache.php > /tmp/local-site.conf
+php project/local/render-apache.php > /tmp/local-site.conf
 ```
 
 After inspection:
@@ -142,7 +143,7 @@ and uploads. Use group permissions or ACLs, not recursive public permissions.
 For debug runtime access when FPM runs as www-data (requires setfacl):
 
 ```bash
-taskctl -c scripts/taskctl.local.yaml run apache:debug-runtime
+taskctl -c project/taskctl.local.yaml run apache:debug-runtime
 ```
 
 Or:
@@ -180,24 +181,24 @@ For an existing checkout, enter its directory instead.
 Install Taskctl if unavailable (optional; skip if using direct commands).
 
 ```bash
-bash scripts/hosting/install-taskctl.sh &&
-source scripts/hosting/activate-tools.sh
+bash project/hosting/install-taskctl.sh &&
+source project/hosting/activate-tools.sh
 ```
 
 Install, activate and check the required tools.
 
 ```bash
-taskctl -c scripts/taskctl.hosting.yaml run tools:install &&
-source scripts/hosting/activate-tools.sh &&
-taskctl -c scripts/taskctl.hosting.yaml run tools:check
+taskctl -c project/taskctl.hosting.yaml run tools:install &&
+source project/hosting/activate-tools.sh &&
+taskctl -c project/taskctl.hosting.yaml run tools:check
 ```
 
 Or:
 
 ```bash
-bash scripts/hosting/install-tools.sh &&
-source scripts/hosting/activate-tools.sh &&
-bash scripts/hosting/check-tools.sh
+bash project/hosting/install-tools.sh &&
+source project/hosting/activate-tools.sh &&
+bash project/hosting/check-tools.sh
 ```
 
 Or provision PHP, Composer, Node and npm through the hosting panel, then
@@ -205,7 +206,7 @@ activate the appropriate environment and run the tools check.
 The installer provides Node.js 24 and bundled npm under `$HOME/.local` when
 needed without replacing system tools. Activation displays active Node.js
 and npm versions. Hosting tasks activate tools internally; for direct
-commands after a new SSH login, source `scripts/hosting/activate-tools.sh`
+commands after a new SSH login, source `project/hosting/activate-tools.sh`
 again if needed. Login profiles are not modified.
 
 ### Configure Environment
@@ -245,23 +246,23 @@ Configure real SMTP and email settings as appropriate. Keep the checkout and
 For a fresh installation with an empty database:
 
 ```bash
-taskctl -c scripts/taskctl.hosting.yaml run dependencies:install &&
-taskctl -c scripts/taskctl.hosting.yaml run env:check-install &&
-taskctl -c scripts/taskctl.project.yaml run project:setup &&
-taskctl -c scripts/taskctl.hosting.yaml run assets:build &&
-taskctl -c scripts/taskctl.hosting.yaml run env:check
+taskctl -c project/taskctl.hosting.yaml run dependencies:install &&
+taskctl -c project/taskctl.hosting.yaml run env:check-install &&
+taskctl -c project/taskctl.project.yaml run project:setup &&
+taskctl -c project/taskctl.hosting.yaml run assets:build &&
+taskctl -c project/taskctl.hosting.yaml run env:check
 ```
 
 Or:
 
 ```bash
-source scripts/hosting/activate-tools.sh &&
+source project/hosting/activate-tools.sh &&
 composer install --no-dev --prefer-dist --optimize-autoloader &&
 HUSKY=0 npm ci --include=dev &&
-php scripts/hosting/check-env.php install &&
+php project/hosting/check-env.php install &&
 php console/yii project/setup &&
 npm run build &&
-php scripts/hosting/check-env.php
+php project/hosting/check-env.php
 ```
 
 PHP development dependencies are excluded; npm build dependencies are
@@ -270,13 +271,13 @@ required. For an existing database, use the update procedure instead.
 ### Deploy Application
 
 ```bash
-taskctl -c scripts/taskctl.hosting.yaml run hosting:deploy
+taskctl -c project/taskctl.hosting.yaml run hosting:deploy
 ```
 
 Or:
 
 ```bash
-bash scripts/hosting/deploy.sh
+bash project/hosting/deploy.sh
 ```
 
 Select the public DocumentRoot relative to HOME (e.g. `/public_html`,
@@ -310,17 +311,17 @@ Never run fresh setup. The key-generation command below replaces only
 ### Local Development
 
 ```bash
-taskctl -c scripts/taskctl.local.yaml run tools:check &&
+taskctl -c project/taskctl.local.yaml run tools:check &&
 taskctl install &&
 php console/yii app/set-keys &&
-taskctl -c scripts/taskctl.project.yaml run project:migrate &&
+taskctl -c project/taskctl.project.yaml run project:migrate &&
 npm run build
 ```
 
 Or:
 
 ```bash
-bash scripts/local/check-tools.sh &&
+bash project/local/check-tools.sh &&
 composer install &&
 npm ci &&
 php console/yii app/set-keys &&
@@ -335,27 +336,27 @@ configure URLs and follow the Apache steps without running fresh setup.
 ### Shared Hosting
 
 ```bash
-taskctl -c scripts/taskctl.hosting.yaml run tools:check &&
-taskctl -c scripts/taskctl.hosting.yaml run dependencies:install &&
-taskctl -c scripts/taskctl.hosting.yaml run env:check-install &&
+taskctl -c project/taskctl.hosting.yaml run tools:check &&
+taskctl -c project/taskctl.hosting.yaml run dependencies:install &&
+taskctl -c project/taskctl.hosting.yaml run env:check-install &&
 php console/yii app/set-keys &&
-taskctl -c scripts/taskctl.project.yaml run project:migrate &&
-taskctl -c scripts/taskctl.hosting.yaml run assets:build &&
-taskctl -c scripts/taskctl.hosting.yaml run env:check
+taskctl -c project/taskctl.project.yaml run project:migrate &&
+taskctl -c project/taskctl.hosting.yaml run assets:build &&
+taskctl -c project/taskctl.hosting.yaml run env:check
 ```
 
 Or:
 
 ```bash
-source scripts/hosting/activate-tools.sh &&
-bash scripts/hosting/check-tools.sh &&
+source project/hosting/activate-tools.sh &&
+bash project/hosting/check-tools.sh &&
 composer install --no-dev --prefer-dist --optimize-autoloader &&
 HUSKY=0 npm ci --include=dev &&
-php scripts/hosting/check-env.php install &&
+php project/hosting/check-env.php install &&
 php console/yii app/set-keys &&
 php console/yii project/migrate &&
 npm run build &&
-php scripts/hosting/check-env.php
+php project/hosting/check-env.php
 ```
 
 If tool versions are insufficient, stop and follow Install and Activate Tools
@@ -370,7 +371,7 @@ MySQL can commit schema changes individually. If migration fails, compare
 the affected tables and migration history with the expected state before
 retrying. Resolve invalid legacy values using source records; restore the
 pre-upgrade backup if schema and history cannot be reconciled safely.
-See [project console commands](project/console.md) for migration order and
+See [project console commands](console.md) for migration order and
 history tables.
 
 ## 6. Troubleshooting
@@ -378,7 +379,7 @@ history tables.
 | Problem | Action |
 | --- | --- |
 | Missing intl | Enable it for CLI and FPM/web PHP. |
-| System Node still active | Run `source scripts/hosting/activate-tools.sh`; reinstall only if account-local tools are missing or unsuitable. |
+| System Node still active | Run `source project/hosting/activate-tools.sh`; reinstall only if account-local tools are missing or unsuitable. |
 | Apache 403 | Check directory traversal, FPM permissions and local access. |
 | Apache 503 | Check FPM socket and service. |
 | Incorrect URLs | Align all three host/base URL pairs with routing. |

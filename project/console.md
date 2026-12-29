@@ -11,7 +11,7 @@ Setup and upgrade show the selected database at the interactive confirmation. Fo
 
 For isolated tests, use `php tests/bin/yii project/setup --interactive=0` after checking that the configured test database is disposable. The test entry point selects the configured test connection.
 
-The existing Makefile and taskctl setup entry points call starter-kit `app/setup`. Run `project/setup` directly for a complete News installation, including on hosting. For recovery after a failed upgrade, follow the [migration recovery instructions](../README.md#migration-recovery).
+The existing Makefile and taskctl setup entry points call starter-kit `app/setup`. Run `project/setup` directly for a complete News installation, including on hosting. For recovery after a failed upgrade, follow the [migration recovery instructions](README.md#migration-recovery).
 
 ## Optional dummy data
 
@@ -44,4 +44,4 @@ php tests/bin/yii generator/model-list
 php tests/bin/yii generator/model-group master --dry-run --show-code
 ```
 
-The [configuration](../../console/modules/generator/config/generator.php) defines `master` and `transaction` groups, selects `common\models\project`, and maps user relations to `common\models\User`. Preview and generate `master` first. Then preview and generate `transaction` so the ordinary ArticleTag model can validate its dependency on the generated Tag model. Generation writes require interactive confirmation. Keep custom logic in extended models and queries and regenerate schema-owned base models through the [generator](../../console/modules/generator/README.md).
+The [configuration](../console/modules/generator/config/generator.php) defines `master` and `transaction` groups, selects `common\models\project`, and maps user relations to `common\models\User`. Preview and generate `master` first. Then preview and generate `transaction` so the ordinary ArticleTag model can validate its dependency on the generated Tag model. Generation writes require interactive confirmation. Keep custom logic in extended models and queries and regenerate schema-owned base models through the [generator](../console/modules/generator/README.md).

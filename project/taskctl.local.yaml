@@ -1,12 +1,12 @@
 # Run from repository root. Local Apache only.
 tasks:
   tools:check:
-    command: bash scripts/local/check-tools.sh
+    command: bash project/local/check-tools.sh
   apache:render:
-    command: php scripts/local/render-apache.php
+    command: php project/local/render-apache.php
   apache:install:
     interactive: true
-    command: bash scripts/local/install-apache.sh
+    command: bash project/local/install-apache.sh
   apache:check:
     command: sudo apache2ctl configtest
   apache:debug-runtime:

@@ -1,8 +1,9 @@
 # Installation
 
-This page covers both routes: the Docker stack, which is what the project is developed and tested
-on, and a manual installation on a web server you manage. Runtime settings are documented in
-[configuration.md](configuration.md).
+For manual Yii2 News installation, deployment and updates, follow the
+[project installation guide](../project/README.md). This page retains technical
+requirements, inherited Yii2 Starter Kit Docker notes, and web server guidance.
+Runtime settings are documented in [configuration.md](configuration.md).
 
 ## Requirements
 
@@ -18,6 +19,10 @@ If you use [taskctl](https://github.com/taskctl/taskctl) instead of `make`, the 
 `taskctl.yaml` do the same work.
 
 ## Docker installation
+
+This section describes the inherited Starter Kit Docker workflow. It is not a
+verified Yii2 News installation procedure: `make build` and the root Taskctl
+setup still invoke Starter Kit `app/setup`, not News `project/setup`.
 
 1. Install Docker with Compose v2.
 2. Create the project:
@@ -84,40 +89,10 @@ data. This is also how you start from a clean database.
 
 ## Manual installation
 
-Use this route when the application has to run without Docker, for example on a shared host.
-
-1. Install the PHP and Node dependencies:
-
-    ```bash
-    composer install
-    npm ci
-    ```
-
-2. Create the environment file:
-
-    ```bash
-    make env
-    ```
-
-3. Edit `.env`. At minimum set `DB_DSN`, `DB_USERNAME` and `DB_PASSWORD`, and keep the host names
-   in `*_HOST_INFO` in sync with the domains your web server answers on. Every variable is listed
-   in [configuration.md](configuration.md).
-
-4. Prepare the application. This writes the cookie validation keys, makes the `runtime` and `web`
-   directories writable, runs the database and RBAC migrations, and seeds the default accounts:
-
-    ```bash
-    php console/yii app/setup
-    ```
-
-5. Build the frontend assets:
-
-    ```bash
-    npm run build
-    ```
-
-6. Point your web server at the four document roots: `frontend/web`, `backend/web`, `api/web` and
-   `storage/web`.
+Follow the [local development](../project/README.md#3-local-development),
+[shared hosting](../project/README.md#4-shared-hosting), or
+[update](../project/README.md#5-update-existing-installation) instructions.
+Use only the applicable procedure.
 
 ### Web server configuration
 
@@ -169,6 +144,10 @@ in that case.
 
 ## Single domain installation
 
+For Yii2 News on Apache, use the single-origin configuration in the
+[project installation guide](../project/README.md). The example below is
+an inherited Starter Kit nginx/Docker reference, not the News Apache layout.
+
 The default setup uses one subdomain per application. To serve everything from one host, change the
 URL pairs in `.env`. `.env.dist` already contains this block, commented out:
 
@@ -218,18 +197,9 @@ and only the `web` directories are served. The storage notes under
 
 ## Demo data
 
-`app/demo-data` inserts random categories and articles, which is handy for a first look at the
-frontend:
-
-```bash
-php console/yii app/demo-data 50
-```
-
-The argument is the number of categories and of articles, and it defaults to `10`. In Docker:
-
-```bash
-docker compose exec console php console/yii app/demo-data 50
-```
+For Yii2 News, use the optional `project-dummy` routes documented in
+[project console commands](../project/console.md#optional-dummy-data).
+Do not seed dummy data into a production database.
 
 ## Default accounts
 
