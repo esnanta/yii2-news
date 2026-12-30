@@ -414,10 +414,7 @@ See [project console commands](console.md) for migration order and history table
 2. Review the [migration settings](console/config/migration.php), [generator settings](modules/generator/config/generator.php), and Taskctl tasks for the target project. Configure its environment, database, and web hosting.
 3. Install and verify the console hooks with the [configuration commands](#3-console-configuration).
 
-To enable optional dummy data, add `console/config/project-dummy.php` in the
-target checkout and return the fully qualified class name of a compatible Yii
-console controller. The bundled News implementation requires the News models,
-seed data, and assets. Leave the opt-in file absent for projects without sample data.
+Remove or replace `project/console/controllers/DummyController.php` for the target project. The `dummy` route is available only in dev/test when the controller exists. Use compatible models, datasets and assets.
 
 Install Composer development dependencies if you need the [generator](modules/generator/README.md).
 On shared hosting, keep the checkout private and preserve the upload protections

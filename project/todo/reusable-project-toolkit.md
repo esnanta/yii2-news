@@ -31,7 +31,7 @@ project/
 │   │   └── migration.php
 │   └── controllers/
 │       ├── ProjectController.php
-│       └── ProjectDummyController.php
+│       └── DummyController.php
 ├── modules/generator/
 ├── taskctl.local.yaml
 ├── taskctl.hosting.yaml
@@ -40,11 +40,11 @@ project/
 ```
 
 - Move project controllers from `console/controllers/` into `project/console/controllers/`; update namespaces and all references. Remove obsolete originals as an explicit one-time refactoring, not during routine configuration.
-- Register project-specific controllers explicitly in `project/console/config/console.php` using native Yii2 `controllerMap`. Preserve `project`, `project-dummy` and `generator` routes when applicable. Do not auto-discover controllers or duplicate implementations.
+- Register project-specific controllers explicitly in `project/console/config/console.php` using native Yii2 `controllerMap`. Preserve `project`, `dummy` and `generator` routes when applicable. Do not auto-discover controllers or duplicate implementations.
 - Keep `console/config/bootstrap.php` and `console/config/console.php` as minimal integration points. Load project bootstrap and merge project configuration without discarding upstream or unrelated settings. Preserve existing command-bus, message, migrate and rbac-migrate mappings.
 - Retain native Yii2 controllers for operations requiring application context. PHP CLI is the standalone configuration entry point, not a replacement for Yii console.
 - Make `ProjectController` generic: remove News terminology, externalize migration paths and required roles into `project/console/config/migration.php`. Preserve setup, target confirmation, MySQL/RBAC connection validation, permissions, placeholder-only key generation, migration sequence, exit codes and failure handling. Maintain the existing order: database and seed migrations; starter-kit RBAC; required-role validation; project RBAC.
-- Keep `ProjectDummyController` project-specific and optional. Preserve all Yii2 News datasets, data paths under `common/migrations/project/dummy/`, dev/test restriction, database confirmation, transaction, mutex and file cleanup. Register only when the target project explicitly enables its compatible implementation; copying `project/` alone must not enable incompatible dummy operations in another project. Preserve current News routes in this repository.
+- Keep `DummyController` project-specific and optional. Preserve all Yii2 News datasets, data paths under `common/migrations/project/dummy/`, dev/test restriction, database confirmation, transaction, mutex and file cleanup. Register the controller as `dummy` only in dev/test when the class exists. When reusing the toolkit, remove or replace the News-specific controller before use. Validate models, tables, datasets and required assets before seeding; do not add a separate opt-in file. Preserve existing seed identities and file paths.
 - Handle missing Yii Gii/development dependencies safely on production installations (`composer install --no-dev`). Setup and migration must remain usable. Generator registration or invocation must provide safe, clear behavior when unavailable.
 - Inspect `console/yii`, `tests/bin/yii`, `common/config/bootstrap.php`, `common/config/console.php`, `composer.json`, starter-kit controllers, test configuration and other references. Prefer no modifications to these files unless necessary; document unavoidable overrides.
 
@@ -103,7 +103,7 @@ Update documentation only after the corresponding behavior is implemented.
 
 - [x] Reusable generator code contains no Yii2 News-specific names or domain assumptions; permitted defaults remain in generator configuration.
 - [ ] Compatible starter-kit project can install console integration with one PHP command, without manually editing console files.
-- [ ] Existing Yii2 News console routes, setup/migration order, migration history and dummy behavior are preserved.
+- [ ] Existing setup and generator routes, migration order/history and dummy behavior are preserved; the dummy route is renamed to `dummy`.
 - [x] Project controllers are not duplicated; project configuration changes are consumed directly.
 - [ ] Repeated configuration produces no changes after the first successful run; dry-run and check produce no writes.
 - [ ] Existing unrelated console configuration is preserved; unexpected conflicts fail safely.
@@ -129,7 +129,7 @@ php project/configure.php --check
 php project/configure.php
 php tests/bin/yii help project/setup
 php tests/bin/yii help project/migrate
-php tests/bin/yii help project-dummy
+php tests/bin/yii help dummy
 php tests/bin/yii generator/base --dry-run
 php tests/bin/yii generator/model-list
 php tests/bin/yii generator/model article --dry-run
@@ -234,8 +234,7 @@ option should fail without changing either console file.
 ### Reuse and production
 
 Copy the toolkit into a separate compatible checkout with a prepared disposable
-Starter Kit database using `DB_TABLE_PREFIX=t_`. Leave the dummy opt-in file
-absent. In `project/modules/generator/config/generator.php`, remove
+Starter Kit database using `DB_TABLE_PREFIX=t_`. Remove `project/console/controllers/DummyController.php` if the target has no compatible sample implementation. In `project/modules/generator/config/generator.php`, remove
 `persistenceContract` and `plainControllerClass`, set `includedTables` to
 `['user_profile']`, set `excludedTables` to `[]`, and set `modelGroups` to
 `[]`. Adapt the migration paths to the target checkout before applying any migrations.
@@ -243,7 +242,7 @@ absent. In `project/modules/generator/config/generator.php`, remove
 ```bash
 php project/configure.php
 php project/configure.php --check
-php console/yii help project-dummy
+php console/yii help dummy
 php console/yii generator/model-list
 php console/yii generator/model user_profile --dry-run --show-code
 ```
@@ -271,20 +270,21 @@ dependencies.
   namespaces and a News-specific comment in an unused foundation template.
   Table prefix resolution and file ownership already used the configured
   connection and generator policy.
-- The News checkout opts into dummy data through `console/config/project-dummy.php`.
+- The original implementation used a separate dummy opt-in file; the approved revision removes it and centralizes conditional registration.
   Both console entry points already consume the shared hooks. The test config
   continues to supply its own database credentials.
-- Source review confirmed the dummy controller changed only its namespace and the
-  renamed persistence contract retained its contents. `git diff --check` passed.
+- Initial source review confirmed the controller relocation and unchanged persistence contract. `git diff --check` passed.
 - Maintainer verification passed PHP lint for the installer, both console hooks,
   and the project console configuration and controllers. The installer preview
   and check reported `SKIP` for both hooks, the active foundation files were
   present, and the hook checksums were unchanged.
 - The maintainer confirmed Yii test-console help for `project/setup`,
-  `project/migrate`, and `project-dummy/index`. The `generator/base --dry-run`
+  `project/migrate`, and the former `project-dummy/index` route (before the approved rename). The `generator/base --dry-run`
   check reported all six foundation files unchanged. `generator/model-list`
   failed during table discovery, so the model and CRUD previews remain pending.
   A direct PDO check returned MySQL error 1049 (unknown database). Point
   `TEST_DB_DSN` at an existing, prepared News test database before retrying.
 - First install, conflict and reuse checks, production dependency verification,
   and database-backed verification remain pending.
+
+- Approved dummy revision: rename to `DummyController`, register `dummy` in dev/test only, remove the external opt-in file, and check domain prerequisites before seeding. Existing seed identifiers remain unchanged. Source changes prepared; runtime verification of the revised route and preflight is pending.

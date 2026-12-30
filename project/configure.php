@@ -164,7 +164,7 @@ function consoleSource(string $source): string
             continue;
         }
         $key = literalKey($route);
-        if (!in_array($key, ['generator', 'project', 'project-dummy'], true)) {
+        if (!in_array($key, ['generator', 'project', 'dummy', 'project-dummy'], true)) {
             continue;
         }
         if ($expression !== LEGACY_GENERATOR || $legacy !== null) {

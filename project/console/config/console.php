@@ -1,5 +1,6 @@
 <?php
 
+use project\console\controllers\DummyController;
 use project\console\controllers\ProjectController;
 use project\modules\generator\controllers\GeneratorController;
 
@@ -8,9 +9,8 @@ $controllerMap = [
     'generator' => GeneratorController::class,
 ];
 
-$dummyConfig = dirname(__DIR__, 3) . '/console/config/project-dummy.php';
-if (is_file($dummyConfig)) {
-    $controllerMap['project-dummy'] = require $dummyConfig;
+if ((YII_ENV_DEV || YII_ENV_TEST) && class_exists(DummyController::class)) {
+    $controllerMap['dummy'] = DummyController::class;
 }
 
 return ['controllerMap' => $controllerMap];

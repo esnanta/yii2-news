@@ -26,7 +26,7 @@ use yii\helpers\Html;
 use yii\mutex\MysqlMutex;
 
 /** Populate a prepared development or test database with optional News examples. */
-class ProjectDummyController extends Controller
+class DummyController extends Controller
 {
     private const IMAGE_PATH = 'themes/bootstrap4news/assets/img';
     private const DOCUMENT_DIRECTORY = 'project-dummy';
@@ -114,6 +114,7 @@ class ProjectDummyController extends Controller
                 $this->stderr("Select a MySQL database in the application configuration.\n");
                 return ExitCode::CONFIG;
             }
+            $this->checkCompatibility();
             $this->stdout("Target database: $database (prefix: {$db->tablePrefix}).\n");
             if (!$this->confirm("Seed News dummy data on [$database]? Use a disposable database")) {
                 return ExitCode::UNSPECIFIED_ERROR;
@@ -150,6 +151,46 @@ class ProjectDummyController extends Controller
         }
 
         return ExitCode::OK;
+    }
+
+    /** Check the domain dependencies before any sample data is written. */
+    private function checkCompatibility(): void
+    {
+        foreach ([
+            Page::class, Article::class, ArticleCategory::class, Author::class,
+            AuthorSocialAccount::class, Document::class, DocumentCategory::class,
+            JobTitle::class, Office::class, OfficeSocialAccount::class,
+            SocialPlatform::class, Staff::class, StaffSocialAccount::class,
+            \common\models\project\Tag::class, \common\models\project\ArticleTag::class,
+        ] as $class) {
+            if (!is_subclass_of($class, ActiveRecord::class) || $class::getTableSchema() === null) {
+                throw new RuntimeException("Dummy datasets are incompatible with this project: missing model or table $class.");
+            }
+        }
+
+        foreach ([
+            'about', 'article', 'author', 'author_social_account', 'document',
+            'office_social_account', 'staff', 'staff_social_account',
+        ] as $dataset) {
+            $file = Yii::getAlias("@common/migrations/project/dummy/$dataset.php");
+            if (!is_file($file) || !is_readable($file)) {
+                throw new RuntimeException("Dummy datasets are incompatible with this project: missing dataset $dataset.");
+            }
+        }
+
+        foreach (array_unique([...self::PROFILE_IMAGES, ...self::ARTICLE_IMAGES]) as $image) {
+            $this->imageFile($image);
+        }
+        foreach ($this->data('document') as $definition) {
+            if ($definition[3] !== '') {
+                $this->imageFile($definition[3]);
+            }
+        }
+        foreach ($this->data('about') as $definition) {
+            foreach ($definition['images'] ?? [] as [$name]) {
+                $this->imageFile($name);
+            }
+        }
     }
 
     private function data(string $name): array
@@ -319,7 +360,7 @@ class ProjectDummyController extends Controller
             [$handle, $uuid] = $authors[$index % count($authors)];
             $author = $owners[$uuid] ?? null;
             if ($author === null && !Author::find()->withDeleted()->where(['email' => "author.$handle@example.org"])->exists()) {
-                throw new RuntimeException("Missing dummy author $handle. Run php console/yii project-dummy/author first.");
+                throw new RuntimeException("Missing dummy author $handle. Run php console/yii dummy/author first.");
             }
             if ($author === null || (int) $author->is_deleted !== 0 || (int) $author->office_id !== $officeId) {
                 $this->countResult('article', false);
