@@ -19,7 +19,7 @@ class UploadBehavior extends \trntv\filekit\behaviors\UploadBehavior
     public function events(): array
     {
         if ($this->multiple) {
-            // Article owns attachment writes and applies them in its database transaction.
+            // The owning model coordinates attachment writes within its database transaction.
             return [ActiveRecord::EVENT_AFTER_FIND => 'afterFindMultiple'];
         }
 

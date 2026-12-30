@@ -2,7 +2,7 @@
 
 use yii\helpers\StringHelper;
 
-/** @var console\modules\generator\_gii\model\Generator $generator */
+/** @var project\modules\generator\_gii\model\Generator $generator */
 /** @var string $modelNamespace */
 /** @var string $baseClass */
 /** @var string $queryClassName */

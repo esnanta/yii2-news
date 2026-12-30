@@ -4,9 +4,18 @@ The generator scaffolds Yii2 MVC from database schema, technical settings, and t
 
 ## Setup
 
-1. Install Composer development dependencies, including Yii2 Gii. Register the console alias and controller as described in [Generator Integration](../../README.md#generator-integration).
-2. Review [module settings](config/generator.php). Optional `includedTables` restricts discovery to a list of logical table names. `excludedTables` still applies. Set `relationModelMap` when a related model lives outside `modelNamespace`, using the logical generated class name as the key and the existing fully qualified class name as the value. [project-persistance.php](config/project-persistance.php) defines shared audit, UUID, soft deletion, and `verlock`. For native Yii persistence, leave `persistenceContract` unset. On another project, configure the model, search, and controller namespaces, their Yii aliases and autoloading, and the view root. Use `yii\web\Controller` or a base controller that provides `checkAccess()` and `flashSuccess()`.
-3. Connect the console to a prepared development database. Discovery reads the current or default schema and respects the connection's table prefix. Eligible tables need a primary key and must satisfy any applicable persistence contract. Use logical or physical table names. Schema-qualified names work when Yii supplies that qualifier for the discovered table.
+1. Install Composer development dependencies, including Yii2 Gii.
+2. Run `php project/configure.php` and `php project/configure.php --check` from the repository root.
+3. Review [generator settings](config/generator.php). Configure namespaces, the view root, logical table names, and any `relationModelMap` entries. Set the table prefix in the application's database connection.
+
+[project-persistence.php](config/project-persistence.php) defines shared audit,
+UUID, soft deletion, and `verlock` requirements. For native Yii ActiveRecord,
+omit `persistenceContract` and `plainControllerClass` to use Yii's default
+controller. Provision the active contract's base classes and behaviors in the
+target project. The standalone check verifies file presence. If you use custom
+application aliases, set those Yii aliases at runtime and map the same names
+(without `@`) to repository-relative directories in `foundationAliases` for
+the standalone check.
 
 ## Commands
 
@@ -33,8 +42,8 @@ CRUD field selection uses schema columns and the existing technical exclusions. 
 
 ```bash
 php console/yii generator/model-list
-php console/yii generator/model religion --dry-run --show-code
-php console/yii generator/crud religion --dry-run --show-code
+php console/yii generator/model article --dry-run --show-code
+php console/yii generator/crud article --dry-run --show-code
 ```
 
 Preview with `--dry-run` and add `--show-code` to inspect the PHP. Review the file operations, model rules and relations, and any base-model replacement before rerunning the command without the preview flags. Writes require an interactive terminal and separate confirmation for each changed group. Generate and review referenced ordinary models first or select them together in a model batch.
@@ -42,8 +51,8 @@ Preview with `--dry-run` and add `--show-code` to inspect the PHP. Review the fi
 Use `--force` with model and search commands (including batch and group variants) or with `crud`, `crud-master`, and `crud-transaction` to replace changed MVC targets. Review the proposed overwrites first.
 
 ```bash
-php console/yii generator/model resident --force --dry-run --show-code
-php console/yii generator/crud-master --tables=district --force --dry-run
+php console/yii generator/model article --force --dry-run --show-code
+php console/yii generator/crud-master --tables=tag --force --dry-run
 ```
 
 The dry run reports each target without writing any target files or directories. The same plan is shown before interactive confirmation.

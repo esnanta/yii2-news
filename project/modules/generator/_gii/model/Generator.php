@@ -23,6 +23,38 @@ final class Generator extends NativeGenerator
     private ?array $discoveredSchemas = null;
     private ?array $relationModelMap = null;
 
+
+    public function generateTableName($tableName): string
+    {
+        if (!$this->useTablePrefix) {
+            return $tableName;
+        }
+
+        $parts = explode('.', $tableName);
+        $physical = array_pop($parts);
+        $logical = $this->logicalTableName($physical);
+        $parts[] = '%' . $logical;
+        return '{{' . implode('.', $parts) . '}}';
+    }
+
+    protected function generateClassName($tableName, $useSchemaName = null): string
+    {
+        $parts = explode('.', $tableName);
+        $logical = $this->logicalTableName(array_pop($parts));
+        if (($useSchemaName ?? $this->useSchemaName) && $parts !== []) {
+            $logical = implode('_', $parts) . '_' . $logical;
+        }
+
+        return Inflector::id2camel($logical, '_');
+    }
+
+    private function logicalTableName(string $physical): string
+    {
+        $prefix = (string) $this->getDbConnection()?->tablePrefix;
+        return str_starts_with($physical, $prefix) ? substr($physical, strlen($prefix)) : $physical;
+    }
+
+
     public function dateRangeSupport(): array
     {
         $source = file_get_contents(__DIR__ . '/templates/DateRange.php');

@@ -3,7 +3,7 @@
  * This is the template for generating CRUD search class of the specified model.
  */
 
-use console\modules\generator\_gii\crud\Generator;
+use project\modules\generator\_gii\crud\Generator;
 use yii\helpers\StringHelper;
 
 /**

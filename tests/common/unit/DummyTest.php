@@ -16,7 +16,7 @@ use common\models\project\SocialPlatform;
 use common\models\project\Staff;
 use common\models\project\StaffSocialAccount;
 use common\models\project\Tag;
-use console\controllers\ProjectDummyController;
+use project\console\controllers\DummyController;
 use Yii;
 use yii\console\ExitCode;
 use yii\db\Query;
@@ -24,7 +24,7 @@ use yii\db\Transaction;
 use yii\helpers\FileHelper;
 use yii\web\User as WebUser;
 
-class ProjectDummyTest extends Unit
+class DummyTest extends Unit
 {
     private ?Transaction $transaction = null;
     private ?string $originalStorage = null;
@@ -229,9 +229,9 @@ class ProjectDummyTest extends Unit
         $this->assertSame('existing file', file_get_contents($existing));
     }
 
-    private function controller(): ProjectDummyController
+    private function controller(): DummyController
     {
-        return new ProjectDummyController('project-dummy', Yii::$app, ['interactive' => false]);
+        return new DummyController('dummy', Yii::$app, ['interactive' => false]);
     }
 
     private function snapshot(): array

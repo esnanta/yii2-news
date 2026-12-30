@@ -1,8 +1,7 @@
 <?php
 
-namespace console\controllers;
+namespace project\console\controllers;
 
-use common\models\User;
 use Yii;
 use yii\base\Exception;
 use yii\base\InvalidConfigException;
@@ -20,7 +19,7 @@ class ProjectController extends Controller
      */
     public function actionSetup(): int
     {
-        $result = $this->confirmTarget('Prepare application files and apply News migrations');
+        $result = $this->confirmTarget('Prepare application files and apply project migrations');
         if ($result !== ExitCode::OK) {
             return $result;
         }
@@ -72,10 +71,10 @@ class ProjectController extends Controller
         return $this->applyMigrations();
     }
 
-    /** Apply required News migrations to the configured database. */
+    /** Apply required project migrations to the configured database. */
     public function actionMigrate(): int
     {
-        $result = $this->confirmTarget('Apply News migrations');
+        $result = $this->confirmTarget('Apply project migrations');
         return $result === ExitCode::OK ? $this->applyMigrations() : $result;
     }
 
@@ -83,7 +82,7 @@ class ProjectController extends Controller
     {
         $db = Yii::$app->db;
         if ($db->driverName !== 'mysql' || Yii::$app->authManager->db !== $db) {
-            $this->stderr("News migration history and RBAC must share the configured MySQL connection.\n");
+            $this->stderr("Migration history and RBAC must share the configured MySQL connection.\n");
             return ExitCode::CONFIG;
         }
         $database = $db->createCommand('SELECT DATABASE()')->queryScalar();
@@ -102,12 +101,9 @@ class ProjectController extends Controller
      */
     private function applyMigrations(): int
     {
+        $config = require __DIR__ . '/../config/migration.php';
         [$migrate] = Yii::$app->createController('migrate');
-        $migrate->migrationPath = [
-            '@common/migrations/db',
-            '@common/migrations/project/db',
-            '@common/migrations/project/seed',
-        ];
+        $migrate->migrationPath = $config['databasePaths'];
         $migrate->interactive = false;
         $result = $migrate->runAction('up');
         if ($result !== ExitCode::OK) {
@@ -120,15 +116,19 @@ class ProjectController extends Controller
         }
 
         $auth = Yii::$app->authManager;
-        foreach ([User::ROLE_USER, User::ROLE_MANAGER, User::ROLE_ADMINISTRATOR] as $role) {
+        foreach ($config['requiredRoles'] as $role) {
             if ($auth->getRole($role) === null) {
                 $this->stderr("Required starter-kit role is missing: $role. Check the RBAC migration history.\n");
                 return ExitCode::CONFIG;
             }
         }
 
+        if ($config['projectRbacPath'] === null) {
+            return ExitCode::OK;
+        }
+
         $result = Yii::$app->runAction('rbac-migrate/up', [
-            'migrationPath' => '@common/migrations/project/rbac',
+            'migrationPath' => $config['projectRbacPath'],
             'interactive' => false,
         ]);
 
