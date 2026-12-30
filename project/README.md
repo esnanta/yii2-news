@@ -5,7 +5,7 @@
 This guide covers manual installation, deployment, and updates for Yii2 News.
 For the original Yii2 Starter Kit procedures, see [Starter Kit installation](../docs/installation.md).
 
-Run commands from the repository root using either **Taskctl** (requires prior installation) or **Bash**. Use `taskctl.local.yaml` for local development and `taskctl.hosting.yaml` for shared hosting.
+Run commands from the repository root using either **Taskctl** (requires prior installation) or the direct commands. Use `taskctl.local.yaml` for local development and `taskctl.hosting.yaml` for shared hosting.
 
 ## 2. Requirements
 
@@ -17,7 +17,19 @@ Run commands from the repository root using either **Taskctl** (requires prior i
 - Shared hosting: HTTPS, Apache with rewrite and symlink support, dedicated
   DocumentRoot and PHP 8.4+ for both CLI and web. No sudo or system VirtualHost setup.
 
-## 3. Local Development
+## 3. Console Configuration
+
+```bash
+php project/configure.php
+php project/configure.php --check
+```
+
+For a read-only preview, run `php project/configure.php --dry-run`. Configuration
+installs the two console hooks. The check verifies those hooks and looks for the
+files required by the active generator persistence contract. Provision that
+foundation separately. Use the Yii console for setup and migrations.
+
+## 4. Local Development
 
 ### Prepare Application
 
@@ -31,7 +43,7 @@ taskctl -c project/taskctl.local.yaml run tools:check &&
 make env
 ```
 
-Or:
+Or
 
 ```bash
 # use bash
@@ -73,15 +85,19 @@ Use only on a fresh, empty database.
 
 ```bash
 taskctl install &&
+taskctl -c project/taskctl.local.yaml run project:configure &&
+taskctl -c project/taskctl.local.yaml run project:check &&
 taskctl -c project/taskctl.local.yaml run project:setup &&
 npm run build
 ```
 
-Or:
+Or
 
 ```bash
 composer install &&
 npm ci &&
+php project/configure.php &&
+php project/configure.php --check &&
 php console/yii project/setup &&
 npm run build
 ```
@@ -103,7 +119,7 @@ settings and directory location.
 taskctl -c project/taskctl.local.yaml run apache:configure-virtual-host
 ```
 
-Or:
+Or
 
 ```bash
 bash project/local/configure-virtual-host.sh
@@ -121,7 +137,7 @@ To preview the VirtualHost without applying the configuration:
 taskctl -c project/taskctl.local.yaml run apache:render
 ```
 
-Or:
+Or
 
 ```bash
 php project/local/render-virtual-host.php
@@ -155,7 +171,7 @@ To fix the directory permissions (requires `setfacl`):
 taskctl -c project/taskctl.local.yaml run apache:fix-debug-toolbar-permissions
 ```
 
-Or:
+Or
 
 ```bash
 bash project/local/fix-debug-toolbar-permissions.sh
@@ -164,7 +180,7 @@ bash project/local/fix-debug-toolbar-permissions.sh
 Refresh the application and verify that the Yii2 Debug Toolbar appears
 at the bottom of the page.
 
-## 4. Shared Hosting
+## 5. Shared Hosting
 
 ### Prepare Application
 
@@ -205,7 +221,7 @@ Composer version must be resolved manually.
 taskctl -c project/taskctl.hosting.yaml run tools:install-build-tools
 ```
 
-Or:
+Or
 
 ```bash
 bash project/hosting/install-build-tools.sh
@@ -220,7 +236,7 @@ source project/hosting/activate-tools.sh &&
 taskctl -c project/taskctl.hosting.yaml run tools:check
 ```
 
-Or:
+Or
 
 ```bash
 source project/hosting/activate-tools.sh &&
@@ -270,18 +286,22 @@ For a fresh installation with an empty database:
 ```bash
 taskctl -c project/taskctl.hosting.yaml run dependencies:install &&
 taskctl -c project/taskctl.hosting.yaml run env:check-install &&
+taskctl -c project/taskctl.hosting.yaml run project:configure &&
+taskctl -c project/taskctl.hosting.yaml run project:check &&
 taskctl -c project/taskctl.hosting.yaml run project:setup &&
 taskctl -c project/taskctl.hosting.yaml run assets:build &&
 taskctl -c project/taskctl.hosting.yaml run env:check
 ```
 
-Or:
+Or
 
 ```bash
 source project/hosting/activate-tools.sh &&
 composer install --no-dev --prefer-dist --optimize-autoloader &&
 HUSKY=0 npm ci --include=dev &&
 php project/hosting/check-env.php install &&
+php project/configure.php &&
+php project/configure.php --check &&
 php console/yii project/setup &&
 npm run build &&
 php project/hosting/check-env.php
@@ -296,7 +316,7 @@ required. For an existing database, use the update procedure instead.
 taskctl -c project/taskctl.hosting.yaml run hosting:deploy
 ```
 
-Or:
+Or
 
 ```bash
 bash project/hosting/deploy.sh
@@ -319,7 +339,7 @@ Verify the following after deployment:
 
 **Important:** Immediately change all default account passwords before allowing public access.
 
-## 5. Update Existing Installation
+## 6. Update Existing Installation
 
 Back up the database before updating.
 
@@ -328,17 +348,21 @@ Back up the database before updating.
 ```bash
 taskctl -c project/taskctl.local.yaml run tools:check &&
 taskctl install &&
+taskctl -c project/taskctl.local.yaml run project:configure &&
+taskctl -c project/taskctl.local.yaml run project:check &&
 php console/yii app/set-keys &&
 taskctl -c project/taskctl.local.yaml run project:migrate &&
 npm run build
 ```
 
-Or:
+Or
 
 ```bash
 bash project/local/check-tools.sh &&
 composer install &&
 npm ci &&
+php project/configure.php &&
+php project/configure.php --check &&
 php console/yii app/set-keys &&
 php console/yii project/migrate &&
 npm run build
@@ -352,13 +376,15 @@ The `app/set-keys` command replaces only `<generated_key>` placeholders, preserv
 taskctl -c project/taskctl.hosting.yaml run tools:check &&
 taskctl -c project/taskctl.hosting.yaml run dependencies:install &&
 taskctl -c project/taskctl.hosting.yaml run env:check-install &&
+taskctl -c project/taskctl.hosting.yaml run project:configure &&
+taskctl -c project/taskctl.hosting.yaml run project:check &&
 php console/yii app/set-keys &&
 taskctl -c project/taskctl.hosting.yaml run project:migrate &&
 taskctl -c project/taskctl.hosting.yaml run assets:build &&
 taskctl -c project/taskctl.hosting.yaml run env:check
 ```
 
-Or:
+Or
 
 ```bash
 source project/hosting/activate-tools.sh &&
@@ -366,6 +392,8 @@ bash project/hosting/check-tools.sh &&
 composer install --no-dev --prefer-dist --optimize-autoloader &&
 HUSKY=0 npm ci --include=dev &&
 php project/hosting/check-env.php install &&
+php project/configure.php &&
+php project/configure.php --check &&
 php console/yii app/set-keys &&
 php console/yii project/migrate &&
 npm run build &&
@@ -380,30 +408,17 @@ If migration fails, check the database schema and migration history before retry
 
 See [project console commands](console.md) for migration order and history tables.
 
-## 6. Reuse in Other Projects
+## 7. Reuse in Other Projects
 
-These scripts can be reused in compatible Yii2 Starter Kit projects.
+1. Copy `project/` into a compatible Yii2 Starter Kit checkout.
+2. Review the [migration settings](console/config/migration.php), [generator settings](modules/generator/config/generator.php), and Taskctl tasks for the target project. Configure its environment, database, and web hosting.
+3. Install and verify the console hooks with the [configuration commands](#3-console-configuration).
 
-Copy the `project/` directory, adapt the project-specific tasks in `taskctl.local.yaml` and `taskctl.hosting.yaml`, and configure `.env`, database, PHP-FPM, and DocumentRoot.
+To enable optional dummy data, add `console/config/project-dummy.php` in the
+target checkout and return the fully qualified class name of a compatible Yii
+console controller. The bundled News implementation requires the News models,
+seed data, and assets. Leave the opt-in file absent for projects without sample data.
 
-Preserve upload protection and verify installation, updates, and deployment before production use.
-
-### Generator Integration
-
-To reuse the [code generator](modules/generator/README.md), install Composer
-development dependencies and register the following in the console application.
-
-In `console/config/bootstrap.php`:
-
-```php
-Yii::setAlias('@project', dirname(__DIR__, 2) . '/project');
-```
-
-In the `controllerMap` of `console/config/console.php`:
-
-```php
-'generator' => project\modules\generator\controllers\GeneratorController::class,
-```
-
-Adapt [generator settings](modules/generator/config/generator.php) to the target
-project. Verify the integration with `php console/yii generator/model-list`.
+Install Composer development dependencies if you need the [generator](modules/generator/README.md).
+On shared hosting, keep the checkout private and preserve the upload protections
+when adapting deployment.
