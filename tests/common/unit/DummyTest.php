@@ -24,7 +24,7 @@ use yii\db\Transaction;
 use yii\helpers\FileHelper;
 use yii\web\User as WebUser;
 
-class ProjectDummyTest extends Unit
+class DummyTest extends Unit
 {
     private ?Transaction $transaction = null;
     private ?string $originalStorage = null;

@@ -134,7 +134,7 @@ php tests/bin/yii generator/base --dry-run
 php tests/bin/yii generator/model-list
 php tests/bin/yii generator/model article --dry-run
 php tests/bin/yii generator/crud article --dry-run
-vendor/bin/codecept run -c tests/common unit ProjectDummyTest
+vendor/bin/codecept run -c tests/common unit DummyTest
 ```
 
 The three configuration commands should report `SKIP` for both hooks. To verify
