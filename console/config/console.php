@@ -4,7 +4,7 @@ return [
     'basePath' => dirname(__DIR__),
     'controllerNamespace' => 'console\controllers',
     'controllerMap' => [
-        'generator' => project\modules\generator\controllers\GeneratorController::class,
+        ...(require __DIR__ . '/../../project/console/config/console.php')['controllerMap'],
         'command-bus' => [
             'class' => trntv\bus\console\BackgroundBusController::class,
         ],

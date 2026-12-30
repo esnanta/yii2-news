@@ -181,10 +181,12 @@ if (YII_ENV_PROD) {
 }
 
 if (YII_ENV_DEV) {
-    $config['bootstrap'][] = 'gii';
-    $config['modules']['gii'] = [
-        'class' => yii\gii\Module::class,
-    ];
+    if (class_exists(yii\gii\Module::class)) {
+        $config['bootstrap'][] = 'gii';
+        $config['modules']['gii'] = [
+            'class' => yii\gii\Module::class,
+        ];
+    }
 
     $config['components']['cache'] = [
         'class' => yii\caching\DummyCache::class,

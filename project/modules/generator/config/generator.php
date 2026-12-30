@@ -17,7 +17,7 @@ return [
     'controllerNamespace' => 'backend\\controllers',
     'viewRoot' => '@backend/views',
     'plainControllerClass' => BaseController::class,
-    'persistenceContract' => require __DIR__ . '/project-persistance.php',
+    'persistenceContract' => require __DIR__ . '/project-persistence.php',
     'crudResources' => [],
     'includedTables' => array_merge(...array_values($modelGroups)),
     'excludedTables' => [

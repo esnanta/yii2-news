@@ -4,7 +4,7 @@
  * This is the template for generating a CRUD controller class file.
  */
 
-use console\modules\generator\_gii\crud\Generator;
+use project\modules\generator\_gii\crud\Generator;
 use yii\db\ActiveRecord;
 use yii\db\Schema;
 use yii\helpers\StringHelper;

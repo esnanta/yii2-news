@@ -7,7 +7,24 @@ Ensure Composer dependencies are installed and `.env` is configured.
 For isolated tests, use `php tests/bin/yii <route>` with a disposable test database.
 See [Starter Kit console commands](../docs/console.md) for standard routes.
 
-## Commands
+## Standalone Configuration
+
+| Command | Purpose |
+| --- | --- |
+| `php project/configure.php` | Install or update the console bootstrap and controller map hooks. |
+| `php project/configure.php --dry-run` | Preview changes without writing files. |
+| `php project/configure.php --check` | Verify the hooks and active generator foundation files without writing files. |
+
+Run `taskctl -c project/taskctl.local.yaml run project:configure` and
+`taskctl -c project/taskctl.local.yaml run project:check` for the equivalent
+local tasks. Use `project/taskctl.hosting.yaml` for hosting.
+
+The standalone CLI requires only PHP. The check reports missing foundation
+files, which must be provisioned separately. Use the Yii routes below to verify
+runtime compatibility. Controller and project configuration changes take effect
+directly through the hooks.
+
+## Yii Console Routes
 
 | No | Route | Category | Purpose |
 | ---: | --- | --- | --- |
@@ -35,6 +52,19 @@ See [Starter Kit console commands](../docs/console.md) for standard routes.
 
 ## Usage Notes
 
-- **Installation and migration:** See [Installation and Deployment](README.md).
-- **Dummy data:** Available only in `dev` and `test` environments. Existing data and files are preserved.
-- **Code generation:** Requires Composer development dependencies. Generate `master` before `transaction`. See the [generator guide](modules/generator/README.md) and [configuration](modules/generator/config/generator.php).
+- **Installation and migration.** See [Installation and Deployment](README.md).
+- **Dummy data.** The opt-in file `console/config/project-dummy.php` selects the News implementation here. Seeding requires a prepared disposable database in `dev` or `test` and confirms the target before writing.
+- **Code generation.** Model and CRUD generation require Composer development dependencies, including Gii. The setup and migration routes also work with production dependencies. Generate `master` before `transaction`. See the [generator guide](modules/generator/README.md) and [configuration](modules/generator/config/generator.php).
+
+
+## Migration Order
+
+`project/setup` prepares runtime directories, permissions and key placeholders
+before applying the same migration sequence as `project/migrate`.
+
+1. Apply starter-kit database migrations, project database migrations, and required seed migrations using `{{%system_db_migration}}`.
+2. Apply starter-kit RBAC migrations using `{{%system_rbac_migration}}`.
+3. Verify the configured roles exist, then apply project RBAC migrations using the same RBAC history table.
+
+Configure paths and roles in [migration.php](console/config/migration.php).
+Optional dummy datasets use separate commands after migrations complete.

@@ -1,6 +1,6 @@
 # Reusable Project Toolkit and Console Integration
 
-**Status:** Approved design; implementation pending.
+**Status:** Implemented on `dev`. Maintainer runtime verification pending.
 
 ## 1. Objective
 
@@ -90,21 +90,21 @@ Update documentation only after the corresponding behavior is implemented.
 
 ## 3. Implementation Checklist
 
-- [ ] Audit generator implementation, templates, tests, documentation and references; identify domain-specific assumptions and integration dependencies.
-- [ ] Generalize generator where needed and correct persistence configuration filename.
-- [ ] Relocate project console controllers and centralize explicit registrations and migration configuration.
-- [ ] Preserve optional dummy data behavior and production compatibility without development dependencies.
-- [ ] Implement standalone configuration CLI with safe updates, preview and read-only checks.
-- [ ] Integrate both Taskctl configurations.
-- [ ] Update `project/README.md`, `project/console.md`, generator README and applicable override/reference documentation.
-- [ ] Prepare focused verification commands and record actual maintainer results separately.
+- [x] Audit generator implementation, templates, tests, documentation and references; identify domain-specific assumptions and integration dependencies.
+- [x] Generalize generator where needed and correct persistence configuration filename.
+- [x] Relocate project console controllers and centralize explicit registrations and migration configuration.
+- [x] Preserve optional dummy data behavior and production compatibility without development dependencies.
+- [x] Implement standalone configuration CLI with safe updates, preview and read-only checks.
+- [x] Integrate both Taskctl configurations.
+- [x] Update `project/README.md`, `project/console.md`, generator README and applicable override/reference documentation.
+- [x] Prepare focused verification commands and record runtime verification as pending.
 
 ## 4. Acceptance Criteria
 
-- [ ] Reusable generator code contains no Yii2 News-specific names or domain assumptions; permitted defaults remain in generator configuration.
+- [x] Reusable generator code contains no Yii2 News-specific names or domain assumptions; permitted defaults remain in generator configuration.
 - [ ] Compatible starter-kit project can install console integration with one PHP command, without manually editing console files.
 - [ ] Existing Yii2 News console routes, setup/migration order, migration history and dummy behavior are preserved.
-- [ ] Project controllers are not duplicated; project configuration changes are consumed directly.
+- [x] Project controllers are not duplicated; project configuration changes are consumed directly.
 - [ ] Repeated configuration produces no changes after the first successful run; dry-run and check produce no writes.
 - [ ] Existing unrelated console configuration is preserved; unexpected conflicts fail safely.
 - [ ] Foundation checks reflect active configuration and report missing files without overwriting any file.
@@ -112,17 +112,179 @@ Update documentation only after the corresponding behavior is implemented.
 - [ ] Generator dry-run and routine regeneration preserve application-owned files; no generator is run implicitly.
 - [ ] Setup/migration routes remain available without Composer development dependencies; optional dummy and generator components do not break unrelated routes.
 - [ ] Test console uses the same integration while retaining test database isolation.
-- [ ] Both Taskctl wrappers and direct CLI usage are documented accurately and concisely.
+- [x] Both Taskctl wrappers and direct CLI usage are documented accurately and concisely.
 
 ## 5. Verification
 
 Agent: perform source inspection and prepare focused tests and commands. Do not execute application commands, PHP lint, tests, migrations, generators, installation or deployment; follow repository execution policy. Maintainer performs runtime verification.
 
-Verify on the existing News checkout and a disposable compatible starter-kit checkout: first configuration, repeated configuration, dry-run, check, missing foundation, conflicting integration, optional dummy absence, production without Gii and project reuse with a different table configuration/prefix. Verify file diffs or hashes show no changes to existing MVC or other protected paths. Verify console route discovery and generator dry-run against a prepared development/test database. Verify migration behavior only on a suitable disposable database; do not run dummy seeds on production. Provide exact commands based on the implemented behavior.
+### Existing News checkout
+
+From the repository root, with Composer development dependencies installed and
+a prepared disposable test database in `TEST_DB_*`:
+
+```bash
+php project/configure.php --dry-run
+php project/configure.php --check
+php project/configure.php
+php tests/bin/yii help project/setup
+php tests/bin/yii help project/migrate
+php tests/bin/yii help project-dummy
+php tests/bin/yii generator/base --dry-run
+php tests/bin/yii generator/model-list
+php tests/bin/yii generator/model article --dry-run
+php tests/bin/yii generator/crud article --dry-run
+vendor/bin/codecept run -c tests/common unit ProjectDummyTest
+```
+
+The three configuration commands should report `SKIP` for both hooks. To verify
+the protected files across those three configuration commands, hash them before
+and compare after:
+
+```bash
+snapshot=$(mktemp)
+find common backend frontend api storage -type f -print0 | sort -z | xargs -0 -r sha256sum > "$snapshot"
+sha256sum .env composer.json composer.lock >> "$snapshot"
+php project/configure.php --dry-run
+php project/configure.php --check
+php project/configure.php
+sha256sum --quiet -c "$snapshot"
+```
+
+The test console should expose all three project routes and use the test database.
+Review the generator preview for file ownership and confirm that it leaves MVC
+files untouched. The dummy test requires the prepared News schema and seeds.
+
+For migration verification, point `TEST_DB_*` at a separate, empty disposable
+MySQL database first. Confirm the target when prompted. Setup prepares files and
+may replace key placeholders, so run it in a disposable checkout.
+
+```bash
+php tests/bin/yii project/setup
+php tests/bin/yii project/migrate
+```
+
+Verify that the second invocation reports no pending migrations and check both
+existing history tables against a prepared comparison database if validating a
+legacy upgrade.
+
+### Disposable installer fixture
+
+From the News repository root, create a temporary fixture with the original
+Starter Kit console configs. The copies of those configs come from the
+repository's starter-kit import. The fixture requires only PHP.
+
+```bash
+news_root=$PWD
+fixture=$(mktemp -d)
+mkdir -p "$fixture/console/config"
+cp -R project "$fixture/project"
+git show 7bb83915:console/config/bootstrap.php > "$fixture/console/config/bootstrap.php"
+git show 7bb83915:console/config/console.php > "$fixture/console/config/console.php"
+printf '\n// Retain this unrelated bootstrap comment.\n' >> "$fixture/console/config/bootstrap.php"
+cp "$fixture/console/config/bootstrap.php" "$fixture/bootstrap.original"
+cp "$fixture/console/config/console.php" "$fixture/console.original"
+cd "$fixture"
+
+php project/configure.php --dry-run
+php project/configure.php --check
+cmp bootstrap.original console/config/bootstrap.php
+cmp console.original console/config/console.php
+
+php project/configure.php
+cp console/config/bootstrap.php bootstrap.installed
+cp console/config/console.php console.installed
+php project/configure.php
+php project/configure.php --dry-run
+php project/configure.php --check
+cmp bootstrap.installed console/config/bootstrap.php
+cmp console.installed console/config/console.php
+diff -u bootstrap.original bootstrap.installed
+diff -u console.original console.installed
+
+cp bootstrap.original console/config/bootstrap.php
+sed "/'controllerMap' => \[/a\        'project' => stdClass::class," console.original > console/config/console.php
+cp console/config/console.php console.conflict
+php project/configure.php
+cmp bootstrap.original console/config/bootstrap.php
+cmp console.conflict console/config/console.php
+php project/configure.php --invalid
+```
+
+Repeat the fixture with both console files from the pre-toolkit News revision to
+verify conversion of the legacy hooks:
+
+```bash
+git -C "$news_root" show 9a47a369:console/config/bootstrap.php > "$fixture/console/config/bootstrap.php"
+git -C "$news_root" show 9a47a369:console/config/console.php > "$fixture/console/config/console.php"
+php "$fixture/project/configure.php" --dry-run
+php "$fixture/project/configure.php"
+php "$fixture/project/configure.php"
+```
+
+The first two commands invoking PHP should report updates for both hooks.
+The last command should skip both files.
+
+Expect the initial preview to report two updates, the first check to fail for
+missing hooks and foundation, and the second install and preview to report
+`SKIP`. The second check should still fail for missing foundation. The diffs
+should show one added hook per file. The conflicting integration and invalid
+option should fail without changing either console file.
+
+### Reuse and production
+
+Copy the toolkit into a separate compatible checkout with a prepared disposable
+Starter Kit database using `DB_TABLE_PREFIX=t_`. Leave the dummy opt-in file
+absent. In `project/modules/generator/config/generator.php`, remove
+`persistenceContract` and `plainControllerClass`, set `includedTables` to
+`['user_profile']`, set `excludedTables` to `[]`, and set `modelGroups` to
+`[]`. Adapt the migration paths to the target checkout before applying any migrations.
+
+```bash
+php project/configure.php
+php project/configure.php --check
+php console/yii help project-dummy
+php console/yii generator/model-list
+php console/yii generator/model user_profile --dry-run --show-code
+```
+
+Expect an inactive foundation check, an unknown dummy route, discovery under the
+logical name `user_profile`, and generated PHP that uses Yii's table prefix
+placeholder. For a production-dependencies check, use a disposable News checkout
+configured with `YII_ENV=prod`.
+
+```bash
+composer install --no-dev --prefer-dist --optimize-autoloader
+php project/configure.php --check
+php console/yii help project/setup
+php console/yii help project/migrate
+php console/yii generator/model-list
+```
+
+The configuration check and route help should succeed. The generation command
+should return nonzero with a message about installing the Composer development
+dependencies.
 
 ## 6. Progress
 
-- Design: agreed during discussion.
-- Implementation: pending.
-- Runtime verification: not executed; pending maintainer results.
-- No database or business-rule changes authorized. Work on `dev` only; preserve unrelated changes. Do not commit or push.
+- Source implementation is complete. The generator audit found stale template
+  namespaces and a News-specific comment in an unused foundation template.
+  Table prefix resolution and file ownership already used the configured
+  connection and generator policy.
+- The News checkout opts into dummy data through `console/config/project-dummy.php`.
+  Both console entry points already consume the shared hooks. The test config
+  continues to supply its own database credentials.
+- Source review confirmed the dummy controller changed only its namespace and the
+  renamed persistence contract retained its contents. `git diff --check` passed.
+- Maintainer verification passed PHP lint for the installer, both console hooks,
+  and the project console configuration and controllers. The installer preview
+  and check reported `SKIP` for both hooks, the active foundation files were
+  present, and the hook checksums were unchanged.
+- The maintainer confirmed Yii test-console help for `project/setup`,
+  `project/migrate`, and `project-dummy/index`. The `generator/base --dry-run`
+  check reported all six foundation files unchanged. `generator/model-list`
+  failed during table discovery, so the model and CRUD previews remain pending.
+  A direct PDO check returned MySQL error 1049 (unknown database). Point
+  `TEST_DB_DSN` at an existing, prepared News test database before retrying.
+- First install, conflict and reuse checks, production dependency verification,
+  and database-backed verification remain pending.

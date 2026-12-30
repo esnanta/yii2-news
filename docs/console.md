@@ -69,3 +69,5 @@ The queue uses the file driver and stores jobs in `common/runtime/queue`.
 php console/yii queue/run      # process the queue, then exit
 php console/yii queue/listen   # keep polling for new jobs
 ```
+
+For Yii2 News setup, migrations, and toolkit integration, see the [project console guide](../project/console.md).

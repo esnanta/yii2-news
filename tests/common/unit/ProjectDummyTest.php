@@ -16,7 +16,7 @@ use common\models\project\SocialPlatform;
 use common\models\project\Staff;
 use common\models\project\StaffSocialAccount;
 use common\models\project\Tag;
-use console\controllers\ProjectDummyController;
+use project\console\controllers\ProjectDummyController;
 use Yii;
 use yii\console\ExitCode;
 use yii\db\Query;

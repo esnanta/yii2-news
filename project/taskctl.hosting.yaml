@@ -12,6 +12,12 @@ tasks:
   env:check-install:
     command: php project/hosting/check-env.php install
 
+  project:configure:
+    command: php project/configure.php
+
+  project:check:
+    command: php project/configure.php --check
+
   project:setup:
     interactive: true
     command: php console/yii project/setup
