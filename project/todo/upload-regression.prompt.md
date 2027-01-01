@@ -4,10 +4,10 @@ Work on branch `dev` only. Use `main` as the read-only reference for existing bu
 
 Read and follow [upload-regression.md](upload-regression.md), its required references, and applicable repository instructions. The plan is authoritative for scope, priorities, acceptance criteria and progress.
 
-Continue from the first incomplete task relevant to the reported failure. Inspect existing implementations, configuration, dependencies, tests and fixtures. Establish the cause using available evidence; distinguish upload, persistence, filesystem, HTTP delivery and environment failures.
+Continue the approved implementation. Apply the saveConfig change described in the plan using the supported configuration contract in the current checkout. Local uploads already work; do not require reproduction or identification of the hosting root cause before implementing.
 
-Prefer supported configuration and existing framework extension points. Verify their contracts against the current checkout, extend existing regression tests, and apply the smallest justified fix. Preserve Starter Kit files, database schema, business rules, security controls and generated-model boundaries. Do not introduce unnecessary abstractions or dependencies. Obtain approval for changes outside the approved scope.
+Extend existing regression tests to verify that uploads, file storage, metadata and domain record persistence continue to work after the change. Preserve Starter Kit files, database schema, business rules and security controls. Do not introduce unnecessary abstractions or dependencies.
 
-Follow the project execution policy. Provide relevant commands for maintainer execution, record actual results and blockers, and leave unexecuted verification pending.
+Follow the project execution policy: provide relevant test commands for maintainer execution. Record actual local test results and separate hosting verification from local regression verification.
 
-Update the plan checklist and evidence as work progresses. Report findings, changed files and remaining verification. Do not commit or push changes.
+Update the plan checklist and report changed files, results and remaining verification. Do not commit or push changes.
