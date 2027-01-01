@@ -1,6 +1,6 @@
 # Upload Regression — Implementation Plan
 
-**Status:** Approved for planning; implementation and runtime verification pending.
+**Status:** Stage 01 source audit recorded. Reproduction and implementation pending.
 **Target branch:** `dev`. Use `main` as the read-only reference for existing business behavior.
 
 ## Objective
@@ -33,11 +33,11 @@ Preserve the current filekit storage, routes, business limits, access rules, per
 
 ## Stage 01 — Upload audit
 
-- [ ] Inspect current branch, relevant source, existing tests, fixtures, suite configs and applicable generator ownership boundaries.
-- [ ] Compare relevant upload contracts with main, including create/update/delete workflows.
-- [ ] Inventory views, JS assets, routes, RBAC, CSRF, validators, session handling, storage aliases, filesystem permissions, FileStorageItem logging, metadata mapping, persistence and frontend URL construction.
-- [ ] Inspect ProjectContentController, UploadBehavior, UploadRules, filekit implementation/version and UploadHelper. Verify actual filekit request/response and session contracts, rather than assuming them.
-- [ ] Investigate candidate issues: CSRF token transmission, pending upload metadata and WidgetImage update verlock (confirm model inheritance and form contract). These are hypotheses, not established causes.
+- [x] Inspect current branch, relevant source, existing tests, fixtures, suite configs and applicable generator ownership boundaries.
+- [x] Compare relevant upload contracts with main, including create/update/delete workflows.
+- [x] Inventory views, JS assets, routes, RBAC, CSRF, validators, session handling, storage aliases, filesystem permissions, FileStorageItem logging, metadata mapping, persistence and frontend URL construction.
+- [x] Inspect ProjectContentController, UploadBehavior, UploadRules, filekit implementation/version and UploadHelper. Verify actual filekit request/response and session contracts, rather than assuming them.
+- [x] Investigate candidate issues: CSRF token transmission, pending upload metadata and WidgetImage update verlock (confirm model inheritance and form contract). These are hypotheses, not established causes.
 - [ ] Establish where the reported failure occurs (upload request, form save or image rendering); request focused maintainer evidence if needed. Separate deployment/environment failures from application and test-harness failures.
 - [ ] Record affected paths, existing coverage, reproduction evidence and proposed minimal fix.
 
@@ -89,10 +89,48 @@ Preserve the current filekit storage, routes, business limits, access rules, per
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
-| 01 | Pending | Initial source review found shared upload paths and candidate issues; runtime cause not confirmed. |
-| 02 | Pending | Existing UploadHelper identified; coverage inventory and reproduction not yet performed. |
+| 01 | Source audit complete, reproduction pending | Compared `dev` with local `main` (`a9991eed`) and inspected the installed filekit. The failing browser step remains unknown. |
+| 02 | Multipart baseline added, execution pending | The maintainer verified the RBAC fixture correction with ProjectContentCest. The existing Cest now covers Article thumbnail upload and save. A targeted regression still needs a reproduced failure. |
 | 03 | Pending | No implementation changes. |
 | 04 | Pending | No runtime verification. |
-| 05 | Pending | No tests executed. |
+| 05 | Existing baseline passed | UploadRulesTest passed (13 tests, 16 assertions). ProjectContentCest passed after the fixture correction (5 tests, 30 assertions). Browser and end-to-end upload verification remain pending. |
 
 Record commands, actual outcomes, blockers and remaining checks here as work proceeds. Keep implementation completion separate from verification completion.
+
+### Stage 01 findings
+
+The checkout was on `dev` with a clean working tree at the start. The source comparison used local `main` as a read-only reference.
+
+| Consumer | Current upload route and limit | Save, delete and display contract |
+| --- | --- | --- |
+| WidgetImage | `widget-image/upload-image`; image validation with no explicit action size cap | Create through the index form, update by ID and hard-delete by POST. Maps `type` to `mime_type` and stores path, base URL and size. Single-file behavior handles replacement and removal, and the model invalidates the widget cache. |
+| Article | `article/upload-image` at 500,000 bytes, `article/upload` at 1,000,000 bytes per attachment with up to two per form, and `article/upload-imperavi` with no explicit action size cap | Thumbnail uses the thumbnail path and base URL columns. Attachment metadata is persisted in related records in the article transaction, with removal via soft delete. Imperavi inserts a URL into the article body. Public article routes check publication for attachment downloads. |
+| Staff and Author | `staff/upload-image` and `author/upload-image` at 5,000,000 bytes | Single-file metadata maps to the photo columns. Update checks the version, row soft deletion retains the file, and profile views resolve the stored photo URL with a fallback. |
+| Document | `document/upload` at 5,000,000 bytes | Stores path, base URL, MIME type, size and display name. Update checks the version and soft deletion retains the file. Backend download uses record view access, and the frontend checks visibility. |
+
+- On `main`, the five forms sent ordinary uploads to `file/storage/upload` with form-side limits where configured. Article body images used `file/storage/upload-imperavi`. Legacy controllers loaded and saved the forms through their own CRUD handlers and called model deletion on POST. WidgetImage already created through index and updated by ID. On `dev`, project controllers own the form-specific upload endpoints, expected-version checks for versioned records and per-user pending uploads. Project-owned forms, canonical models and controllers are the extension points. Schema-owned bases under `common/models/project/base/` are generator-owned.
+- Installed and locked filekit 2.2.0 uses the widget-generated `fileparam` for multipart input. Blueimp serializes the parent form and expects a JSON `files` array. Filekit adds hidden metadata inputs and a pending-file DELETE link. Imperavi sends multipart field `file` using native XHR and consumes the single response object's `filelink`. The installed Redactor code appends the configured `uploadImageFields` to FormData.
+- Project routes require POST for uploads and DELETE for pending removal. Backend admission and per-domain create/update RBAC apply, with record context on update. WidgetImage uses manager/administrator admission. CSRF is enabled on the project upload actions. Blueimp can transmit the form token and Yii adds the CSRF header to same-origin jQuery requests, including pending removal. Article Imperavi explicitly passes the token in its options. These are source contracts. Browser transmission, asset loading and session cookies still need to be observed on the failing deployment.
+- Filekit writes to `fileStorage` under `@storage/web/source`, using `project/<controller>` for project uploads. Public URLs use `@storageUrl/source`, derived from storage host and base URL configuration. The log behavior writes `FileStorageItem` with storage-derived MIME and size, and removes the log entry on file deletion. Source and cache directories exist in this checkout. Effective web-worker permissions, upload limits, storage host routing and HTTP delivery remain unverified.
+- Filekit records pending paths in the PHP session. Project keys include user ID and controller, with a separate editor key. Form saves strip raw storage-column submissions and normalize new paths against the pending list and log row. The display name comes from the submitted widget metadata with filename checks. Existing paths use loaded metadata, and successful saves consume accepted paths. This identifies distinct save-time failure points if an upload returns success but the subsequent form rejects it. The project behavior maps single-file input before validation and defers obsolete-file cleanup until commit when a transaction exists. Versioned soft deletion retains referenced files for restore.
+- The WidgetImage base extends Yii ActiveRecord directly. Its update form omits `verlock` consistently with the controller guard. Adding a lock field is unsupported by the current contract. Image rules enforce extension and detected MIME. Attachment rules use an extension allow-list. Several image forms and Imperavi also apply client-side format filters narrower than the server image allow-list, which matters if file selection produces no request.
+- Comparison consumers include backend and frontend avatar uploads, file storage uploads, Page Imperavi, carousel item images, and the elFinder connector. Page and carousel still use file storage module actions, and elFinder uses its own policy. The audit found no runtime evidence requiring changes to these paths.
+
+### Coverage and reproduction status
+
+- `UploadRulesTest` covers allow-lists and executable-name checks. `ProjectDomainTest` covers article related-record rollback, thumbnail rollback using temporary storage, and WidgetImage cache invalidation. `ProjectContentCest` covers admission, disabled legacy routes, stale article update, WidgetImage page access and untracked thumbnail submission. Frontend portal, staff presentation and attachment download tests cover display or download with existing records and fixtures.
+- Avatar and storage upload Cests exercise multipart comparison paths. `UploadHelper` restores integer `$_FILES` fields after Codeception connector serialization, resets Yii's uploaded-file cache and cleans up temporary inputs. These tests do not establish the project widget upload-to-save sequence. The functional configuration disables request CSRF, and the existing PhpBrowser acceptance suites do not execute JavaScript. Browser widget and Imperavi checks require manual reproduction.
+- Test configuration reads `TEST_DB_*` and inherits application file storage. Existing comparison upload Cests clean up after writing to the inherited storage root. Any new multipart persistence regression needs a verified dedicated database and a test-owned storage root before writes, with normal identity/session behavior preserved.
+- No failing request, form response or image delivery result was supplied. Reproduce with a small known-good PNG in the affected form using a test record. In browser DevTools, preserve the Network log across upload, Save and the eventual image GET. Record the domain and create/update mode, first failing request URL, method, status and sanitized response, visible form error, and the image GET status if Save succeeds. Redact cookies and token values. If the file never produces a request, record its extension/size and the browser error.
+- Use the first failing step to choose the smallest change. A rejected upload needs its response and browser request evidence. A successful upload followed by a rejected save needs session continuity and the matching storage log checked. A successful save followed by a broken image needs the persisted URL, file existence and storage HTTP response checked. The reported failure is still unconfirmed, so no production fix or regression test was added.
+- Maintainer ran the baseline locally. `php vendor/bin/codecept run -c tests/common unit UploadRulesTest.php` passed with 13 tests and 16 assertions. `php -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional ProjectContentCest.php` stopped in `ActiveFixture.php` at `Table does not exist: {{%widget_menu}}` before functional assertions. The maintainer confirmed that `yii2_news_test` had not been migrated. This is a test setup blocker. Browser reproduction remains pending.
+- The test database setup used the local test console command `php tests/bin/yii project/migrate`. The target was `yii2_news_test`. The agent did not execute migrations or tests.
+
+- The maintainer applied 28 database and seed migrations, 3 Starter Kit RBAC migrations and 1 project RBAC migration locally. The backend rerun passed two cases and failed three at the expected 200 responses for Article index, update and create (actual 403). This prevented the untracked upload case from reaching its POST.
+- FixtureHelper reloads RBAC items and edges from fixture data, replacing migrated RBAC rows. The fixtures contained Starter Kit roles but lacked the relevant project permissions from `m260406_090000_init_content_menu_permissions`. The fixture correction adds Article index, create and update and Document view, which the same Cest exercises after the Article checks. The existing role inheritance gives the same effective access as the migration for those permissions. Application authorization and test assertions were kept intact. The maintainer reran the local Cest after this correction. All 5 tests passed with 30 assertions, including rejection of untracked upload metadata and the unchanged counter on a missing document download. This baseline does not exercise a successful multipart upload through form save and image delivery.
+
+### Stage 02 baseline
+
+- Maintainer ran the local `ProjectDomainTest.php` thumbnail rollback case. It passed with 1 test and 10 assertions. The previous file, replacement file and rolled-back database state were asserted by that test.
+- Added an Article thumbnail baseline to the existing `ProjectContentCest.php`. It uses the form's file input name, the existing multipart helper and the same authenticated session for upload and save. It checks file bytes, storage log MIME and size, and persisted path and canonical base URL. The storage instance points at a unique temporary directory and is restored in `finally`. The existing Yii2 functional transaction rolls back database writes. Before running, confirm the effective local `TEST_DB_*` connection still points to the dedicated `yii2_news_test` database.
+- Pending maintainer execution of the new baseline. The functional suite does not verify browser JavaScript, CSRF transmission or HTTP image delivery. The reported browser failure still needs evidence before a targeted failing regression or application fix.
