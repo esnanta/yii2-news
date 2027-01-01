@@ -109,11 +109,13 @@ final class ReferenceCrudGenerator
                 'messageCategory' => 'backend',
                 'showAuditFields' => $contract !== null && $mode !== 'transaction',
                 'nameAttributes' => $mode === 'master' ? ($config['crudNameAttributes'] ?? []) : [],
+                'bootstrap4' => $config['crudBootstrap4'] ?? true,
                 'formClass' => $config['crudFormClass'] ?? 'crud-form',
                 'searchTimeZone' => $config['searchTimeZone'] ?? 'UTC',
                 'versionField' => $contract['versionField'] ?? null,
                 'lockAttribute' => $contract['lockAttribute'] ?? null,
                 'internalColumns' => $internal,
+                'fieldHints' => $settings['fieldHints'] ?? [],
                 'permission' => $settings['permission'] ?? null,
                 'references' => ($settings['references'] ?? [])
                     + ($contract !== null ? ($config['crudReferences'] ?? []) : []),

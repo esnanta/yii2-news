@@ -38,6 +38,25 @@ With `--force`, omitting `--tables` can overwrite changed MVC targets across the
 
 CRUD field selection uses schema columns and the existing technical exclusions. Forms use safe model attributes and omit auto-increment columns. The expected version is submitted as a hidden input on updates.
 
+## Form layout and hints
+
+When Bootstrap 4 ActiveForm is available, generated Create and Update forms use a single vertical column. Advanced Search uses left-aligned label columns and right-hand input columns from the `sm` breakpoint, with stacked fields on smaller screens. Each date range groups its From and To inputs and gives each input its own label.
+
+Targets without the Bootstrap 4 extension use Yii's core ActiveForm. Set `'crudBootstrap4' => false` in the generator config to select core ActiveForm explicitly. The `crudFormClass` option still sets the Create/Update form's CSS class.
+
+Visible Create/Update fields use a resource hint override first, then the schema column comment. Whitespace is trimmed. Set an override to `null` or `''` to suppress a comment. Review column comments for user-facing suitability before scaffolding. Hints are translated in the `backend` category and displayed as plain text.
+
+```php
+'crudResources' => [
+    'office' => [
+        'fieldHints' => [
+            'phone_number' => 'Include the area code.',
+            'unique_id' => null,
+        ],
+    ],
+],
+```
+
 ## Preview and generate
 
 ```bash
