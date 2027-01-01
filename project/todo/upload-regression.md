@@ -1,6 +1,6 @@
 # Upload Regression — Implementation Plan
 
-**Status:** Local Apache correction implemented; shared-hosting upload preview still fails. FileKit saveConfig investigation and regression verification pending.
+**Status:** Local uploads work according to the maintainer; shared-hosting preview still fails. Approved saveConfig implementation and regression verification pending.
 **Target branch:** `dev`. Use `main` as the read-only reference for existing business behavior.
 
 ## Objective
@@ -89,7 +89,7 @@ Preserve the current filekit storage, routes, business limits, access rules, per
 
 ### Approved approach
 
-Prefer FileKit UploadAction configuration over changing or adding a filesystem builder. The proposed project-owned change is confined to the shared action configuration in backend/controllers/ProjectContentController.php, subject to verification of the installed package contract:
+Apply the approved FileKit UploadAction saveConfig configuration in backend/controllers/ProjectContentController.php. Local uploads already work according to the maintainer; reproducing or proving the hosting root cause locally is not a prerequisite. Verify compatibility with the current checkout and preserve existing access rules:
 
 ```php
 'saveConfig' => [
@@ -98,11 +98,11 @@ Prefer FileKit UploadAction configuration over changing or adding a filesystem b
 ],
 ```
 
-- [ ] Inspect the exact locked/installed FileKit 2.2.0 UploadAction and Storage::save implementation, the existing Filesystem compatibility shim, and Flysystem 3.36.0 / local adapter 3.35.3. Confirm the property exists and that both keys reach the actual write operation without being overwritten. Check adapter directory creation, default file mode, umask and pre-existing ancestor behavior. Do not assume the proposed snippet is supported or sufficient.
-- [ ] Confirm the physical upload root, existence of the logged path, ancestor traversal permissions, file permissions/ownership and HTTP response using available cPanel File Manager, phpMyAdmin and browser Network tools. Use a disposable known-good image in the same subtree for comparison if needed. Never expose credentials, session cookies or CSRF tokens. Record missing evidence explicitly.
+- [ ] Verify the current upload action and storage configuration contracts, including forwarding both saveConfig options, directory creation and existing directory behavior. Apply the approved configuration without requiring a failing local baseline. If the contract is unsupported, report the incompatibility rather than inventing a new builder.
+- [ ] During subsequent maintainer hosting verification, check the physical upload root, file existence, permissions and HTTP response as needed using available cPanel and browser tools. This is not a prerequisite for local implementation. Never expose credentials or session tokens.
 - [ ] Determine whether the visibility policy is appropriate for each affected upload field. Shared configuration also affects Article attachments and Document files; do not broaden intended public access or bypass download authorization. If necessary scope options to image actions only and report any remaining document issue. Preserve existing storage security restrictions.
 - [ ] Extend the existing ProjectContentCest multipart upload test (and relevant WidgetImage coverage if needed) with assertions for newly created file and nested directory accessibility/visibility, using isolated temporary storage and verified dedicated test DB. Exercise the actual action-to-storage path, including writeStream compatibility. Use controlled permission/umask assumptions on POSIX and restore modified state; avoid brittle platform-dependent assertions. Assert actual persisted bytes and canonical metadata as before.
-- [ ] Obtain a baseline from maintainer execution where practical. If the installed contract and evidence support the proposed correction, add only the necessary saveConfig options in the appropriate project-owned action configuration. If the options are unsupported, the file is absent for another reason, or visibility does not explain the failure, stop and report findings and alternatives for approval rather than inventing a builder or silently changing storage behavior.
+- [ ] Apply the approved saveConfig options in the appropriate project-owned action configuration. Extend and rerun the existing local multipart regression tests through maintainer execution to verify that uploads still save files, metadata and domain records correctly. A previously passing local baseline is expected; do not require a reproduced hosting failure or a failing local test before implementing. Record actual results. Hosting effectiveness remains pending until separately verified.
 - [ ] Preserve common/components/filesystem/LocalFlysystemBuilder.php, common/components/filesystem/Filesystem.php, common/config/base.php, common/config/bootstrap.php, composer.json, composer.lock, deploy.sh and existing .htaccess security protections. Do not add PublicLocalFlysystemBuilder (including under project/), change vendor code, downgrade Flysystem, or modify database schema.
 - [ ] Existing directories and files may retain their original modes. If proven necessary, propose a narrowly scoped, non-destructive remediation for affected public paths, with maintainer approval and cPanel-compatible instructions. No recursive blanket chmod, 0777, manual database path rewrites or weakening symlink/executable restrictions.
 - [ ] Verify fresh WidgetImage preview before Create, then save/update and frontend display. Verify Article thumbnail and Imperavi, Staff and Author photos, and applicable attachment/document behavior. Confirm actual HTTP GET 200, correct image Content-Type and image bytes on hosting with browser cache disabled, and retain security rejection checks. Compare local Apache and hosting LiteSpeed independently.
@@ -179,4 +179,4 @@ The checkout was on `dev` with a clean working tree at the start. The source com
 
 ### Shared-hosting follow-up status
 
-- Approved investigation and minimal saveConfig approach documented; no application implementation or new tests yet. Hosting root cause and package option forwarding remain unverified.
+- Approved saveConfig implementation and local regression verification documented; no application implementation or new tests yet. Hosting root cause remains unconfirmed and is not a prerequisite for applying the approved change.
