@@ -38,13 +38,13 @@ Preserve the current filekit storage, routes, business limits, access rules, per
 - [x] Inventory views, JS assets, routes, RBAC, CSRF, validators, session handling, storage aliases, filesystem permissions, FileStorageItem logging, metadata mapping, persistence and frontend URL construction.
 - [x] Inspect ProjectContentController, UploadBehavior, UploadRules, filekit implementation/version and UploadHelper. Verify actual filekit request/response and session contracts, rather than assuming them.
 - [x] Investigate candidate issues: CSRF token transmission, pending upload metadata and WidgetImage update verlock (confirm model inheritance and form contract). These are hypotheses, not established causes.
-- [ ] Establish where the reported failure occurs (upload request, form save or image rendering); request focused maintainer evidence if needed. Separate deployment/environment failures from application and test-harness failures.
-- [ ] Record affected paths, existing coverage, reproduction evidence and proposed minimal fix.
+- [x] Establish where the reported failure occurs (upload request, form save or image rendering); request focused maintainer evidence if needed. Separate deployment/environment failures from application and test-harness failures.
+- [x] Record affected paths, existing coverage, reproduction evidence and proposed minimal fix.
 
 ## Stage 02 — Regression testing
 
-- [ ] Extend existing tests before adding new files; follow current naming and suite conventions. Reuse UploadHelper and existing fixtures where appropriate.
-- [ ] Establish dedicated TEST_DB_* connection and test-owned isolated filesystem storage before any writes. Preserve existing identity/session configuration; clean up test-owned files and database state even on failures. Do not use application dummy data or external network.
+- [x] Extend existing tests before adding new files; follow current naming and suite conventions. Reuse UploadHelper and existing fixtures where appropriate.
+- [x] Establish dedicated TEST_DB_* connection and test-owned isolated filesystem storage before any writes. Preserve existing identity/session configuration; clean up test-owned files and database state even on failures. Do not use application dummy data or external network.
 - [ ] Add the smallest regression test that reproduces each confirmed failure. Request maintainer execution before fixing where practical; record actual baseline results.
 - [ ] Use common unit suite for validation and real database-backed integration coverage; backend functional suite for multipart request, response, permissions, form submission and persisted state; frontend functional suite for application-generated image references and display behavior as applicable.
 - [ ] Verify browser-dependent widget and Imperavi behavior with existing JavaScript-capable acceptance infrastructure if available; otherwise document manual browser verification. Do not add a browser dependency without approval.
@@ -89,11 +89,11 @@ Preserve the current filekit storage, routes, business limits, access rules, per
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
-| 01 | Source audit complete, reproduction pending | Compared `dev` with local `main` (`a9991eed`) and inspected the installed filekit. The failing browser step remains unknown. |
-| 02 | Multipart baseline added, execution pending | The maintainer verified the RBAC fixture correction with ProjectContentCest. The existing Cest now covers Article thumbnail upload and save. A targeted regression still needs a reproduced failure. |
-| 03 | Pending | No implementation changes. |
+| 01 | Complete | Compared `dev` with local `main` (`a9991eed`). Browser evidence and matching Apache logs locate the regression at static image delivery. |
+| 02 | Multipart baseline passed, targeted regression pending | The maintainer verified the RBAC fixture correction with ProjectContentCest. The new Article thumbnail upload-and-save case passed (1 test, 13 assertions). A targeted regression still needs a reproduced failure. |
+| 03 | Apache configuration updated, verification pending | Disabled per-directory rewriting for the static upload subtree in the local vhost template and hosting source rules. Existing vhost reload and hosting verification are pending. |
 | 04 | Pending | No runtime verification. |
-| 05 | Existing baseline passed | UploadRulesTest passed (13 tests, 16 assertions). ProjectContentCest passed after the fixture correction (5 tests, 30 assertions). Browser and end-to-end upload verification remain pending. |
+| 05 | Existing baseline passed | UploadRulesTest passed (13 tests, 16 assertions). ProjectContentCest passed after the fixture correction (5 tests, 30 assertions). The separately run Article thumbnail baseline passed (1 test, 13 assertions). Browser and end-to-end upload verification remain pending. |
 
 Record commands, actual outcomes, blockers and remaining checks here as work proceeds. Keep implementation completion separate from verification completion.
 
@@ -133,4 +133,12 @@ The checkout was on `dev` with a clean working tree at the start. The source com
 
 - Maintainer ran the local `ProjectDomainTest.php` thumbnail rollback case. It passed with 1 test and 10 assertions. The previous file, replacement file and rolled-back database state were asserted by that test.
 - Added an Article thumbnail baseline to the existing `ProjectContentCest.php`. It uses the form's file input name, the existing multipart helper and the same authenticated session for upload and save. It checks file bytes, storage log MIME and size, and persisted path and canonical base URL. The storage instance points at a unique temporary directory and is restored in `finally`. The existing Yii2 functional transaction rolls back database writes. Before running, confirm the effective local `TEST_DB_*` connection still points to the dedicated `yii2_news_test` database.
-- Pending maintainer execution of the new baseline. The functional suite does not verify browser JavaScript, CSRF transmission or HTTP image delivery. The reported browser failure still needs evidence before a targeted failing regression or application fix.
+- The maintainer ran the new case locally with `php -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional ProjectContentCest.php --filter uploadedThumbnailIsStoredAndCanBeSavedWithAnArticle`. It passed with 1 test and 13 assertions. The functional suite does not verify browser JavaScript, CSRF transmission or HTTP image delivery. The browser failure was subsequently reproduced and traced to Apache static file delivery.
+
+### Browser reproduction and local Apache diagnosis
+
+- The maintainer reproduced broken previews for Article body images and thumbnails on the create form and for WidgetImage. The attachment entry appeared as a generic file icon and filename, which does not verify download delivery.
+- Apache logged HTTP 200 for the Imperavi upload POST and HTTP 403 for the subsequent GET of its generated image. Article and WidgetImage image GETs under `/storage/source/project/` correlate with Apache `AH00670`. The local `/storage` alias points to `storage/web`, whose parent rewrite configuration remains active while the vhost's `storage/web/source` block disables following symlinks. Yii's default parsing with strict parsing disabled has already resolved the backend route.
+- Proposed minimal correction in the local vhost is `RewriteEngine Off` in the existing `storage/web/source` directory block. Preserve its static-only directives and executable-file deny rules. The directory mode observed from the agent account alone does not establish a web-server filesystem permission failure. Verify the same image GET changes from 403 to 200 with an image Content-Type after the maintainer validates and reloads Apache, then verify new previews and persisted images in the browser. The local vhost has not been modified.
+
+- Implemented the Apache fix in the local vhost template and in the tracked source `.htaccess` used by hosting deployments. Synchronized the hosting source template. Static-only restrictions remain in place. The hosting deployment still needs to follow its existing source symlink and route through the parent storage rules. The live vhost and deployed hosting configuration have not been changed or verified.
