@@ -2,12 +2,12 @@
 
 Work on branch `dev` only. Use `main` as the read-only reference for existing business behavior.
 
-Read and follow [upload-regression.md](upload-regression.md), its required references, and the applicable repository instructions before making changes. The plan is authoritative for scope, stages, acceptance criteria and progress.
+Read and follow [upload-regression.md](upload-regression.md), its required references, and applicable repository instructions. The plan is authoritative for scope, priorities, acceptance criteria and progress.
 
-Start at the first incomplete stage. Inspect existing upload implementations, tests, fixtures, and configuration before proposing or editing anything. Establish evidence for the reported failure, extend existing regression coverage where possible, and apply the smallest justified fix. Do not treat candidate causes as confirmed.
+Continue from the first incomplete task relevant to the reported failure. Inspect existing implementations, configuration, dependencies, tests and fixtures. Establish the cause using available evidence; distinguish upload, persistence, filesystem, HTTP delivery and environment failures.
 
-Work incrementally. Preserve Starter Kit mechanisms, existing database schema, business rules, security controls and generated-model boundaries. Obtain approval for changes outside the approved scope.
+Prefer supported configuration and existing framework extension points. Verify their contracts against the current checkout, extend existing regression tests, and apply the smallest justified fix. Preserve Starter Kit files, database schema, business rules, security controls and generated-model boundaries. Do not introduce unnecessary abstractions or dependencies. Obtain approval for changes outside the approved scope.
 
-Follow the project execution policy: the maintainer executes application commands, migrations, lint and tests. Provide only relevant commands based on the current checkout and testing guide. Record actual results and blockers in the plan; leave unexecuted verification pending.
+Follow the project execution policy. Provide relevant commands for maintainer execution, record actual results and blockers, and leave unexecuted verification pending.
 
-Update the plan checklist and evidence after each completed stage. Report changed files, findings, remaining work and required maintainer verification. Do not commit or push changes.
+Update the plan checklist and evidence as work progresses. Report findings, changed files and remaining verification. Do not commit or push changes.
