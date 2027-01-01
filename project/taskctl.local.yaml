@@ -28,4 +28,5 @@ tasks:
     command: sudo apache2ctl configtest
 
   apache:fix-debug-toolbar-permissions:
+    interactive: true
     command: bash project/local/fix-debug-toolbar-permissions.sh
