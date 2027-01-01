@@ -2,12 +2,15 @@
 
 namespace tests\backend\functional;
 
+use common\components\filesystem\LocalFlysystemBuilder;
+use common\models\FileStorageItem;
 use common\models\project\Article;
 use common\models\project\ArticleTag;
 use common\models\project\Document;
 use PHPUnit\Framework\Assert;
 use tests\backend\FunctionalTester;
 use Yii;
+use yii\helpers\FileHelper;
 use yii\helpers\Url;
 
 class ProjectContentCest
@@ -84,6 +87,68 @@ class ProjectContentCest
         $I->seeResponseCodeIs(200);
         $I->seeElement('input[name="WidgetImage[key]"]');
         $I->dontSeeElement('input[name="verlock"]');
+    }
+
+    public function uploadedThumbnailIsStoredAndCanBeSavedWithAnArticle(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs(self::MANAGER);
+        $I->amOnRoute('/article/create');
+        $I->seeResponseCodeIs(200);
+        $fileParam = $I->grabAttributeFrom('input[name="Article[thumbnail]"] + input[type="file"]', 'name');
+        Assert::assertNotEmpty($fileParam);
+        Assert::assertTrue(Yii::$app->db->dsn === env('TEST_DB_DSN'), 'Expected the test DSN.');
+        Assert::assertTrue(Yii::$app->db->dsn !== env('DB_DSN'), 'Expected a separate test DSN.');
+
+        $directory = sys_get_temp_dir() . '/yii2-news-upload-' . bin2hex(random_bytes(8));
+        $originalStorage = Yii::$app->getComponents()['fileStorage'];
+        $storage = require Yii::getAlias('@common/config/base.php');
+        $storage = $storage['components']['fileStorage'];
+        $storage['baseUrl'] = 'https://example.test/storage';
+        $storage['filesystem'] = ['class' => LocalFlysystemBuilder::class, 'path' => $directory];
+
+        try {
+            Yii::$app->set('fileStorage', $storage);
+            $image = imagecreatetruecolor(1, 1);
+            ob_start();
+            imagepng($image);
+            $content = (string) ob_get_clean();
+            $upload = $I->makeUploadFile('thumbnail.png', $content, 'image/png');
+            $I->sendMultipartPost(
+                Url::to(['/article/upload-image', 'fileparam' => $fileParam]),
+                [],
+                [$fileParam => $upload]
+            );
+            $I->seeResponseCodeIs(200);
+            $response = json_decode($I->grabPageSource(), true, 512, JSON_THROW_ON_ERROR);
+            $thumbnail = $response['files'][0] ?? [];
+            Assert::assertNotEmpty($thumbnail['path'] ?? null, json_encode($response));
+
+            $record = FileStorageItem::findOne(['component' => 'fileStorage', 'path' => $thumbnail['path']]);
+            Assert::assertNotNull($record);
+            Assert::assertSame('image/png', $record->type);
+            Assert::assertSame(strlen($content), (int) $record->size);
+            Assert::assertSame($content, Yii::$app->fileStorage->getFilesystem()->read($record->path));
+
+            $title = 'Upload fixture ' . bin2hex(random_bytes(8));
+            $I->sendMultipartPost(Url::to(['/article/create']), [
+                'Article' => [
+                    'title' => $title,
+                    'body' => 'Fixture',
+                    'thumbnail' => [
+                        'path' => $thumbnail['path'],
+                        'name' => $thumbnail['name'],
+                        'base_url' => 'https://example.test/submitted',
+                    ],
+                ],
+            ], []);
+            $article = Article::findOne(['title' => $title]);
+            Assert::assertNotNull($article, 'The article was not saved after uploading the thumbnail.');
+            Assert::assertSame($record->path, $article->thumbnail_path);
+            Assert::assertSame($storage['baseUrl'], $article->thumbnail_base_url);
+        } finally {
+            Yii::$app->set('fileStorage', $originalStorage);
+            FileHelper::removeDirectory($directory);
+        }
     }
 
     public function rejectsUntrackedUploadAndKeepsMissingFileCounterUnchanged(FunctionalTester $I): void
