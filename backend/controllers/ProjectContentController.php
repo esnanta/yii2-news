@@ -131,6 +131,12 @@ abstract class ProjectContentController extends BaseController
                 $rules[0]['maxSize'] = $this->id === 'article' ? 500000 : 5000000;
             }
             $actions['upload-image'] = $base + ['validationRules' => $rules];
+            if ($this->id === 'widget-image') {
+                $actions['upload-image']['saveConfig'] = [
+                    'visibility' => 'public',
+                    'directory_visibility' => 'public',
+                ];
+            }
         }
         if (array_intersect(static::UPLOAD_FIELDS, ['attachments', 'documentFile'])) {
             $rules = UploadRules::attachments();
