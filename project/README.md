@@ -2,8 +2,9 @@
 
 ## 1. Overview
 
-This guide covers manual installation, deployment, and updates for Yii2 News.
+This guide covers installation, deployment, and updates for Yii2 Starter Kit-based applications.
 For the original Yii2 Starter Kit procedures, see [Starter Kit installation](../docs/installation.md).
+The clone commands use the Starter Kit as an example. For an existing application, use its repository, intended branch or release, and checkout directory. Ensure the checkout contains this `project/` toolkit before running its commands.
 
 Run commands from the repository root using either **Taskctl** (requires prior installation) or the direct commands. Use `taskctl.local.yaml` for local development and `taskctl.hosting.yaml` for shared hosting.
 
@@ -33,10 +34,10 @@ foundation separately. Use the Yii console for setup and migrations.
 
 ### Prepare Application
 
-For a new local installation:
+For a new local installation, clone the Starter Kit or substitute your application's repository and directory.
 
 ```bash
-# use taskctl
+# example use taskctl
 git clone --branch dev https://github.com/esnanta/yii2-news.git &&
 cd yii2-news &&
 taskctl -c project/taskctl.local.yaml run tools:check &&
@@ -46,7 +47,7 @@ make env
 Or
 
 ```bash
-# use bash
+# example use bash
 git clone --branch dev https://github.com/esnanta/yii2-news.git &&
 cd yii2-news &&
 bash project/local/check-tools.sh &&
@@ -63,20 +64,19 @@ YII_ENV=dev
 APP_MAINTENANCE=0
 LINK_ASSETS=true
 
-DB_DSN=mysql:host=127.0.0.1;port=3306;dbname=news
+DB_DSN=mysql:host=127.0.0.1;port=3306;dbname=app_db
 DB_USERNAME=your_user_name
 DB_PASSWORD=change-me
 DB_TABLE_PREFIX=
 DB_CHARSET=utf8mb4
 
 # Single domain example
-FRONTEND_HOST_INFO=http://news.localhost
+FRONTEND_HOST_INFO=http://app.localhost
 FRONTEND_BASE_URL=
-BACKEND_HOST_INFO=http://news.localhost
+BACKEND_HOST_INFO=http://app.localhost
 BACKEND_BASE_URL=/backend
-STORAGE_HOST_INFO=http://news.localhost
+STORAGE_HOST_INFO=http://app.localhost
 STORAGE_BASE_URL=/storage
-LINK_ASSETS=0
 ```
 
 ### Install and Build Application
@@ -103,7 +103,7 @@ npm run build
 ```
 
 The [`project/setup`](console.md) command includes all Starter Kit
-[`app/setup`](../docs/console.md) operations and additional Yii2 News migrations.
+[`app/setup`](../docs/console.md) operations and additional project migrations.
 Together with `npm run build`, it replaces the Starter Kit
 [`local:build`](../taskctl.yaml) task.
 
@@ -148,10 +148,10 @@ By default, the PHP-FPM socket matches the PHP CLI major and minor version.
 ### Verify Application
 
 Open :
-- http://news.localhost/
-- http://news.localhost/backend/
+- http://app.localhost/
+- http://app.localhost/backend/
 
-Storage using an actual file under http://news.localhost/storage/.
+Storage using an actual file under http://app.localhost/storage/.
 
 See [default accounts](../docs/installation.md#default-accounts) for initial login credentials.
 
@@ -184,10 +184,10 @@ at the bottom of the page.
 
 ### Prepare Application
 
-Keep the checkout private, outside the DocumentRoot. For a fresh production
-installation, use the approved release on main after it has been merged.
+Keep the checkout private, outside the DocumentRoot. For production, use the approved release of the target application.
 
 ```bash
+# example
 mkdir -p "$HOME/repositories" &&
 cd "$HOME/repositories" &&
 git clone --branch main https://github.com/esnanta/yii2-news.git &&
@@ -264,15 +264,15 @@ YII_ENV=prod
 YII_DEBUG=0
 LINK_ASSETS=0
 
-DB_DSN=mysql:host=localhost;dbname=news
-DB_USERNAME=news_user
+DB_DSN=mysql:host=localhost;dbname=app_db
+DB_USERNAME=app_user
 DB_PASSWORD=change-me
 
-FRONTEND_HOST_INFO=https://news.example.com
+FRONTEND_HOST_INFO=https://app.example.com
 FRONTEND_BASE_URL=
-BACKEND_HOST_INFO=https://news.example.com
+BACKEND_HOST_INFO=https://app.example.com
 BACKEND_BASE_URL=/backend
-STORAGE_HOST_INFO=https://news.example.com
+STORAGE_HOST_INFO=https://app.example.com
 STORAGE_BASE_URL=/storage
 ```
 
@@ -325,8 +325,8 @@ bash project/hosting/deploy.sh
 When prompted, enter the DocumentRoot according to your domain configuration. For example:
 
 - `/public_html` — primary domain.
-- `/public_html/news` — subdirectory of the primary domain.
-- `/news.example.com` — subdomain.
+- `/public_html/app` — subdirectory of the primary domain.
+- `/app.example.com` — subdomain.
 
 Ensure the entered path matches the DocumentRoot configured in your hosting panel. 
 

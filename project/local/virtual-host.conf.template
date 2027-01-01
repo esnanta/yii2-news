@@ -34,6 +34,7 @@
     <Directory "@ROOT@/storage/web/source">
         AllowOverride None
         Options -Indexes -ExecCGI -Includes -FollowSymLinks
+        RewriteEngine Off
         SetHandler none
         <FilesMatch "(?i)(^\\.|\\.(?:php[0-9]*|phtml|phar|pht|phps|cgi|fcgi|pl|py|sh|shtml|shtm)(?:\\.|$))">
             Require all denied

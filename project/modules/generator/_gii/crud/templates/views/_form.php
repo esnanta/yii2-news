@@ -11,6 +11,9 @@ $withOptions = $generator->getOptionsAttributes($attributes) !== [];
 echo "<?php\n";
 ?>
 
+<?php if ($generator->usesDateTimePicker($attributes)): ?>
+use kartik\datetime\DateTimePicker;
+<?php endif; ?>
 <?php if ($generator->usesSelect2($attributes)): ?>
 use kartik\select2\Select2;
 <?php endif; ?>

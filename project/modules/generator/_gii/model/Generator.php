@@ -12,6 +12,7 @@ use yii\db\ActiveRecord;
 use yii\db\Schema;
 use yii\db\TableSchema;
 use yii\gii\generators\model\Generator as NativeGenerator;
+use yii\helpers\Inflector;
 
 /** Project Gii adapter. Rendering works before the shared persistence classes are installed. */
 final class Generator extends NativeGenerator

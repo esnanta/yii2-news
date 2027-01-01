@@ -388,9 +388,10 @@ class Generator extends NativeGenerator
         $code = isset($this->fieldInputs[$attribute]) ? $field . '->input(' . var_export($input, true) . ')' : match (true) {
             $column->phpType !== 'boolean' && $options !== null => $this->dropdownCode($attribute, $field),
             $column->type === Schema::TYPE_DATE => $field . "->input('date')",
-            // Persist SQL date/time strings in the format the model expects.
-            in_array($column->type, [Schema::TYPE_DATETIME, Schema::TYPE_TIMESTAMP], true)
-                => $field . "->textInput(['placeholder' => 'YYYY-MM-DD HH:MM:SS'])",
+            $this->usesDateTimePickerFor($attribute) => $field . "->widget(DateTimePicker::class, [\n"
+                . "    'pluginOptions' => ['format' => 'yyyy-mm-dd hh:ii:ss', 'autoclose' => true, 'minuteStep' => 1],\n"
+                . '])',
+            $column->type === Schema::TYPE_TIME => $field . "->input('time', ['step' => 'any'])",
             $input === 'number' || $this->isInteger($column) || $this->isDecimal($column)
                 => $field . "->input('number', ['step' => " . var_export($this->numberStep($column), true) . '])',
             $input !== null => $field . '->input(' . var_export($input, true) . ')',
@@ -403,6 +404,26 @@ class Generator extends NativeGenerator
         }
 
         return $code;
+    }
+
+    public function usesDateTimePicker(array $attributes): bool
+    {
+        foreach ($attributes as $attribute) {
+            if ($this->usesDateTimePickerFor($attribute)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function usesDateTimePickerFor(string $attribute): bool
+    {
+        $column = $this->getTableSchema()->columns[$attribute];
+
+        return in_array($column->type, [Schema::TYPE_DATETIME, Schema::TYPE_TIMESTAMP], true)
+            && !isset($this->fieldInputs[$attribute])
+            && ($column->phpType === 'boolean' || $this->optionsExpression($attribute) === null);
     }
 
     public function generateActiveSearchField($attribute): string
