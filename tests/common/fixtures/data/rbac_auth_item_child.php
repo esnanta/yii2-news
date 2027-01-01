@@ -17,4 +17,21 @@ return [
         'parent' => 'manager',
         'child' => 'user',
     ],
+    // Project permissions exercised by ProjectContentCest.
+    [
+        'parent' => 'user',
+        'child' => 'article.index',
+    ],
+    [
+        'parent' => 'manager',
+        'child' => 'article.create',
+    ],
+    [
+        'parent' => 'manager',
+        'child' => 'article.update',
+    ],
+    [
+        'parent' => 'user',
+        'child' => 'document.view',
+    ],
 ];
