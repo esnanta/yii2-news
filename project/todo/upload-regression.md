@@ -1,6 +1,6 @@
 # Upload Regression — Implementation Plan
 
-**Status:** Stage 01 source audit recorded. Reproduction and implementation pending.
+**Status:** Local Apache correction implemented; shared-hosting upload preview still fails. FileKit saveConfig investigation and regression verification pending.
 **Target branch:** `dev`. Use `main` as the read-only reference for existing business behavior.
 
 ## Objective
@@ -76,6 +76,40 @@ Preserve the current filekit storage, routes, business limits, access rules, per
 - [ ] Record actual results, distinguish infrastructure blockers from application failures, and update relevant documentation only if usage changes.
 - [ ] Review final diff; leave unrelated files untouched. Do not commit or push implementation changes.
 
+
+## Shared-hosting follow-up — FileKit storage visibility
+
+### Observed evidence
+
+- On batuphatbarat.web.id (LiteSpeed, PHP 8.4 handler), the source symlink and the updated source .htaccess are present. New WidgetImage previews fail before the form is saved; the image GET returns HTTP 404. Seeded images have appeared in the browser, including cached responses.
+- The widget reports a completed upload with a canonical base URL, a path under project/widget-image/1/, image/jpeg and size 62774 bytes. The maintainer confirmed a matching t_file_storage_item record. This establishes metadata persistence, not continued physical file existence or HTTP readability. The maintainer reported that the expected nested directory/file was not found through File Manager.
+- The working comparison installation smanmba.sch.id uses the older League Flysystem Adapter Local API (1.x) and PHP 8.1 handler. Its source directory has no .htaccess. Do not copy its less restrictive configuration or downgrade dependencies.
+- Current Yii2 News and esnanta/yii2-starter-kit use identical LocalFlysystemBuilder and Filesystem compatibility shim implementations, with FileKit 2.2.0, Flysystem 3.36.0 and flysystem-local 3.35.3 in composer.lock.
+- Directory/file visibility is a plausible hypothesis, not a confirmed hosting root cause. Local Apache AH00670/403 and hosting LiteSpeed 404 must be evaluated separately. No terminal access is currently available on hosting.
+
+### Approved approach
+
+Prefer FileKit UploadAction configuration over changing or adding a filesystem builder. The proposed project-owned change is confined to the shared action configuration in backend/controllers/ProjectContentController.php, subject to verification of the installed package contract:
+
+```php
+'saveConfig' => [
+    'visibility' => 'public',
+    'directory_visibility' => 'public',
+],
+```
+
+- [ ] Inspect the exact locked/installed FileKit 2.2.0 UploadAction and Storage::save implementation, the existing Filesystem compatibility shim, and Flysystem 3.36.0 / local adapter 3.35.3. Confirm the property exists and that both keys reach the actual write operation without being overwritten. Check adapter directory creation, default file mode, umask and pre-existing ancestor behavior. Do not assume the proposed snippet is supported or sufficient.
+- [ ] Confirm the physical upload root, existence of the logged path, ancestor traversal permissions, file permissions/ownership and HTTP response using available cPanel File Manager, phpMyAdmin and browser Network tools. Use a disposable known-good image in the same subtree for comparison if needed. Never expose credentials, session cookies or CSRF tokens. Record missing evidence explicitly.
+- [ ] Determine whether the visibility policy is appropriate for each affected upload field. Shared configuration also affects Article attachments and Document files; do not broaden intended public access or bypass download authorization. If necessary scope options to image actions only and report any remaining document issue. Preserve existing storage security restrictions.
+- [ ] Extend the existing ProjectContentCest multipart upload test (and relevant WidgetImage coverage if needed) with assertions for newly created file and nested directory accessibility/visibility, using isolated temporary storage and verified dedicated test DB. Exercise the actual action-to-storage path, including writeStream compatibility. Use controlled permission/umask assumptions on POSIX and restore modified state; avoid brittle platform-dependent assertions. Assert actual persisted bytes and canonical metadata as before.
+- [ ] Obtain a baseline from maintainer execution where practical. If the installed contract and evidence support the proposed correction, add only the necessary saveConfig options in the appropriate project-owned action configuration. If the options are unsupported, the file is absent for another reason, or visibility does not explain the failure, stop and report findings and alternatives for approval rather than inventing a builder or silently changing storage behavior.
+- [ ] Preserve common/components/filesystem/LocalFlysystemBuilder.php, common/components/filesystem/Filesystem.php, common/config/base.php, common/config/bootstrap.php, composer.json, composer.lock, deploy.sh and existing .htaccess security protections. Do not add PublicLocalFlysystemBuilder (including under project/), change vendor code, downgrade Flysystem, or modify database schema.
+- [ ] Existing directories and files may retain their original modes. If proven necessary, propose a narrowly scoped, non-destructive remediation for affected public paths, with maintainer approval and cPanel-compatible instructions. No recursive blanket chmod, 0777, manual database path rewrites or weakening symlink/executable restrictions.
+- [ ] Verify fresh WidgetImage preview before Create, then save/update and frontend display. Verify Article thumbnail and Imperavi, Staff and Author photos, and applicable attachment/document behavior. Confirm actual HTTP GET 200, correct image Content-Type and image bytes on hosting with browser cache disabled, and retain security rejection checks. Compare local Apache and hosting LiteSpeed independently.
+- [ ] Record actual test results and hosting verification in this plan. Provide maintainer commands according to tests/README.md and project execution policy. If runtime evidence is missing, leave verification pending.
+
+**Completion criterion:** the relevant regression passes and a newly uploaded image is physically present and displayed from its canonical URL on the affected hosting, before and after form save, with existing authorization and storage restrictions preserved. A passing Codeception test alone does not establish LiteSpeed HTTP delivery.
+
 ## Acceptance criteria
 
 - Valid uploads and form saves succeed for affected domains; correct metadata and physical files persist and images are accessible where intended.
@@ -91,7 +125,7 @@ Preserve the current filekit storage, routes, business limits, access rules, per
 | --- | --- | --- |
 | 01 | Complete | Compared `dev` with local `main` (`a9991eed`). Browser evidence and matching Apache logs locate the regression at static image delivery. |
 | 02 | Multipart baseline passed, targeted regression pending | The maintainer verified the RBAC fixture correction with ProjectContentCest. The new Article thumbnail upload-and-save case passed (1 test, 13 assertions). A targeted regression still needs a reproduced failure. |
-| 03 | Apache configuration updated, verification pending | Disabled per-directory rewriting for the static upload subtree in the local vhost template and hosting source rules. Existing vhost reload and hosting verification are pending. |
+| 03 | Apache configuration updated; hosting follow-up pending | Disabled per-directory rewriting for the static upload subtree. Shared hosting still returns 404 for newly uploaded images; investigate the approved saveConfig approach below. |
 | 04 | Pending | No runtime verification. |
 | 05 | Existing baseline passed | UploadRulesTest passed (13 tests, 16 assertions). ProjectContentCest passed after the fixture correction (5 tests, 30 assertions). The separately run Article thumbnail baseline passed (1 test, 13 assertions). Browser and end-to-end upload verification remain pending. |
 
@@ -142,3 +176,7 @@ The checkout was on `dev` with a clean working tree at the start. The source com
 - Proposed minimal correction in the local vhost is `RewriteEngine Off` in the existing `storage/web/source` directory block. Preserve its static-only directives and executable-file deny rules. The directory mode observed from the agent account alone does not establish a web-server filesystem permission failure. Verify the same image GET changes from 403 to 200 with an image Content-Type after the maintainer validates and reloads Apache, then verify new previews and persisted images in the browser. The local vhost has not been modified.
 
 - Implemented the Apache fix in the local vhost template and in the tracked source `.htaccess` used by hosting deployments. Synchronized the hosting source template. Static-only restrictions remain in place. The hosting deployment still needs to follow its existing source symlink and route through the parent storage rules. The live vhost and deployed hosting configuration have not been changed or verified.
+
+### Shared-hosting follow-up status
+
+- Approved investigation and minimal saveConfig approach documented; no application implementation or new tests yet. Hosting root cause and package option forwarding remain unverified.
