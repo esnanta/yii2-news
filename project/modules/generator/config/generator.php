@@ -4,11 +4,13 @@ use common\base\BaseController;
 
 $modelGroups = [
     'master' => [
-        'article_category', 'tag', 'author', 'author_social_account',
-        'office', 'office_social_account', 'staff', 'staff_social_account', 'job_title', 'social_platform',
-        'document_category', 'widget_image',
+        'office', 'employment', 'staff', 'course', 'document', 'educational_stage',
+        'income', 'occupation', 'religion', 'residence', 'semester', 'transportation', 'digital_asset_category',
     ],
-    'transaction' => ['article', 'article_attachment', 'article_tag', 'document'],
+    'transaction' => [
+        'admission_period', 'applicant', 'applicant_almamater', 'applicant_document',
+        'applicant_family', 'applicant_grade', 'digital_asset',
+    ],
 ];
 
 return [
@@ -22,7 +24,9 @@ return [
     'includedTables' => array_merge(...array_values($modelGroups)),
     'excludedTables' => [
         'user', 'user_profile', 'user_token',
-        'page',
+        'page', 'article', 'article_category', 'article_attachment', 'system_log',
+        'counter', 'applicant_standing', 'dashblock', 'import_data', 'import_attribute', 'notification', 'site_link',
+        'provinces', 'cities', 'districts', 'subdistricts', 'event', 'asset', 'asset_category',
         'file_storage_item', 'key_storage_item', 'timeline_event', 'i18n_message', 'i18n_source_message',
         'widget_menu', 'widget_text', 'widget_carousel', 'widget_carousel_item',
         'migration', 'session', 'cache', 'queue',
