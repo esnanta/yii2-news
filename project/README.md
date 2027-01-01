@@ -37,9 +37,9 @@ foundation separately. Use the Yii console for setup and migrations.
 For a new local installation, clone the Starter Kit or substitute your application's repository and directory.
 
 ```bash
-# use taskctl
-git clone https://github.com/esnanta/yii2-starter-kit &&
-cd yii2-starter-kit &&
+# example use taskctl
+git clone --branch dev https://github.com/esnanta/yii2-news.git &&
+cd yii2-news &&
 taskctl -c project/taskctl.local.yaml run tools:check &&
 make env
 ```
@@ -47,9 +47,9 @@ make env
 Or
 
 ```bash
-# use bash
-git clone https://github.com/esnanta/yii2-starter-kit &&
-cd yii2-starter-kit &&
+# example use bash
+git clone --branch dev https://github.com/esnanta/yii2-news.git &&
+cd yii2-news &&
 bash project/local/check-tools.sh &&
 make env
 ```
@@ -77,7 +77,6 @@ BACKEND_HOST_INFO=http://app.localhost
 BACKEND_BASE_URL=/backend
 STORAGE_HOST_INFO=http://app.localhost
 STORAGE_BASE_URL=/storage
-LINK_ASSETS=0
 ```
 
 ### Install and Build Application
@@ -188,10 +187,11 @@ at the bottom of the page.
 Keep the checkout private, outside the DocumentRoot. For production, use the approved release of the target application.
 
 ```bash
+# example
 mkdir -p "$HOME/repositories" &&
 cd "$HOME/repositories" &&
-git clone https://github.com/esnanta/yii2-starter-kit &&
-cd yii2-starter-kit
+git clone --branch main https://github.com/esnanta/yii2-news.git &&
+cd yii2-news
 ```
 
 For an existing checkout, enter its directory instead.
