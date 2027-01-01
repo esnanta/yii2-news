@@ -7,6 +7,7 @@ use common\models\FileStorageItem;
 use common\models\project\Article;
 use common\models\project\ArticleTag;
 use common\models\project\Document;
+use common\models\project\WidgetImage;
 use PHPUnit\Framework\Assert;
 use tests\backend\FunctionalTester;
 use Yii;
@@ -146,6 +147,85 @@ class ProjectContentCest
             Assert::assertSame($record->path, $article->thumbnail_path);
             Assert::assertSame($storage['baseUrl'], $article->thumbnail_base_url);
         } finally {
+            Yii::$app->set('fileStorage', $originalStorage);
+            FileHelper::removeDirectory($directory);
+        }
+    }
+
+    public function uploadedWidgetImageIsPublicAndCanBeSaved(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs(self::ADMINISTRATOR);
+        $I->amOnRoute('/widget-image/index');
+        $I->seeResponseCodeIs(200);
+        $fileParam = $I->grabAttributeFrom('input[name="WidgetImage[image]"] + input[type="file"]', 'name');
+        Assert::assertNotEmpty($fileParam);
+        Assert::assertSame(env('TEST_DB_DSN'), Yii::$app->db->dsn, 'Expected the test DSN.');
+        Assert::assertNotSame(env('DB_DSN'), Yii::$app->db->dsn, 'Expected a separate test DSN.');
+
+        $directory = sys_get_temp_dir() . '/yii2-news-upload-' . bin2hex(random_bytes(8));
+        $definitions = Yii::$app->getComponents();
+        $originalStorage = Yii::$app->getComponents(false)['fileStorage'] ?? $definitions['fileStorage'];
+        $storage = $definitions['fileStorage'];
+        $storage['baseUrl'] = 'https://example.test/storage/source';
+        $storage['filesystem'] = ['class' => LocalFlysystemBuilder::class, 'path' => $directory];
+        $posix = DIRECTORY_SEPARATOR === '/';
+        $umask = $posix ? umask(0002) : null;
+        try {
+            // Simulate provisioned parents while leaving FileKit to create the numbered directory.
+            FileHelper::createDirectory($directory . '/project/widget-image', 0755);
+            Yii::$app->set('fileStorage', $storage);
+            $image = imagecreatetruecolor(1, 1);
+            ob_start();
+            imagepng($image);
+            $content = (string) ob_get_clean();
+            $upload = $I->makeUploadFile('widget-image.png', $content, 'image/png');
+            $I->sendMultipartPost(
+                Url::to(['/widget-image/upload-image', 'fileparam' => $fileParam]),
+                [],
+                [$fileParam => $upload]
+            );
+            $I->seeResponseCodeIs(200);
+            $response = json_decode($I->grabPageSource(), true, 512, JSON_THROW_ON_ERROR);
+            $preview = $response['files'][0] ?? [];
+            $path = $preview['path'] ?? '';
+            Assert::assertMatchesRegularExpression('~^project/widget-image/1/[^/]+\.png$~', $path, json_encode($response));
+            Assert::assertSame($storage['baseUrl'], $preview['base_url']);
+            Assert::assertSame($storage['baseUrl'] . '/' . $path, $preview['url']);
+
+            $record = FileStorageItem::findOne(['component' => 'fileStorage', 'path' => $path]);
+            Assert::assertNotNull($record);
+            Assert::assertSame('image/png', $record->type);
+            Assert::assertSame(strlen($content), (int) $record->size);
+            Assert::assertSame($content, file_get_contents($directory . '/' . $path));
+            if ($posix) {
+                Assert::assertSame(0755, fileperms($directory . '/' . dirname($path)) & 0777);
+                Assert::assertSame(0644, fileperms($directory . '/' . $path) & 0777);
+            }
+
+            $key = 'upload-fixture-' . bin2hex(random_bytes(8));
+            $I->sendMultipartPost(Url::to(['/widget-image/index']), [
+                'WidgetImage' => [
+                    'key' => $key,
+                    'title' => 'Upload fixture',
+                    'image' => [
+                        'path' => $path,
+                        'name' => $preview['name'],
+                        'base_url' => 'https://example.test/submitted',
+                    ],
+                ],
+            ], []);
+            $widget = WidgetImage::findOne(['key' => $key]);
+            Assert::assertNotNull($widget, 'The widget was not saved after uploading the image.');
+            Assert::assertSame($record->path, $widget->path);
+            Assert::assertSame($storage['baseUrl'], $widget->base_url);
+            Assert::assertSame($record->type, $widget->mime_type);
+            Assert::assertSame((int) $record->size, (int) $widget->size);
+            Assert::assertSame($content, file_get_contents($directory . '/' . $widget->path));
+            Assert::assertTrue(FileStorageItem::find()->where(['id' => $record->id])->exists());
+        } finally {
+            if ($umask !== null) {
+                umask($umask);
+            }
             Yii::$app->set('fileStorage', $originalStorage);
             FileHelper::removeDirectory($directory);
         }
