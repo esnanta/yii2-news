@@ -7,6 +7,7 @@ use project\modules\generator\_gii\crud\Generator;
 $attributes = $generator->getFormColumnNames();
 $permission = $generator->permissionPrefix();
 $withOptions = $generator->getOptionsAttributes($attributes) !== [];
+$bootstrap4 = $generator->usesBootstrap4();
 
 echo "<?php\n";
 ?>
@@ -17,7 +18,7 @@ use kartik\datetime\DateTimePicker;
 <?php if ($generator->usesSelect2($attributes)): ?>
 use kartik\select2\Select2;
 <?php endif; ?>
-use <?= $generator->versionField !== null ? 'yii\bootstrap4\ActiveForm' : 'yii\widgets\ActiveForm' ?>;
+use <?= $bootstrap4 ? 'yii\bootstrap4\ActiveForm' : 'yii\widgets\ActiveForm' ?>;
 use yii\helpers\Html;
 <?php if ($generator->usesAjax($attributes)): ?>
 use yii\helpers\Url;
@@ -33,7 +34,12 @@ use yii\helpers\Url;
 <?= "?>\n" ?>
 
 <div class="<?= $generator->getControllerID() ?>-form">
-    <?= '<?php $form = ActiveForm::begin([\'options\' => [\'class\' => ' . var_export($generator->formClass, true) . "]]); ?>\n" ?>
+    <?= '<?php $form = ActiveForm::begin([' . "\n" ?>
+<?php if ($bootstrap4): ?>
+        'layout' => ActiveForm::LAYOUT_DEFAULT,
+<?php endif; ?>
+        'options' => ['class' => <?= var_export($generator->formClass, true) ?>],
+    ]); <?= "?>\n" ?>
     <div class="card">
         <div class="card-body">
             <?= '<?= $form->errorSummary($model) ?>' . "\n" ?>

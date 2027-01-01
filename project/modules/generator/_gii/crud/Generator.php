@@ -32,6 +32,7 @@ class Generator extends NativeGenerator
     private const array AUDIT_RELATIONS = ['created_by' => 'createdBy', 'updated_by' => 'updatedBy'];
 
     public bool $showAuditFields = false;
+    public bool $bootstrap4 = true;
     public string $formClass = 'crud-form';
     public string $searchTimeZone = 'UTC';
     public ?string $versionField = null;
@@ -50,6 +51,11 @@ class Generator extends NativeGenerator
     private ?array $resolvedReferences = null;
     private ?array $auditRelations = null;
     private array $resolvedChoices = [];
+
+    public function usesBootstrap4(): bool
+    {
+        return $this->bootstrap4 && class_exists(\yii\bootstrap4\ActiveForm::class);
+    }
 
     public function permissionPrefix(): string
     {
@@ -399,8 +405,15 @@ class Generator extends NativeGenerator
                 => $field . "->textInput(['maxlength' => true])",
             default => parent::generateActiveField($attribute),
         };
-        if (isset($this->fieldHints[$attribute])) {
-            $code .= '->hint(' . $this->generateString($this->fieldHints[$attribute]) . ')';
+        $hint = array_key_exists($attribute, $this->fieldHints) ? $this->fieldHints[$attribute] : $column->comment;
+        $hint = trim($hint ?? '');
+        if ($hint !== '') {
+            // Keep the literal on one line so template indentation does not change the message.
+            $literal = '"' . addcslashes($hint, "\0..\37\"\\\$") . '"';
+            $message = $this->enableI18N
+                ? 'Yii::t(' . var_export($this->messageCategory, true) . ', ' . $literal . ')'
+                : $literal;
+            $code .= '->hint(Html::encode(' . $message . '))';
         }
 
         return $code;
